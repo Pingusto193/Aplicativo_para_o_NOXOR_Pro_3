@@ -411,7 +411,7 @@ public actor BandSession {
     private func receive(_ value: IncomingValue) {
         if value.characteristic == Self.commandNotify.characteristic {
             guard value.bytes.count.isMultiple(of: QCFrame.length), !value.bytes.isEmpty else {
-                log.record(.warning, "Resposta com tamanho inesperado", bytes: value.bytes, isSensitive: true)
+                recordUnverified("Resposta com tamanho inesperado", value.bytes)
                 return
             }
             for start in stride(from: 0, to: value.bytes.count, by: QCFrame.length) {
@@ -419,7 +419,7 @@ public actor BandSession {
                 do {
                     dispatch(.command(try QCFrame(validating: bytes)), raw: bytes)
                 } catch {
-                    log.record(.warning, "Quadro com verificação incorreta", bytes: bytes, isSensitive: true)
+                    recordUnverified("Quadro com verificação incorreta", bytes)
                 }
             }
         } else if value.characteristic == Self.bulkNotify.characteristic {
@@ -439,36 +439,41 @@ public actor BandSession {
         }
     }
 
+    private func recordReceived(_ text: String, _ bytes: [UInt8], on channel: QCChannel) {
+        log.record(
+            .received, text, bytes: bytes,
+            healthDataStart: QCRedaction.firstHealthByte(in: bytes, channel: channel))
+    }
+
+    private func recordUnverified(_ text: String, _ bytes: [UInt8]) {
+        log.record(.warning, text, bytes: bytes, healthDataStart: QCRedaction.unverifiedPrefix)
+    }
+
     private func dispatch(_ message: QCMessage, raw: [UInt8]) {
+        let channel: QCChannel = if case .bulk = message { .bulk } else { .command }
         if case .command(let frame) = message {
             if let notice = QCNotice(frame) {
-                log.record(.received, "Aviso da pulseira", bytes: raw, isSensitive: true)
+                recordReceived("Aviso da pulseira", raw, on: .command)
                 noticeContinuation.yield(notice)
                 return
             }
             if let kind = liveKind, let reading = QCLiveReading(frame), reading.kind == kind {
-                log.record(.received, "Leitura ao vivo", bytes: raw, isSensitive: true)
+                recordReceived("Leitura ao vivo", raw, on: .command)
                 lastLiveReading = .now
                 liveContinuation?.yield(reading)
                 return
             }
         }
         guard let current = transaction, let isFinished = current.offer(message) else {
-            log.record(.received, "Mensagem não solicitada", bytes: raw, isSensitive: true)
+            recordReceived("Mensagem não solicitada", raw, on: channel)
             return
         }
-        log.record(.received, current.request.name, bytes: raw, isSensitive: Self.isSensitive(message))
+        recordReceived(current.request.name, raw, on: channel)
         if isFinished {
             finishTransaction()
         } else {
             startTimer(current.id, after: timing.silence)
         }
-    }
-
-    /// Bateria, relógio e configurações não são dados de saúde; todo o resto é tratado como tal.
-    private static func isSensitive(_ message: QCMessage) -> Bool {
-        guard case .command(let frame) = message else { return true }
-        return ![0x01, 0x03, 0x16, 0x2C, 0x36, 0x38].contains(frame.command)
     }
 
     private func linkClosed() {

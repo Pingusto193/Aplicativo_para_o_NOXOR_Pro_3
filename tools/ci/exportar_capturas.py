@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tira as fotos das telas de um resultado de testes do Xcode e as nomeia como no teste.
+"""Tira as fotos e os relatórios de um resultado de testes do Xcode e os nomeia como no teste.
 
 Uso, no macOS: python3 tools/ci/exportar_capturas.py build/Testes.xcresult capturas [prefixo]
 """
@@ -32,10 +32,10 @@ def main() -> int:
                 name = item.get("suggestedHumanReadableName", item["exportedFileName"])
                 # O Xcode acrescenta "_0_<UUID>" ao nome escolhido no teste.
                 name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", name)
-                if os.path.exists(source) and name.endswith(".png"):
+                if os.path.exists(source) and name.endswith((".png", ".txt")):
                     os.replace(source, os.path.join(output, prefix + name))
                     count += 1
-    print(f"{count} capturas em {output}")
+    print(f"{count} arquivos em {output}")
     return 0
 
 

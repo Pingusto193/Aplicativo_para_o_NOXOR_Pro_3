@@ -106,7 +106,7 @@ nonisolated struct LogFile: Transferable, Sendable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .plainText) { file in
-            Data(file.log.text(includingSensitiveBytes: file.includesHealthData).utf8)
+            Data(file.log.text(includingHealthData: file.includesHealthData).utf8)
         }
         .suggestedFileName { $0.name }
     }

@@ -130,6 +130,46 @@ struct BulkFrameTests {
     }
 }
 
+@Suite("Separação entre estrutura e medições")
+struct RedactionTests {
+    private func start(_ command: UInt8, _ payload: [UInt8]) -> Int? {
+        QCRedaction.firstHealthByte(in: QCFrame(command: command, payload: payload).bytes, channel: .command)
+    }
+
+    @Test("Bateria, configurações e cabeçalhos não trazem medições")
+    func structural() {
+        #expect(start(0x03, [76, 0]) == nil)
+        #expect(start(0x16, [1, 1, 5]) == nil)
+        #expect(start(0x15, [0, 24, 5]) == nil)
+        #expect(start(0x39, [0xFF]) == nil)
+        #expect(start(0x43, [0xF0, 12, 1]) == nil)
+        #expect(start(0x73, [0x0C, 76, 0]) == nil)
+        #expect(QCRedaction.firstHealthByte(in: QCBulkFrame(type: 0x4A, body: [0]).bytes, channel: .bulk) == nil)
+    }
+
+    @Test("Nos quadros com medições, só a parte estrutural é liberada")
+    func measurements() {
+        #expect(start(0x15, [1, 0, 0, 0, 0, 61]) == 6)
+        #expect(start(0x15, [2, 61]) == 2)
+        #expect(start(0x37, [1, 1, 30]) == 2)
+        #expect(start(0x43, [0x26, 0x12, 0x30, 40]) == 4)
+        #expect(start(0x48, [0, 30, 1]) == 1)
+        #expect(start(0x69, [1, 0, 72]) == 3)
+        #expect(start(0x73, [0x12, 1, 2]) == 2)
+        #expect(start(0x44, [9, 9]) == 2)
+        #expect(start(0x39 | QCFrame.errorFlag, [0xEE]) == 3)
+        #expect(QCRedaction.firstHealthByte(in: QCBulkFrame(type: 0x27, body: [1, 2, 3]).bytes, channel: .bulk) == 4)
+    }
+
+    @Test("Resposta curta ou fora de padrão nunca libera mais do que tem")
+    func malformed() {
+        #expect(QCRedaction.firstHealthByte(in: [], channel: .command) == nil)
+        #expect(QCRedaction.firstHealthByte(in: [0xBC, 0x27, 1], channel: .bulk) == 3)
+        #expect(QCRedaction.firstHealthByte(in: [0x15, 0x02, 0x40], channel: .command) == 2)
+        #expect(QCRedaction.firstHealthByte(in: [0x69, 0x01], channel: .command) == 2)
+    }
+}
+
 @Suite("Pedidos e trava de segurança")
 struct RequestSafetyTests {
     static let readOnly: [QCRequest] = [

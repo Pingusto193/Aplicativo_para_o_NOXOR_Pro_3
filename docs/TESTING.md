@@ -37,10 +37,16 @@ xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platfor
 ## CI
 
 `.github/workflows/ci.yml` roda a cada envio: pacote no Linux, app no simulador e IPA sem assinatura. Usa
-só executores gratuitos e nenhum segredo.
+só executores gratuitos e nenhum segredo. O simulador roda em três partes paralelas:
 
-As fotos das telas saem no artefato `capturas-simulador` e também em texto no log, para quem só tem acesso
-aos logs:
+| Parte | Aparelho | Testes |
+| --- | --- | --- |
+| `fluxos` | iPhone 17 Pro | os do app, os caminhos completos e tudo o que não estiver nas outras |
+| `telas` | iPhone 17 Pro | fotos das abas e variações; auditoria de acessibilidade |
+| `tela-pequena` | iPhone SE | as abas na menor tela aceita |
+
+As fotos das telas saem nos artefatos `capturas-…` e também em texto no log, para quem só tem acesso aos
+logs:
 
 ```bash
 gh api repos/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions/jobs/ID_DO_JOB/logs > log.txt

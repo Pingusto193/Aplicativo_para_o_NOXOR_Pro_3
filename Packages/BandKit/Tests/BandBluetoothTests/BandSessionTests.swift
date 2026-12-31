@@ -285,14 +285,30 @@ struct BandLogTests {
         let (_, session) = try await openSession()
         _ = try await session.perform(.heartRateHistory(day: today), collecting: HeartRateHistoryCollector())
         _ = try await session.perform(.battery, collecting: QCBattery.collector)
-        let safe = session.log.text(includingSensitiveBytes: false)
-        let full = session.log.text(includingSensitiveBytes: true)
+        let safe = session.log.text(includingHealthData: false)
+        let full = session.log.text(includingHealthData: true)
         #expect(safe.contains("bytes omitidos"))
         #expect(!full.contains("bytes omitidos"))
         // A bateria não é dado de saúde e continua visível: 0x4C = 76.
         #expect(safe.contains("03 4C 00"))
-        let received = session.log.entries.filter { $0.kind == .received && $0.isSensitive }
+        let received = session.log.entries.filter { $0.kind == .received && $0.healthDataStart != nil }
+        #expect(!received.isEmpty)
         #expect(received.allSatisfy { !safe.contains(HexText.string($0.bytes ?? [])) })
+        // Comando e número do pacote continuam lá, para dar para estudar o formato.
+        #expect(safe.contains("[15 02 … 14 bytes omitidos]"))
+    }
+
+    @Test("Quadro que falha na verificação mostra só o começo, seja qual for o comando")
+    func unverifiedFrames() async throws {
+        var faults = SimulatedBandFaults()
+        faults.garbledCommands = [0x03]
+        let (_, session) = try await openSession(faults)
+        await #expect(throws: BandSessionError.self) {
+            try await session.perform(.battery, collecting: QCBattery.collector)
+        }
+        let warning = try #require(session.log.entries.first { $0.kind == .warning && $0.bytes != nil })
+        #expect(warning.healthDataStart == QCRedaction.unverifiedPrefix)
+        #expect(session.log.text(includingHealthData: false).contains("[03 4C … 14 bytes omitidos]"))
     }
 
     @Test("Guarda apenas os registros mais recentes")

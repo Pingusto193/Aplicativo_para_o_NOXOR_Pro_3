@@ -15,8 +15,8 @@ public final class BandLog: @unchecked Sendable {
         public let kind: Kind
         public let text: String
         public let bytes: [UInt8]?
-        /// Verdadeiro quando os bytes podem conter medições de saúde.
-        public let isSensitive: Bool
+        /// Posição do primeiro byte que pode ser uma medição de saúde; `nil` quando não há.
+        public let healthDataStart: Int?
     }
 
     private let lock = NSLock()
@@ -29,14 +29,14 @@ public final class BandLog: @unchecked Sendable {
     }
 
     public func record(
-        _ kind: Entry.Kind, _ text: String, bytes: [UInt8]? = nil, isSensitive: Bool = false,
+        _ kind: Entry.Kind, _ text: String, bytes: [UInt8]? = nil, healthDataStart: Int? = nil,
         date: Date = Date()
     ) {
         lock.withLock {
             buffer.append(
                 Entry(
                     id: nextID, date: date, kind: kind, text: text, bytes: bytes,
-                    isSensitive: isSensitive))
+                    healthDataStart: healthDataStart.map { min($0, bytes?.count ?? 0) }))
             nextID += 1
             if buffer.count > capacity { buffer.removeFirst(buffer.count - capacity) }
         }
@@ -53,14 +53,14 @@ public final class BandLog: @unchecked Sendable {
 
     public func clear() { lock.withLock { buffer.removeAll() } }
 
-    /// Texto para compartilhar. Sem `includingSensitiveBytes`, os quadros que podem conter
-    /// medições aparecem apenas com o comando e o tamanho.
-    public func text(includingSensitiveBytes: Bool, from firstID: Int = 0) -> String {
+    /// Texto para compartilhar. Sem `includingHealthData`, cada quadro com medições mostra só a
+    /// parte estrutural e quantos bytes foram omitidos.
+    public func text(includingHealthData: Bool, from firstID: Int = 0) -> String {
         entries.lazy.filter { $0.id >= firstID }.map { entry in
             var line = "\(Self.time(entry.date)) \(Self.symbol(entry.kind)) \(entry.text)"
             if let bytes = entry.bytes {
-                if entry.isSensitive && !includingSensitiveBytes {
-                    line += " [\(HexText.string(bytes.prefix(1))) … \(bytes.count) bytes omitidos]"
+                if let start = entry.healthDataStart, !includingHealthData {
+                    line += " [\(HexText.string(bytes.prefix(start))) … \(bytes.count - start) bytes omitidos]"
                 } else {
                     line += " [\(HexText.string(bytes))]"
                 }

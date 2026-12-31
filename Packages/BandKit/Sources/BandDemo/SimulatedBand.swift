@@ -104,6 +104,8 @@ public struct SimulatedBandFaults: Sendable {
     public var structure: Structure = .family
     public var unsupportedCommands: Set<UInt8> = []
     public var silentCommands: Set<UInt8> = []
+    /// Respondem com a soma de verificação errada.
+    public var garbledCommands: Set<UInt8> = []
     /// Índices (0 = primeiro) de pacotes que se perdem, por comando.
     public var droppedPackets: [UInt8: Set<Int>] = [:]
     /// Cai depois de receber esta quantidade de escritas.
@@ -375,8 +377,9 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
     }
 
     private func emit(_ frame: QCFrame) {
-        continuation.yield(
-            IncomingValue(characteristic: GATTUUID(QCGATT.commandNotify), bytes: frame.bytes))
+        var bytes = frame.bytes
+        if faults.garbledCommands.contains(frame.command) { bytes[QCFrame.length - 1] ^= 0xFF }
+        continuation.yield(IncomingValue(characteristic: GATTUUID(QCGATT.commandNotify), bytes: bytes))
     }
 
     private func emitBulk(_ frame: QCBulkFrame) {

@@ -34,40 +34,51 @@ jobs:
         run: swift test
 
   app-simulador:
-    name: App no simulador (testes e telas)
+    name: App no simulador (${{ matrix.parte }})
     runs-on: macos-26
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Partes independentes, em paralelo. A primeira roda tudo o que não estiver nas outras, para
+        # nenhum teste novo ficar de fora.
+        include:
+          - parte: fluxos
+            aparelho: iPhone 17 Pro
+            testes: >-
+              -skip-testing:BandAppUITests/ScreenshotTests
+              -skip-testing:BandAppUITests/AccessibilityTests
+          - parte: telas
+            aparelho: iPhone 17 Pro
+            testes: >-
+              -only-testing:BandAppUITests/ScreenshotTests
+              -only-testing:BandAppUITests/AccessibilityTests
+          # A menor tela que o app aceita: é onde o texto corta primeiro.
+          - parte: tela-pequena
+            aparelho: iPhone SE (3rd generation)
+            prefixo: se-
+            testes: >-
+              -only-testing:BandAppUITests/ScreenshotTests/testHoje
+              -only-testing:BandAppUITests/ScreenshotTests/testSono
+              -only-testing:BandAppUITests/ScreenshotTests/testSaude
+              -only-testing:BandAppUITests/ScreenshotTests/testAtividade
+              -only-testing:BandAppUITests/FlowTests/testBoasVindas
     steps:
       - uses: actions/checkout@v6
       - name: Selecionar Xcode
         run: |
           [ -d "$XCODE_APP" ] && sudo xcode-select -s "$XCODE_APP"
           xcodebuild -version
-          xcrun simctl list devices available | grep -i iphone || true
-      - name: Escolher simulador
+      - name: Criar o simulador
         id: sim
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
           import json, sys
-          data = json.load(sys.stdin)["devices"]
-          def version(key):
-              tail = key.split("iOS-")[-1].split("-")
-              return tuple(int(p) for p in tail if p.isdigit())
-          best = None
-          for runtime in sorted((k for k in data if "iOS-" in k), key=version, reverse=True):
-              names = {d["name"]: d["udid"] for d in data[runtime]}
-              for wanted in ("iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16"):
-                  if wanted in names:
-                      best = names[wanted]
-                      break
-              if best is None and names:
-                  phones = [u for n, u in names.items() if n.startswith("iPhone")]
-                  best = phones[0] if phones else None
-              if best:
-                  break
-          print(best)
+          ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
+          print(max(ios, key=lambda r: tuple(int(p) for p in r["version"].split(".")))["identifier"])
           ')
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "$RUNTIME"
+          echo "udid=$(xcrun simctl create Teste "${{ matrix.aparelho }}" "$RUNTIME")" >> "$GITHUB_OUTPUT"
       - name: Compilar para testes
         run: |
           set -o pipefail
@@ -87,40 +98,17 @@ jobs:
             -project BandApp.xcodeproj -scheme BandApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
+            ${{ matrix.testes }} \
             -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
-      - name: Achados da auditoria de acessibilidade
-        if: success() || failure()
-        run: grep -h "^AUDITORIA" testes-simulador.log | sort | uniq -c || true
-      - name: Telas principais em um iPhone pequeno
-        # O iPhone SE é a menor tela que o app aceita: é onde o texto corta primeiro.
-        if: success() || failure()
-        run: |
-          set -o pipefail
-          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
-          import json, sys
-          ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
-          print(max(ios, key=lambda r: tuple(int(p) for p in r["version"].split(".")))["identifier"])
-          ')
-          UDID=$(xcrun simctl create "Pequeno" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RUNTIME")
-          T=AppUITests/ScreenshotTests
-          xcodebuild test-without-building \
-            -project BandApp.xcodeproj -scheme BandApp \
-            -destination "id=$UDID" \
-            -derivedDataPath build/DerivedData \
-            -only-testing:$T/testHoje -only-testing:$T/testSono -only-testing:$T/testSaude \
-            -only-testing:$T/testAtividade -only-testing:$T/testBoasVindas \
-            -resultBundlePath build/Pequeno.xcresult | tee testes-pequeno.log | xcbeautify --renderer github-actions
       - name: Extrair capturas
         if: always()
-        run: |
-          python3 tools/ci/exportar_capturas.py build/Testes.xcresult capturas
-          python3 tools/ci/exportar_capturas.py build/Pequeno.xcresult capturas se-
-          ls -la capturas
+        run: python3 tools/ci/exportar_capturas.py build/Testes.xcresult capturas ${{ matrix.prefixo }}
       - name: Capturas em texto (revisão sem navegador)
         # Ambientes de agentes de código costumam ler apenas os logs, não os artefatos.
         # As telas mostram somente dados demonstrativos. Decodificar: tools/ci/extrair_capturas.py
         if: always()
         run: |
+          cat capturas/*.txt 2>/dev/null || true
           echo "::group::capturas"
           for PNG in capturas/*.png; do
             [ -e "$PNG" ] || continue
@@ -134,13 +122,13 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: capturas-simulador
+          name: capturas-${{ matrix.parte }}
           path: capturas
           retention-days: 14
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: logs-simulador
+          name: logs-${{ matrix.parte }}
           path: "*.log"
           retention-days: 7
 

@@ -16,7 +16,7 @@
 | Preferências, nome e metas | `UserDefaults` | proteção padrão do iOS |
 | Registro técnico | só na memória | some quando o app fecha |
 | Exportação | arquivo temporário | só abre com o iPhone desbloqueado; apagado ao sair da tela |
-| Relatório do teste | criado no envio | o resumo omite medições; o completo avisa que as contém |
+| Relatório do teste | criado no envio | o resumo mostra só a estrutura dos pacotes (comando, número, data e tamanho); o completo avisa que contém medições |
 
 Não há segredo para guardar, por isso o app não usa Keychain. Se um dia houver credencial, ela vai para lá.
 

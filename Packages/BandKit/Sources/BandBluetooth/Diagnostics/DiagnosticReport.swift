@@ -159,7 +159,7 @@ public struct DiagnosticReport: Sendable {
         lines.append("")
 
         lines.append("REGISTRO TÉCNICO")
-        lines.append(log.text(includingSensitiveBytes: includingHealthData, from: firstLogEntry))
+        lines.append(log.text(includingHealthData: includingHealthData, from: firstLogEntry))
         return lines.joined(separator: "\n") + "\n"
     }
 
