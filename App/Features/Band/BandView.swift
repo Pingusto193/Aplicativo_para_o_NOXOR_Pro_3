@@ -196,6 +196,16 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 Text("Informações").font(Typography.section)
                 InfoRow(label: "Nome anunciado", value: band.identity?.advertisedName ?? "Não informado")
+                if let id = band.rememberedBand?.id {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Identificador").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                        Text(id.uuidString)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(Palette.text)
+                            .textSelection(.enabled)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 InfoRow(label: "Hardware", value: band.identity?.hardwareRevision ?? "Não informado")
                 InfoRow(label: "Firmware", value: band.identity?.firmwareRevision ?? "Não informado")
                 InfoRow(

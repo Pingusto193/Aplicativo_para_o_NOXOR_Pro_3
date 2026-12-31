@@ -277,7 +277,15 @@ struct Page<Content: View>: View {
                 .padding(.top, Spacing.small)
                 .padding(.bottom, Spacing.extraLarge)
         }
-        .background(Palette.background)
+        .background {
+            // Um brilho discreto da cor de destaque no alto da tela, que some antes do meio.
+            ZStack {
+                Palette.background
+                LinearGradient(
+                    colors: [Palette.accent.opacity(0.08), Palette.accent.opacity(0)],
+                    startPoint: .top, endPoint: .center)
+            }
+        }
         .scrollIndicators(.hidden)
     }
 }

@@ -8,7 +8,7 @@ O app mostra **um dia inteiro como um relógio de 24 horas**. O mostrador da tel
 visual: meia-noite no alto, sono no anel externo, passos nas hastes e batimentos na linha interna. O resto
 é silencioso para que ele apareça.
 
-Base grafite, textos quentes, títulos em SF Pro de largura expandida, números na largura normal. Tema
+Base grafite, com um brilho discreto da cor de destaque no alto de cada tela, textos quentes, títulos em SF Pro de largura expandida, números na largura normal. Tema
 escuro por padrão; claro e "igual ao iPhone" disponíveis.
 
 ## Cores

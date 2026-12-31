@@ -18,6 +18,8 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 - CI com testes em Linux, simulador com fotos das telas e IPA sem assinatura.
 - Testes do código do rádio contra uma imitação do Core Bluetooth, inclusive com imprevistos sorteados.
 - Verificação de memória e de corridas de dados em todos os testes do pacote, por comando e no CI.
+- Identificador da pulseira na tela Pulseira, que pode ser copiado.
+- Brilho discreto da cor de destaque no alto das telas, conforme o guia de design.
 
 ### Pendente
 
