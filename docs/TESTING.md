@@ -64,6 +64,12 @@ gh api repos/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions/jobs/ID_DO_JOB/lo
 python3 tools/ci/extrair_capturas.py log.txt capturas
 ```
 
+O app compilado também sai em texto, no log do job "IPA sem assinatura". Dá para entregá-lo direto à pessoa:
+
+```bash
+python3 tools/ci/extrair_ipa.py log.txt BandApp-sem-assinatura.ipa
+```
+
 A etapa "Passos lentos dos testes" lista cada espera de mais de 5 segundos e os programas que usavam o
 processador. Se for o `BandApp`, mostra também onde ele estava ocupado: é defeito do app, mesmo com o teste
 verde. Se for outro programa, foi só o simulador.

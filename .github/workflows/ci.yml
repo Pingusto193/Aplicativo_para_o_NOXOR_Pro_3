@@ -111,6 +111,7 @@ jobs:
           set -o pipefail
           # A primeira partida ocupa a máquina inteira: depois de compilar e antes dos testes.
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b | tail -1
+          python3 tools/ci/vigiar.py --ate-acalmar
           python3 tools/ci/vigiar.py vigia &
           # Se o vigia já tiver parado, isso não é falha dos testes.
           trap "kill $! 2>/dev/null || true" EXIT
@@ -187,6 +188,13 @@ jobs:
           (cd ipa && zip -qry ../BandApp-sem-assinatura.ipa Payload)
           ls -la BandApp-sem-assinatura.ipa
           plutil -p "$APP/Info.plist" | grep -E "DisplayName|ShortVersion|BundleIdentifier|MinimumOS"
+      - name: IPA em texto (entrega por quem só alcança os logs)
+        # É o mesmo arquivo do artefato, sem nada pessoal. Decodificar: tools/ci/extrair_ipa.py
+        run: |
+          echo "::group::ipa"
+          echo "@@SHA $(shasum -a 256 BandApp-sem-assinatura.ipa | cut -d ' ' -f 1)"
+          base64 -b 2000 -i BandApp-sem-assinatura.ipa | sed 's/^/@@IPA /'
+          echo "::endgroup::"
       - uses: actions/upload-artifact@v6
         with:
           name: ipa-sem-assinatura
