@@ -25,7 +25,8 @@ struct GuidedTestView: View {
     var body: some View {
         Page {
             if source.isDemo { SimulatedNotice() }
-            if band.session == nil && result == nil {
+            // Se a conexão cair no meio, as etapas continuam à vista até o relatório sair.
+            if band.session == nil && result == nil && !isRunning {
                 needsConnection
             } else {
                 if steps.isEmpty { preparation }

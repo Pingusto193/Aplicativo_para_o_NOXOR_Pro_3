@@ -132,6 +132,8 @@
                 closing.removeAll()
                 for link in links.values { link.finish() }
                 links.removeAll()
+                // As referências antigas podem perder a validade; `connect` busca outra pelo identificador.
+                peripherals.removeAll()
             }
             continuation.yield(.radioChanged(radioState))
         }
@@ -188,7 +190,12 @@
                 while closings.resolve(id, with: .success(())) {}
                 return
             }
-            connections.resolve(id, with: .failure(TransportError.disconnected))
+            if connections.isWaiting(for: id) {
+                // Aviso atrasado de uma conexão anterior: já há um pedido novo em andamento, que não
+                // deve falhar por causa dela. Repetir o pedido é inofensivo.
+                central.connect(peripheral)
+                return
+            }
             continuation.yield(.disconnected(id, message: error?.localizedDescription))
         }
     }
