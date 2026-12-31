@@ -1,0 +1,106 @@
+{
+  "atividade" : {
+    "month" : {
+      "dias" : [
+
+      ],
+      "diasNaMeta" : 0,
+      "periodo" : "30 dias",
+      "totalPassos" : 0
+    },
+    "week" : {
+      "dias" : [
+
+      ],
+      "diasNaMeta" : 0,
+      "periodo" : "7 dias",
+      "totalPassos" : 0
+    }
+  },
+  "cenario" : {
+    "id" : "noData",
+    "resumo" : "Como o app aparece antes da primeira sincronização.",
+    "titulo" : "Ausência de dados"
+  },
+  "coracao" : {
+    "month" : {
+      "dias" : 0,
+      "medicoes" : 0,
+      "periodo" : "30 dias",
+      "pontos" : [
+
+      ]
+    },
+    "week" : {
+      "dias" : 0,
+      "medicoes" : 0,
+      "periodo" : "7 dias",
+      "pontos" : [
+
+      ]
+    }
+  },
+  "hoje" : {
+    "dia" : "2026-12-30",
+    "hrvSemana" : [
+
+    ],
+    "insights" : [
+
+    ],
+    "passosPorHora" : [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "passosSemana" : [
+
+    ],
+    "recuperacao" : {
+      "dias" : 0,
+      "estado" : "aprendendo",
+      "necessarios" : 14,
+      "resumo" : "Compara HRV, FC de repouso e tempo de sono da última noite com a mediana dos seus 28 dias anteriores."
+    },
+    "vazio" : true
+  },
+  "metas" : {
+    "minutosSono" : 480,
+    "passos" : 8000
+  },
+  "sono" : {
+    "month" : {
+      "noites" : [
+
+      ],
+      "periodo" : "30 dias"
+    },
+    "week" : {
+      "noites" : [
+
+      ],
+      "periodo" : "7 dias"
+    }
+  }
+}

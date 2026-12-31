@@ -6,6 +6,9 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ### Adicionado
 
+- Prévia de desenvolvimento no navegador (`tools/previa`): telas de iPhone com as cinco abas, gráficos e
+  cenários de demonstração, com os números gerados pelo código real do BandKit e recarregamento automático.
+- Parte do CI que grava um percurso curto do app em vídeo (`AppUITests/VideoTests.swift`).
 - Aplicativo SwiftUI com Hoje, Sono, Saúde, Atividade e Perfil, em temas escuro e claro.
 - Mostrador de 24 horas, hipnograma, evolução de 7 dias a 1 ano, regularidade e tabelas de valores.
 - Conexão guiada, reconexão automática, sincronização incremental e frequência cardíaca ao vivo.

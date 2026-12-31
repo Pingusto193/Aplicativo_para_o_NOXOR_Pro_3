@@ -1,0 +1,1176 @@
+{
+  "atividade" : {
+    "month" : {
+      "dias" : [
+        {
+          "dia" : "2026-12-01",
+          "distanciaKm" : 7.9,
+          "energiaKcal" : 380,
+          "horasAtivas" : 14,
+          "passos" : 11165
+        },
+        {
+          "dia" : "2026-12-02",
+          "distanciaKm" : 7.5,
+          "energiaKcal" : 635,
+          "horasAtivas" : 9,
+          "passos" : 10576
+        },
+        {
+          "dia" : "2026-12-03",
+          "distanciaKm" : 4.9,
+          "energiaKcal" : 236,
+          "horasAtivas" : 7,
+          "passos" : 6949
+        },
+        {
+          "dia" : "2026-12-04",
+          "distanciaKm" : 6.1,
+          "energiaKcal" : 565,
+          "horasAtivas" : 10,
+          "passos" : 8530
+        },
+        {
+          "dia" : "2026-12-05",
+          "distanciaKm" : 3.2,
+          "energiaKcal" : 152,
+          "horasAtivas" : 7,
+          "passos" : 4478
+        },
+        {
+          "dia" : "2026-12-06",
+          "distanciaKm" : 4.9,
+          "energiaKcal" : 233,
+          "horasAtivas" : 7,
+          "passos" : 6856
+        },
+        {
+          "dia" : "2026-12-07",
+          "distanciaKm" : 6.6,
+          "energiaKcal" : 593,
+          "horasAtivas" : 12,
+          "passos" : 9351
+        },
+        {
+          "dia" : "2026-12-08",
+          "distanciaKm" : 4.5,
+          "energiaKcal" : 217,
+          "horasAtivas" : 7,
+          "passos" : 6377
+        },
+        {
+          "dia" : "2026-12-09",
+          "distanciaKm" : 5.7,
+          "energiaKcal" : 549,
+          "horasAtivas" : 11,
+          "passos" : 8045
+        },
+        {
+          "dia" : "2026-12-10",
+          "distanciaKm" : 6,
+          "energiaKcal" : 285,
+          "horasAtivas" : 11,
+          "passos" : 8391
+        },
+        {
+          "dia" : "2026-12-11",
+          "distanciaKm" : 6.6,
+          "energiaKcal" : 592,
+          "horasAtivas" : 13,
+          "passos" : 9321
+        },
+        {
+          "dia" : "2026-12-12",
+          "distanciaKm" : 11.3,
+          "energiaKcal" : 760,
+          "horasAtivas" : 10,
+          "passos" : 15896
+        },
+        {
+          "dia" : "2026-12-13",
+          "distanciaKm" : 3.6,
+          "energiaKcal" : 171,
+          "horasAtivas" : 8,
+          "passos" : 5044
+        },
+        {
+          "dia" : "2026-12-14",
+          "distanciaKm" : 6.5,
+          "energiaKcal" : 587,
+          "horasAtivas" : 9,
+          "passos" : 9171
+        },
+        {
+          "dia" : "2026-12-15",
+          "distanciaKm" : 6.2,
+          "energiaKcal" : 298,
+          "horasAtivas" : 11,
+          "passos" : 8776
+        },
+        {
+          "dia" : "2026-12-16",
+          "distanciaKm" : 5.9,
+          "energiaKcal" : 558,
+          "horasAtivas" : 10,
+          "passos" : 8329
+        },
+        {
+          "dia" : "2026-12-17",
+          "distanciaKm" : 6.5,
+          "energiaKcal" : 309,
+          "horasAtivas" : 11,
+          "passos" : 9103
+        },
+        {
+          "dia" : "2026-12-18",
+          "distanciaKm" : 6.6,
+          "energiaKcal" : 590,
+          "horasAtivas" : 13,
+          "passos" : 9278
+        },
+        {
+          "dia" : "2026-12-19",
+          "distanciaKm" : 11.4,
+          "energiaKcal" : 766,
+          "horasAtivas" : 12,
+          "passos" : 16074
+        },
+        {
+          "dia" : "2026-12-20",
+          "distanciaKm" : 4.7,
+          "energiaKcal" : 223,
+          "horasAtivas" : 7,
+          "passos" : 6554
+        },
+        {
+          "dia" : "2026-12-21",
+          "distanciaKm" : 4.7,
+          "energiaKcal" : 443,
+          "horasAtivas" : 8,
+          "passos" : 6550
+        },
+        {
+          "dia" : "2026-12-22",
+          "distanciaKm" : 5.6,
+          "energiaKcal" : 267,
+          "horasAtivas" : 10,
+          "passos" : 7850
+        },
+        {
+          "dia" : "2026-12-23",
+          "distanciaKm" : 8.8,
+          "energiaKcal" : 419,
+          "horasAtivas" : 12,
+          "passos" : 12326
+        },
+        {
+          "dia" : "2026-12-24",
+          "distanciaKm" : 6.6,
+          "energiaKcal" : 314,
+          "horasAtivas" : 12,
+          "passos" : 9236
+        },
+        {
+          "dia" : "2026-12-25",
+          "distanciaKm" : 5.4,
+          "energiaKcal" : 532,
+          "horasAtivas" : 10,
+          "passos" : 7555
+        },
+        {
+          "dia" : "2026-12-26",
+          "distanciaKm" : 11.4,
+          "energiaKcal" : 764,
+          "horasAtivas" : 11,
+          "passos" : 15991
+        },
+        {
+          "dia" : "2026-12-27",
+          "distanciaKm" : 6.2,
+          "energiaKcal" : 297,
+          "horasAtivas" : 8,
+          "passos" : 8731
+        },
+        {
+          "dia" : "2026-12-28",
+          "distanciaKm" : 7,
+          "energiaKcal" : 611,
+          "horasAtivas" : 10,
+          "passos" : 9882
+        },
+        {
+          "dia" : "2026-12-29",
+          "distanciaKm" : 6.1,
+          "energiaKcal" : 292,
+          "horasAtivas" : 10,
+          "passos" : 8602
+        },
+        {
+          "dia" : "2026-12-30",
+          "distanciaKm" : 6.9,
+          "energiaKcal" : 551,
+          "horasAtivas" : 9,
+          "passos" : 9745
+        }
+      ],
+      "diasNaMeta" : 21,
+      "mediaPassos" : 9137,
+      "periodo" : "30 dias",
+      "totalPassos" : 274732
+    },
+    "week" : {
+      "dias" : [
+        {
+          "dia" : "2026-12-24",
+          "distanciaKm" : 6.6,
+          "energiaKcal" : 314,
+          "horasAtivas" : 12,
+          "passos" : 9236
+        },
+        {
+          "dia" : "2026-12-25",
+          "distanciaKm" : 5.4,
+          "energiaKcal" : 532,
+          "horasAtivas" : 10,
+          "passos" : 7555
+        },
+        {
+          "dia" : "2026-12-26",
+          "distanciaKm" : 11.4,
+          "energiaKcal" : 764,
+          "horasAtivas" : 11,
+          "passos" : 15991
+        },
+        {
+          "dia" : "2026-12-27",
+          "distanciaKm" : 6.2,
+          "energiaKcal" : 297,
+          "horasAtivas" : 8,
+          "passos" : 8731
+        },
+        {
+          "dia" : "2026-12-28",
+          "distanciaKm" : 7,
+          "energiaKcal" : 611,
+          "horasAtivas" : 10,
+          "passos" : 9882
+        },
+        {
+          "dia" : "2026-12-29",
+          "distanciaKm" : 6.1,
+          "energiaKcal" : 292,
+          "horasAtivas" : 10,
+          "passos" : 8602
+        },
+        {
+          "dia" : "2026-12-30",
+          "distanciaKm" : 6.9,
+          "energiaKcal" : 551,
+          "horasAtivas" : 9,
+          "passos" : 9745
+        }
+      ],
+      "diasNaMeta" : 6,
+      "mediaPassos" : 10000,
+      "periodo" : "7 dias",
+      "totalPassos" : 69742
+    }
+  },
+  "cenario" : {
+    "id" : "longHistory",
+    "resumo" : "Mais de um ano de dados, para os gráficos longos.",
+    "titulo" : "Histórico extenso"
+  },
+  "coracao" : {
+    "month" : {
+      "dias" : 30,
+      "maximo" : 167,
+      "media" : 73,
+      "medicoes" : 8607,
+      "minimo" : 49,
+      "periodo" : "30 dias",
+      "pontos" : [
+        {
+          "dia" : "2026-12-01",
+          "maximo" : 105,
+          "media" : 75,
+          "minimo" : 53
+        },
+        {
+          "dia" : "2026-12-02",
+          "maximo" : 144,
+          "media" : 74,
+          "minimo" : 51
+        },
+        {
+          "dia" : "2026-12-03",
+          "maximo" : 101,
+          "media" : 72,
+          "minimo" : 55
+        },
+        {
+          "dia" : "2026-12-04",
+          "maximo" : 143,
+          "media" : 75,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-05",
+          "maximo" : 91,
+          "media" : 69,
+          "minimo" : 53
+        },
+        {
+          "dia" : "2026-12-06",
+          "maximo" : 97,
+          "media" : 70,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-07",
+          "maximo" : 146,
+          "media" : 75,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-08",
+          "maximo" : 95,
+          "media" : 70,
+          "minimo" : 51
+        },
+        {
+          "dia" : "2026-12-09",
+          "maximo" : 142,
+          "media" : 76,
+          "minimo" : 55
+        },
+        {
+          "dia" : "2026-12-10",
+          "maximo" : 104,
+          "media" : 72,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-11",
+          "maximo" : 145,
+          "media" : 73,
+          "minimo" : 51
+        },
+        {
+          "dia" : "2026-12-12",
+          "maximo" : 164,
+          "media" : 71,
+          "minimo" : 51
+        },
+        {
+          "dia" : "2026-12-13",
+          "maximo" : 93,
+          "media" : 65,
+          "minimo" : 49
+        },
+        {
+          "dia" : "2026-12-14",
+          "maximo" : 146,
+          "media" : 78,
+          "minimo" : 57
+        },
+        {
+          "dia" : "2026-12-15",
+          "maximo" : 110,
+          "media" : 73,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-16",
+          "maximo" : 143,
+          "media" : 74,
+          "minimo" : 53
+        },
+        {
+          "dia" : "2026-12-17",
+          "maximo" : 97,
+          "media" : 72,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-18",
+          "maximo" : 138,
+          "media" : 74,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-19",
+          "maximo" : 160,
+          "media" : 74,
+          "minimo" : 55
+        },
+        {
+          "dia" : "2026-12-20",
+          "maximo" : 97,
+          "media" : 71,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-21",
+          "maximo" : 139,
+          "media" : 74,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-22",
+          "maximo" : 99,
+          "media" : 72,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-23",
+          "maximo" : 111,
+          "media" : 76,
+          "minimo" : 55
+        },
+        {
+          "dia" : "2026-12-24",
+          "maximo" : 108,
+          "media" : 74,
+          "minimo" : 56
+        },
+        {
+          "dia" : "2026-12-25",
+          "maximo" : 141,
+          "media" : 74,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-26",
+          "maximo" : 167,
+          "media" : 76,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-27",
+          "maximo" : 111,
+          "media" : 70,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-28",
+          "maximo" : 138,
+          "media" : 75,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-29",
+          "maximo" : 105,
+          "media" : 69,
+          "minimo" : 50
+        },
+        {
+          "dia" : "2026-12-30",
+          "maximo" : 141,
+          "media" : 75,
+          "minimo" : 52
+        }
+      ]
+    },
+    "week" : {
+      "dias" : 7,
+      "maximo" : 167,
+      "media" : 73,
+      "medicoes" : 1983,
+      "minimo" : 50,
+      "periodo" : "7 dias",
+      "pontos" : [
+        {
+          "dia" : "2026-12-24",
+          "maximo" : 108,
+          "media" : 74,
+          "minimo" : 56
+        },
+        {
+          "dia" : "2026-12-25",
+          "maximo" : 141,
+          "media" : 74,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-26",
+          "maximo" : 167,
+          "media" : 76,
+          "minimo" : 54
+        },
+        {
+          "dia" : "2026-12-27",
+          "maximo" : 111,
+          "media" : 70,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-28",
+          "maximo" : 138,
+          "media" : 75,
+          "minimo" : 52
+        },
+        {
+          "dia" : "2026-12-29",
+          "maximo" : 105,
+          "media" : 69,
+          "minimo" : 50
+        },
+        {
+          "dia" : "2026-12-30",
+          "maximo" : 141,
+          "media" : 75,
+          "minimo" : 52
+        }
+      ]
+    }
+  },
+  "hoje" : {
+    "atividade" : {
+      "dia" : "2026-12-30",
+      "distanciaKm" : 6.9,
+      "energiaKcal" : 551,
+      "horasAtivas" : 9,
+      "passos" : 9745
+    },
+    "dia" : "2026-12-30",
+    "fcAtual" : 64,
+    "fcRepouso" : 54,
+    "hrv" : 46,
+    "hrvSemana" : [
+      {
+        "dia" : "2026-12-24",
+        "valor" : 48
+      },
+      {
+        "dia" : "2026-12-25",
+        "valor" : 34
+      },
+      {
+        "dia" : "2026-12-26",
+        "valor" : 50
+      },
+      {
+        "dia" : "2026-12-27",
+        "valor" : 50
+      },
+      {
+        "dia" : "2026-12-28",
+        "valor" : 51
+      },
+      {
+        "dia" : "2026-12-29",
+        "valor" : 50
+      },
+      {
+        "dia" : "2026-12-30",
+        "valor" : 48
+      }
+    ],
+    "insights" : [
+      {
+        "detalhe" : "Meta atual: 8.000 passos por dia.",
+        "titulo" : "5 dias seguidos na meta de passos"
+      }
+    ],
+    "minutosHabituais" : 428,
+    "noite" : {
+      "dia" : "2026-12-30",
+      "estagios" : {
+        "awake" : 3,
+        "deep" : 97,
+        "light" : 210,
+        "rem" : 131
+      },
+      "fim" : "05:41",
+      "inicio" : "22:20",
+      "minutosDormidos" : 438,
+      "minutosNaCama" : 441
+    },
+    "passosPorHora" : [
+      0,
+      0,
+      0,
+      0,
+      0,
+      31,
+      138,
+      1182,
+      1166,
+      247,
+      187,
+      741,
+      1247,
+      275,
+      153,
+      178,
+      228,
+      1319,
+      1360,
+      523,
+      770,
+      0,
+      0,
+      0
+    ],
+    "passosSemana" : [
+      {
+        "dia" : "2026-12-24",
+        "valor" : 9236
+      },
+      {
+        "dia" : "2026-12-25",
+        "valor" : 7555
+      },
+      {
+        "dia" : "2026-12-26",
+        "valor" : 15991
+      },
+      {
+        "dia" : "2026-12-27",
+        "valor" : 8731
+      },
+      {
+        "dia" : "2026-12-28",
+        "valor" : 9882
+      },
+      {
+        "dia" : "2026-12-29",
+        "valor" : 8602
+      },
+      {
+        "dia" : "2026-12-30",
+        "valor" : 9745
+      }
+    ],
+    "recuperacao" : {
+      "estado" : "pronto",
+      "resumo" : "Compara HRV, FC de repouso e tempo de sono da última noite com a mediana dos seus 28 dias anteriores.",
+      "sinais" : [
+        {
+          "posicao" : "dentro do habitual",
+          "titulo" : "HRV durante o sono",
+          "valor" : 56.714285714285715
+        },
+        {
+          "posicao" : "dentro do habitual",
+          "titulo" : "FC de repouso",
+          "valor" : 54
+        },
+        {
+          "posicao" : "dentro do habitual",
+          "titulo" : "Tempo de sono",
+          "valor" : 438
+        }
+      ]
+    },
+    "vazio" : false
+  },
+  "metas" : {
+    "minutosSono" : 480,
+    "passos" : 8000
+  },
+  "sono" : {
+    "month" : {
+      "mediaMinutos" : 436,
+      "noites" : [
+        {
+          "dia" : "2026-12-01",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 91,
+            "light" : 211,
+            "rem" : 112
+          },
+          "fim" : "06:28",
+          "inicio" : "23:34",
+          "minutosDormidos" : 414,
+          "minutosNaCama" : 414
+        },
+        {
+          "dia" : "2026-12-02",
+          "estagios" : {
+            "awake" : 7,
+            "deep" : 104,
+            "light" : 206,
+            "rem" : 115
+          },
+          "fim" : "06:44",
+          "inicio" : "23:32",
+          "minutosDormidos" : 425,
+          "minutosNaCama" : 432
+        },
+        {
+          "dia" : "2026-12-03",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 112,
+            "light" : 217,
+            "rem" : 127
+          },
+          "fim" : "06:56",
+          "inicio" : "23:20",
+          "minutosDormidos" : 456,
+          "minutosNaCama" : 456
+        },
+        {
+          "dia" : "2026-12-04",
+          "estagios" : {
+            "awake" : 11,
+            "deep" : 112,
+            "light" : 238,
+            "rem" : 108
+          },
+          "fim" : "07:02",
+          "inicio" : "23:13",
+          "minutosDormidos" : 458,
+          "minutosNaCama" : 469
+        },
+        {
+          "dia" : "2026-12-05",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 104,
+            "light" : 204,
+            "rem" : 122
+          },
+          "fim" : "07:36",
+          "inicio" : "00:26",
+          "minutosDormidos" : 430,
+          "minutosNaCama" : 430
+        },
+        {
+          "dia" : "2026-12-06",
+          "estagios" : {
+            "awake" : 2,
+            "deep" : 111,
+            "light" : 234,
+            "rem" : 121
+          },
+          "fim" : "08:26",
+          "inicio" : "00:38",
+          "minutosDormidos" : 466,
+          "minutosNaCama" : 468
+        },
+        {
+          "dia" : "2026-12-07",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 93,
+            "light" : 210,
+            "rem" : 123
+          },
+          "fim" : "06:32",
+          "inicio" : "23:26",
+          "minutosDormidos" : 426,
+          "minutosNaCama" : 426
+        },
+        {
+          "dia" : "2026-12-08",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 99,
+            "light" : 212,
+            "rem" : 98
+          },
+          "fim" : "06:07",
+          "inicio" : "23:18",
+          "minutosDormidos" : 409,
+          "minutosNaCama" : 409
+        },
+        {
+          "dia" : "2026-12-09",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 104,
+            "light" : 201,
+            "rem" : 111
+          },
+          "fim" : "06:32",
+          "inicio" : "23:36",
+          "minutosDormidos" : 416,
+          "minutosNaCama" : 416
+        },
+        {
+          "dia" : "2026-12-10",
+          "estagios" : {
+            "awake" : 13,
+            "deep" : 93,
+            "light" : 208,
+            "rem" : 91
+          },
+          "fim" : "06:32",
+          "inicio" : "23:47",
+          "minutosDormidos" : 392,
+          "minutosNaCama" : 405
+        },
+        {
+          "dia" : "2026-12-11",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 106,
+            "light" : 178,
+            "rem" : 100
+          },
+          "fim" : "05:38",
+          "inicio" : "23:14",
+          "minutosDormidos" : 384,
+          "minutosNaCama" : 384
+        },
+        {
+          "dia" : "2026-12-12",
+          "estagios" : {
+            "awake" : 4,
+            "deep" : 104,
+            "light" : 239,
+            "rem" : 163
+          },
+          "fim" : "09:41",
+          "inicio" : "01:11",
+          "minutosDormidos" : 506,
+          "minutosNaCama" : 510
+        },
+        {
+          "dia" : "2026-12-13",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 112,
+            "light" : 217,
+            "rem" : 136
+          },
+          "fim" : "08:27",
+          "inicio" : "00:42",
+          "minutosDormidos" : 465,
+          "minutosNaCama" : 465
+        },
+        {
+          "dia" : "2026-12-14",
+          "estagios" : {
+            "awake" : 12,
+            "deep" : 91,
+            "light" : 215,
+            "rem" : 116
+          },
+          "fim" : "06:15",
+          "inicio" : "23:01",
+          "minutosDormidos" : 422,
+          "minutosNaCama" : 434
+        },
+        {
+          "dia" : "2026-12-15",
+          "estagios" : {
+            "awake" : 5,
+            "deep" : 110,
+            "light" : 205,
+            "rem" : 92
+          },
+          "fim" : "06:27",
+          "inicio" : "23:35",
+          "minutosDormidos" : 407,
+          "minutosNaCama" : 412
+        },
+        {
+          "dia" : "2026-12-16",
+          "estagios" : {
+            "awake" : 6,
+            "deep" : 85,
+            "light" : 204,
+            "rem" : 116
+          },
+          "fim" : "06:27",
+          "inicio" : "23:36",
+          "minutosDormidos" : 405,
+          "minutosNaCama" : 411
+        },
+        {
+          "dia" : "2026-12-17",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 83,
+            "light" : 229,
+            "rem" : 128
+          },
+          "fim" : "06:53",
+          "inicio" : "23:33",
+          "minutosDormidos" : 440,
+          "minutosNaCama" : 440
+        },
+        {
+          "dia" : "2026-12-18",
+          "estagios" : {
+            "awake" : 13,
+            "deep" : 115,
+            "light" : 204,
+            "rem" : 106
+          },
+          "fim" : "07:30",
+          "inicio" : "00:12",
+          "minutosDormidos" : 425,
+          "minutosNaCama" : 438
+        },
+        {
+          "dia" : "2026-12-19",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 111,
+            "light" : 255,
+            "rem" : 138
+          },
+          "fim" : "09:07",
+          "inicio" : "00:43",
+          "minutosDormidos" : 504,
+          "minutosNaCama" : 504
+        },
+        {
+          "dia" : "2026-12-20",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 93,
+            "light" : 227,
+            "rem" : 134
+          },
+          "fim" : "07:54",
+          "inicio" : "00:20",
+          "minutosDormidos" : 454,
+          "minutosNaCama" : 454
+        },
+        {
+          "dia" : "2026-12-21",
+          "estagios" : {
+            "awake" : 4,
+            "deep" : 118,
+            "light" : 210,
+            "rem" : 119
+          },
+          "fim" : "07:27",
+          "inicio" : "23:56",
+          "minutosDormidos" : 447,
+          "minutosNaCama" : 451
+        },
+        {
+          "dia" : "2026-12-22",
+          "estagios" : {
+            "awake" : 15,
+            "deep" : 101,
+            "light" : 208,
+            "rem" : 113
+          },
+          "fim" : "07:04",
+          "inicio" : "23:47",
+          "minutosDormidos" : 422,
+          "minutosNaCama" : 437
+        },
+        {
+          "dia" : "2026-12-23",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 96,
+            "light" : 206,
+            "rem" : 115
+          },
+          "fim" : "07:06",
+          "inicio" : "00:09",
+          "minutosDormidos" : 417,
+          "minutosNaCama" : 417
+        },
+        {
+          "dia" : "2026-12-24",
+          "estagios" : {
+            "awake" : 4,
+            "deep" : 112,
+            "light" : 197,
+            "rem" : 99
+          },
+          "fim" : "06:32",
+          "inicio" : "23:40",
+          "minutosDormidos" : 408,
+          "minutosNaCama" : 412
+        },
+        {
+          "dia" : "2026-12-25",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 112,
+            "light" : 218,
+            "rem" : 111
+          },
+          "fim" : "06:52",
+          "inicio" : "23:31",
+          "minutosDormidos" : 441,
+          "minutosNaCama" : 441
+        },
+        {
+          "dia" : "2026-12-26",
+          "estagios" : {
+            "awake" : 5,
+            "deep" : 114,
+            "light" : 212,
+            "rem" : 125
+          },
+          "fim" : "06:54",
+          "inicio" : "23:18",
+          "minutosDormidos" : 451,
+          "minutosNaCama" : 456
+        },
+        {
+          "dia" : "2026-12-27",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 111,
+            "light" : 264,
+            "rem" : 156
+          },
+          "fim" : "09:24",
+          "inicio" : "00:33",
+          "minutosDormidos" : 531,
+          "minutosNaCama" : 531
+        },
+        {
+          "dia" : "2026-12-28",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 105,
+            "light" : 191,
+            "rem" : 79
+          },
+          "fim" : "05:57",
+          "inicio" : "23:42",
+          "minutosDormidos" : 375,
+          "minutosNaCama" : 375
+        },
+        {
+          "dia" : "2026-12-29",
+          "estagios" : {
+            "awake" : 7,
+            "deep" : 94,
+            "light" : 220,
+            "rem" : 124
+          },
+          "fim" : "07:18",
+          "inicio" : "23:53",
+          "minutosDormidos" : 438,
+          "minutosNaCama" : 445
+        },
+        {
+          "dia" : "2026-12-30",
+          "estagios" : {
+            "awake" : 3,
+            "deep" : 97,
+            "light" : 210,
+            "rem" : 131
+          },
+          "fim" : "05:41",
+          "inicio" : "22:20",
+          "minutosDormidos" : 438,
+          "minutosNaCama" : 441
+        }
+      ],
+      "periodo" : "30 dias",
+      "regularidade" : {
+        "classificacao" : "Regular",
+        "noites" : 14
+      }
+    },
+    "week" : {
+      "mediaMinutos" : 440,
+      "noites" : [
+        {
+          "dia" : "2026-12-24",
+          "estagios" : {
+            "awake" : 4,
+            "deep" : 112,
+            "light" : 197,
+            "rem" : 99
+          },
+          "fim" : "06:32",
+          "inicio" : "23:40",
+          "minutosDormidos" : 408,
+          "minutosNaCama" : 412
+        },
+        {
+          "dia" : "2026-12-25",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 112,
+            "light" : 218,
+            "rem" : 111
+          },
+          "fim" : "06:52",
+          "inicio" : "23:31",
+          "minutosDormidos" : 441,
+          "minutosNaCama" : 441
+        },
+        {
+          "dia" : "2026-12-26",
+          "estagios" : {
+            "awake" : 5,
+            "deep" : 114,
+            "light" : 212,
+            "rem" : 125
+          },
+          "fim" : "06:54",
+          "inicio" : "23:18",
+          "minutosDormidos" : 451,
+          "minutosNaCama" : 456
+        },
+        {
+          "dia" : "2026-12-27",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 111,
+            "light" : 264,
+            "rem" : 156
+          },
+          "fim" : "09:24",
+          "inicio" : "00:33",
+          "minutosDormidos" : 531,
+          "minutosNaCama" : 531
+        },
+        {
+          "dia" : "2026-12-28",
+          "estagios" : {
+            "awake" : 0,
+            "deep" : 105,
+            "light" : 191,
+            "rem" : 79
+          },
+          "fim" : "05:57",
+          "inicio" : "23:42",
+          "minutosDormidos" : 375,
+          "minutosNaCama" : 375
+        },
+        {
+          "dia" : "2026-12-29",
+          "estagios" : {
+            "awake" : 7,
+            "deep" : 94,
+            "light" : 220,
+            "rem" : 124
+          },
+          "fim" : "07:18",
+          "inicio" : "23:53",
+          "minutosDormidos" : 438,
+          "minutosNaCama" : 445
+        },
+        {
+          "dia" : "2026-12-30",
+          "estagios" : {
+            "awake" : 3,
+            "deep" : 97,
+            "light" : 210,
+            "rem" : 131
+          },
+          "fim" : "05:41",
+          "inicio" : "22:20",
+          "minutosDormidos" : 438,
+          "minutosNaCama" : 441
+        }
+      ],
+      "periodo" : "7 dias",
+      "regularidade" : {
+        "classificacao" : "Regular",
+        "noites" : 14
+      }
+    }
+  }
+}
