@@ -18,7 +18,7 @@ struct Hypnogram: View {
         var end: Int { start + minutes }
     }
 
-    private static let laneHeight: CGFloat = 38
+    private nonisolated static let laneHeight: CGFloat = 38
     private static let labelWidth: CGFloat = 70
 
     private var blocks: [Block] {

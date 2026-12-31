@@ -1,3 +1,4 @@
+import BandBluetooth
 import BandDashboard
 import BandDemo
 import BandSync

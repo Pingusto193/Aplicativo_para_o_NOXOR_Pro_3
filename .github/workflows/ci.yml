@@ -78,6 +78,9 @@ jobs:
             -derivedDataPath build/DerivedData \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO | tee build-simulador.log | xcbeautify --renderer github-actions
+      - name: Erros e avisos de compilação em texto
+        if: failure()
+        run: grep -hE "(error|warning):" build-simulador.log | sed "s|$PWD/||g" | sort -u | head -200 || true
       - name: Testes e capturas de tela
         run: |
           set -o pipefail
@@ -154,6 +157,9 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | tee build-iphone.log | xcbeautify --renderer github-actions
+      - name: Erros e avisos de compilação em texto
+        if: success() || failure()
+        run: grep -hE "(error|warning):" build-iphone.log | sed "s|$PWD/||g" | sort -u | head -200 || true
       - name: Montar o IPA
         run: |
           APP=build/DerivedData/Build/Products/Release-iphoneos/BandApp.app

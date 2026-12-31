@@ -96,7 +96,7 @@ extension SleepStage {
     }
 
     /// Faixa do hipnograma, de cima para baixo.
-    var lane: Int {
+    nonisolated var lane: Int {
         switch self {
         case .awake: 0
         case .rem: 1
