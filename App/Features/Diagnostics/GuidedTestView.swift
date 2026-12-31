@@ -163,9 +163,25 @@ struct GuidedTestView: View {
 
     // MARK: Depois
 
+    private var detailedSessionOffer: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                Text("Sono e SpO₂ pedem uma sessão").font(Typography.section)
+                Text(
+                    "Esta pulseira só respondeu depois que o app se apresentou, com um nome neutro. Ligue para receber sono e SpO₂ também nas sincronizações."
+                )
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                Button("Usar nas sincronizações") { band.setDetailedSessionAllowed(true) }
+                    .buttonStyle(.primaryAction)
+            }
+        }
+    }
+
     @ViewBuilder private func resultCards(_ outcome: Outcome) -> some View {
         CompatibilityCard(report: outcome.report.compatibility)
             .accessibilityIdentifier("resultado-teste")
+        if outcome.report.needsDetailedSession, !band.opensDetailedSession { detailedSessionOffer }
         Card {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 Text("Compartilhar relatório").font(Typography.section)

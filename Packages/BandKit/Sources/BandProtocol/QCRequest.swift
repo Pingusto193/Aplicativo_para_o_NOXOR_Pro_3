@@ -72,9 +72,6 @@ public struct QCRequest: Hashable, Sendable {
 
     public static let battery = QCRequest("Ler bateria", command: 0x03, safety: .readOnly)
 
-    public static let deviceSupport = QCRequest(
-        "Consultar recursos", command: 0x3C, safety: .readOnly)
-
     /// Histórico de um dia civil. A pulseira espera a meia-noite local escrita como se fosse UTC.
     public static func heartRateHistory(day: LocalDay) -> QCRequest {
         let seconds = UInt32(truncatingIfNeeded: day.daysSinceEpoch * 86_400)
@@ -184,12 +181,12 @@ public enum QCWriteGuard {
         case malformed
         /// Comando fora da lista permitida.
         case notAllowed(channel: QCChannel, opcode: UInt8)
-        /// Comando permitido só para leitura, com conteúdo de gravação.
+        /// Comando permitido só com um conteúdo específico (ler, vibrar), e veio outro.
         case writeVariantBlocked(opcode: UInt8)
     }
 
     private static let commandAllowList: Set<UInt8> = [
-        0x01, 0x03, 0x15, 0x16, 0x2C, 0x36, 0x37, 0x38, 0x39, 0x3C, 0x43, 0x48, 0x50, 0x69, 0x6A,
+        0x01, 0x03, 0x15, 0x16, 0x2C, 0x36, 0x37, 0x38, 0x39, 0x43, 0x48, 0x50, 0x69, 0x6A,
     ]
     /// Comandos em que o primeiro byte diz "ler" (0x01) ou "gravar" (0x02).
     private static let readOnlySettings: Set<UInt8> = [0x16, 0x2C, 0x36, 0x38]
@@ -202,9 +199,9 @@ public enum QCWriteGuard {
             guard commandAllowList.contains(bytes[0]) else {
                 throw .notAllowed(channel: .command, opcode: bytes[0])
             }
-            if readOnlySettings.contains(bytes[0]), frame[1] != 0x01 {
-                throw .writeVariantBlocked(opcode: bytes[0])
-            }
+            let isReadVariant = !readOnlySettings.contains(bytes[0]) || frame[1] == 0x01
+            let isKnownAction = bytes[0] != 0x50 || (frame[1] == 0x55 && frame[2] == 0xAA)
+            guard isReadVariant, isKnownAction else { throw .writeVariantBlocked(opcode: bytes[0]) }
         case .bulk:
             guard bytes.count >= QCBulkFrame.headerLength, bytes[0] == QCBulkFrame.magic,
                 Int(bytes.u16le(at: 2)) == bytes.count - QCBulkFrame.headerLength

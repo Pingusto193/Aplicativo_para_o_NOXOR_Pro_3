@@ -133,7 +133,7 @@ struct BulkFrameTests {
 @Suite("Pedidos e trava de segurança")
 struct RequestSafetyTests {
     static let readOnly: [QCRequest] = [
-        .battery, .deviceSupport, .todaySummary, .heartRateSchedule, .oxygenSchedule, .stressSchedule,
+        .battery, .todaySummary, .heartRateSchedule, .oxygenSchedule, .stressSchedule,
         .hrvSchedule, .oxygenHistory, .sleepHistory, .stressHistory(daysAgo: 1), .hrvHistory(daysAgo: 6),
         .activityHistory(daysAgo: 0), .heartRateHistory(day: LocalDay(year: 2026, month: 11, day: 24)!),
     ]
@@ -180,6 +180,14 @@ struct RequestSafetyTests {
             #expect(throws: QCWriteGuard.Violation.writeVariantBlocked(opcode: opcode)) {
                 try QCWriteGuard.validate(bytes, channel: .command)
             }
+        }
+    }
+
+    @Test("Localizar só passa com o conteúdo conhecido")
+    func findDevicePayload() throws {
+        try QCWriteGuard.validate(QCRequest.findDevice.bytes, channel: .command)
+        #expect(throws: QCWriteGuard.Violation.writeVariantBlocked(opcode: 0x50)) {
+            try QCWriteGuard.validate(QCFrame(command: 0x50, payload: [0x01]).bytes, channel: .command)
         }
     }
 

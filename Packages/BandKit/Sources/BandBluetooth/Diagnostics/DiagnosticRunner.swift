@@ -269,12 +269,24 @@ public struct DiagnosticRunner: Sendable {
         step.status = total > 0 ? .passed : .noData
     }
 
-    private func oxygen(_ step: inout DiagnosticStep) async throws {
-        if options.opensDetailedSession {
+    /// Lê direto. Só abre a sessão se a pulseira se calar e a pessoa tiver autorizado.
+    private func detailed<C: ResponseCollector>(
+        _ request: QCRequest, collecting collector: C, _ step: inout DiagnosticStep
+    ) async throws -> C.Output {
+        do {
+            return try await session.perform(request, collecting: collector)
+        } catch BandSessionError.timeout where options.opensDetailedSession {
+            step.notes.append("Leitura direta: sem resposta")
             let confirmed = await session.openDetailedSession()
             step.notes.append("Abertura de sessão: \(confirmed ? "confirmada" : "sem confirmação")")
+            let output = try await session.perform(request, collecting: collector)
+            step.neededDetailedSession = true
+            return output
         }
-        let days = try await session.perform(.oxygenHistory, collecting: BulkCollector.oxygen)
+    }
+
+    private func oxygen(_ step: inout DiagnosticStep) async throws {
+        let days = try await detailed(.oxygenHistory, collecting: BulkCollector.oxygen, &step)
         let hours = days.reduce(0) { $0 + $1.hours.count }
         step.notes.append("\(days.count) dias, \(hours) horas com medição")
         for day in days.sorted(by: { $0.daysAgo < $1.daysAgo }).prefix(2) where !day.hours.isEmpty {
@@ -286,7 +298,7 @@ public struct DiagnosticRunner: Sendable {
     }
 
     private func sleep(_ step: inout DiagnosticStep) async throws {
-        let nights = try await session.perform(.sleepHistory, collecting: BulkCollector.sleep)
+        let nights = try await detailed(.sleepHistory, collecting: BulkCollector.sleep, &step)
         step.notes.append("\(nights.count) noites guardadas")
         for night in nights.sorted(by: { $0.daysAgo < $1.daysAgo }) {
             if night.unexplainedMinutes != 0 {

@@ -267,8 +267,6 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
             frames = [QCFrame(command: 0x16, payload: [0x01, 0x01, 10, 5])]
         case 0x2C, 0x36, 0x38:
             frames = [QCFrame(command: command, payload: [0x01, 0x01])]
-        case 0x3C:
-            frames = [QCFrame(command: 0x3C, payload: [0x01])]
         case 0x15:
             let seconds = (0..<4).reduce(0) { $0 | Int(request[1 + $1]) << ($1 * 8) }
             let day = LocalDay(daysSinceEpoch: seconds / 86_400)

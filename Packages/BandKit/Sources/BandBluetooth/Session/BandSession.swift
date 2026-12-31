@@ -468,7 +468,7 @@ public actor BandSession {
     /// Bateria, relógio e configurações não são dados de saúde; todo o resto é tratado como tal.
     private static func isSensitive(_ message: QCMessage) -> Bool {
         guard case .command(let frame) = message else { return true }
-        return ![0x01, 0x03, 0x16, 0x2C, 0x36, 0x38, 0x3C].contains(frame.command)
+        return ![0x01, 0x03, 0x16, 0x2C, 0x36, 0x38].contains(frame.command)
     }
 
     private func linkClosed() {

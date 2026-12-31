@@ -67,6 +67,8 @@ public struct DiagnosticStep: Identifiable, Hashable, Sendable {
     /// Observações técnicas, sem medições de saúde.
     public var notes: [String] = []
     public var readings: [Reading] = []
+    /// A pulseira só respondeu depois que o app abriu a sessão detalhada.
+    public internal(set) var neededDetailedSession = false
 
     public init(_ kind: Kind) { self.kind = kind }
 }
@@ -96,6 +98,9 @@ public struct DiagnosticReport: Sendable {
     public let compatibility: CompatibilityReport
     public let steps: [DiagnosticStep]
     let firstLogEntry: Int
+
+    /// Sono e SpO₂ só chegam se a sessão detalhada for aberta também nas sincronizações.
+    public var needsDetailedSession: Bool { steps.contains(where: \.neededDetailedSession) }
 
     /// Texto para compartilhar.
     ///

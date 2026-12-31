@@ -52,6 +52,31 @@ struct DiagnosticTests {
         #expect(notes.last == "Declara: SpO₂, sono detalhado, estresse, HRV")
     }
 
+    @Test("Sessão detalhada só é aberta se a leitura direta falhar e com autorização")
+    func detailedSessionOnlyWhenNeeded() async throws {
+        func opened(_ band: SimulatedBand) -> Bool {
+            band.receivedWrites.contains { $0[0] == QCBulkFrame.magic && $0[1] == 0x4A }
+        }
+        // Responde direto: a autorização existe, mas não é usada.
+        let (direct, _, directReport) = try await run { $0.opensDetailedSession = true }
+        #expect(!opened(direct))
+        #expect(!directReport.needsDetailedSession)
+
+        var faults = SimulatedBandFaults()
+        faults.bulkRequiresSession = true
+        let (denied, _, deniedReport) = try await run(faults)
+        #expect(!opened(denied))
+        #expect(status(deniedReport, .sleep) == .failed)
+        #expect(deniedReport.compatibility.verdict == .partiallyCompatible)
+
+        let (allowed, _, allowedReport) = try await run(faults) { $0.opensDetailedSession = true }
+        #expect(opened(allowed))
+        #expect(allowedReport.needsDetailedSession)
+        #expect(status(allowedReport, .oxygenSaturation) == .passed)
+        #expect(status(allowedReport, .sleep) == .passed)
+        #expect(allowedReport.compatibility.verdict == .compatible)
+    }
+
     @Test("Dispositivo sem os serviços da família é incompatível, mesmo com nome conhecido")
     func unrelated() async throws {
         var faults = SimulatedBandFaults()

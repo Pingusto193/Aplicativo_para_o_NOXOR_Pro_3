@@ -78,7 +78,6 @@ Todos são construídos em `QCRequest.swift`. Não há como enviar bytes arbitr�
 | `48` totais de hoje | vazio | passos, passos correndo, milésimos de kcal, metros (u24 BE) | B |
 | `16` FC automática | `01` = ler | `[2]` ligada, `[3]` intervalo em minutos | A |
 | `2C` `36` `38` SpO₂, estresse e HRV automáticos | `01` = ler | `[2]` ligada | B |
-| `3C` recursos | vazio | formato desconhecido; só registrado no diagnóstico | C |
 | `BC 27` sono | corpo `FF` (todas as noites) | ver abaixo | B |
 | `BC 2A` SpO₂ | corpo `FF` (todos os dias) | blocos de 49 bytes | B |
 
