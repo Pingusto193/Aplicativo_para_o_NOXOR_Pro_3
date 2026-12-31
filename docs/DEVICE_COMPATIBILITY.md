@@ -46,7 +46,8 @@ pulseira carregada.
 2. Feche o QWatch Pro: no seletor de apps, arraste-o para cima.
 3. Abra o app › **Perfil** › **Diagnóstico Bluetooth** › **Abrir teste guiado** › **Buscar e conectar**.
 4. Toque em **Buscar pulseira** e autorize o Bluetooth quando o iPhone perguntar.
-5. Toque na pulseira na lista. Se ela não estiver no alto, procure em "Outros aparelhos por perto".
+5. Toque na pulseira na lista. Se ela não estiver no alto, procure em "Outros aparelhos por perto". Se o
+   iPhone perguntar se quer emparelhar, aceite.
 6. Espere a primeira sincronização e feche essa tela. Com a pulseira no pulso, toque em **Começar teste** e
    deixe a tela ligada até o fim (cerca de 1 minuto).
 7. Compare os valores mostrados com os que você anotou.

@@ -114,6 +114,8 @@ public struct SimulatedBandFaults: Sendable {
     public var bulkRequiresSession = false
     /// O canal detalhado existe, mas recusa a assinatura das notificações.
     public var refusesBulkNotifications = false
+    /// Só aceita escrita com confirmação.
+    public var requiresAcknowledgedWrites = false
     /// Tamanho dos pedaços em que os quadros longos são entregues.
     public var bulkFragmentSize = 20
     /// Medição ao vivo só com intervalo entre batimentos, como em alguns firmwares reais.
@@ -138,6 +140,7 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
     private let faults: SimulatedBandFaults
     private let replyDelay: Duration
     private var writes: [[UInt8]] = []
+    private var acknowledgedWrites = 0
     private var isConnected = true
     private var isSessionOpen = false
     private var liveTask: Task<Void, Never>?
@@ -157,6 +160,9 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
 
     /// Tudo o que o app escreveu, na ordem. Os testes conferem que nada indevido foi enviado.
     public var receivedWrites: [[UInt8]] { lock.withLock { writes } }
+
+    /// Quantas dessas escritas pediram confirmação de entrega.
+    public var acknowledgedWriteCount: Int { lock.withLock { acknowledgedWrites } }
 
     public func update(_ change: (inout SimulatedBandContent) -> Void) { lock.withLock { change(&content) } }
 
@@ -179,19 +185,21 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
         func characteristic(_ uuid: String, _ properties: CharacteristicProperties) -> GATTSnapshot.Characteristic {
             .init(uuid: GATTUUID(uuid), properties: properties)
         }
+        let writable: CharacteristicProperties =
+            faults.requiresAcknowledgedWrites ? .write : [.write, .writeWithoutResponse]
         let information = GATTSnapshot.Service(
             uuid: GATTUUID("180A"),
             characteristics: [characteristic("2A26", .read), characteristic("2A27", .read)])
         let command = GATTSnapshot.Service(
             uuid: GATTUUID(QCGATT.commandService),
             characteristics: [
-                characteristic(QCGATT.commandWrite, [.write, .writeWithoutResponse]),
+                characteristic(QCGATT.commandWrite, writable),
                 characteristic(QCGATT.commandNotify, .notify),
             ])
         let bulk = GATTSnapshot.Service(
             uuid: GATTUUID(QCGATT.bulkService),
             characteristics: [
-                characteristic(QCGATT.bulkWrite, [.write, .writeWithoutResponse]),
+                characteristic(QCGATT.bulkWrite, writable),
                 characteristic(QCGATT.bulkNotify, .notify),
             ])
         switch faults.structure {
@@ -221,12 +229,13 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
         }
     }
 
-    public func maximumWriteLength(withResponse: Bool) async -> Int { withResponse ? 512 : 182 }
+    public func maximumWriteLength() async -> Int { 182 }
 
     public func write(_ bytes: [UInt8], to address: GATTAddress, withResponse: Bool) async throws {
         try ensureConnected()
         let count = lock.withLock {
             writes.append(bytes)
+            if withResponse { acknowledgedWrites += 1 }
             return writes.count
         }
         if let limit = faults.disconnectAfterWrites, count >= limit {

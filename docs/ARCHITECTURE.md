@@ -57,6 +57,8 @@ Uma pulseira já conhecida que deixa de responder vira **erro de comunicação**
   até a próxima abertura.
 - O app não depende disso: a pulseira guarda cerca de 7 dias, e cada conexão traz o que falta.
 - Desconectar manualmente desliga a reconexão automática.
+- Se a pulseira avisar que a lista de serviços mudou, `CoreBluetoothLink` refaz a descoberta e as assinaturas
+  na mesma conexão e repete o que estava pendente.
 
 ## Fontes de dados
 

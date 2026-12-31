@@ -30,6 +30,10 @@ pulseiras e anéis que funcionam com o QWatch Pro e o QRing.
 
 Atenção: apesar do prefixo parecido, `6E40FFF0…` **não** é o serviço Nordic UART (`6E400001…`).
 
+As características de envio declaram os dois modos. O app escreve **sem confirmação**, como todos os
+projetos consultados que comprovadamente falam com a família, e só usa a escrita com confirmação se for a
+única oferecida.
+
 A pulseira aceita **uma conexão por vez**. Com o QWatch Pro conectado, ela costuma parar de se
 anunciar.
 

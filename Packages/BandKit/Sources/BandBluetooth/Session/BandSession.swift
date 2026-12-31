@@ -370,10 +370,11 @@ public actor BandSession {
         guard let properties = snapshot?.properties(of: address) else {
             throw BandSessionError.channelMissing(request.channel)
         }
-        // Com resposta o iOS informa falhas de entrega; sem resposta é o plano B.
-        let withResponse = properties.contains(.write)
+        // Sem confirmação, como todos os projetos que comprovadamente falam com esta família. Com
+        // confirmação é o plano B, para um firmware que só aceite assim.
+        let withResponse = !properties.contains(.writeWithoutResponse)
         let link = link
-        let limit = max(20, await link.maximumWriteLength(withResponse: withResponse))
+        let limit = max(20, await link.maximumWriteLength())
         log.record(.sent, request.name, bytes: request.bytes)
         for start in stride(from: 0, to: request.bytes.count, by: limit) {
             let chunk = Array(request.bytes[start..<min(start + limit, request.bytes.count)])

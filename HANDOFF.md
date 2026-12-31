@@ -14,6 +14,7 @@ com uma NOXOR Pro 3 de verdade.** Isso depende de a pessoa instalar o app e roda
 | --- | --- |
 | Os decodificadores entendem quadros reais de uma H59 e de uma HK50 | `RealCaptures.swift` |
 | O fluxo inteiro funciona com uma pulseira simulada | `BandControllerTests`, `DemoTests` |
+| O código do rádio lida com quedas, restauração e serviços que mudam | `tools/radio-falso`, contra uma imitação do Core Bluetooth |
 | O app compila para iPhone e abre no simulador | CI |
 
 | Hipótese | Como confirmar |
@@ -26,7 +27,7 @@ com uma NOXOR Pro 3 de verdade.** Isso depende de a pessoa instalar o app e roda
 
 - **As telas não compilam em Linux.** Um erro de SwiftUI só aparece no CI do macOS; o job "IPA sem
   assinatura" é o mais rápido para descobrir.
-- **Um envio novo cancela o CI em andamento** na mesma branch.
+- **Um envio novo cancela o CI em andamento** na mesma branch. Se só mudar documentos, o CI nem roda.
 - **O horário da pulseira manda.** A chave de deduplicação usa o relógio local da medição, não o instante.
 - **Nunca consuma `events` ou `incoming` duas vezes:** são fluxos de um único leitor. Uma conexão nova pede
   um canal novo.

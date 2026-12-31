@@ -198,7 +198,8 @@ public protocol PeripheralLink: AnyObject, Sendable {
     func read(_ address: GATTAddress) async throws -> [UInt8]
     func subscribe(to address: GATTAddress) async throws
     func write(_ bytes: [UInt8], to address: GATTAddress, withResponse: Bool) async throws
-    func maximumWriteLength(withResponse: Bool) async -> Int
+    /// Maior escrita que cabe em um só pacote do rádio.
+    func maximumWriteLength() async -> Int
 }
 
 public enum CentralEvent: Sendable, Equatable {

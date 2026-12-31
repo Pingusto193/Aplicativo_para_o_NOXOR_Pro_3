@@ -16,6 +16,7 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 - Modo demonstração com sete cenários e pulseira simulada, em banco separado.
 - Recuperação por comparação com o próprio histórico, sem percentual.
 - CI com testes em Linux, simulador com fotos das telas e IPA sem assinatura.
+- Testes do código do rádio contra uma imitação do Core Bluetooth.
 
 ### Pendente
 

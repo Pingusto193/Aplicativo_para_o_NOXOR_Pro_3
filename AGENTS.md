@@ -25,11 +25,16 @@ swift test --package-path Packages/BandKit
 ```
 
 ```bash
+tools/radio-falso/testar.sh
+```
+
+```bash
 xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platform=iOS Simulator,name=iPhone 17 Pro"
 ```
 
-Sem Mac, envie para o GitHub e leia o CI. Um novo envio cancela a execução em andamento da mesma branch.
-Detalhes em `docs/TESTING.md`.
+O segundo roda o código do Core Bluetooth contra uma imitação; use-o sempre que mexer no rádio ou em
+`BandController`. O terceiro precisa de Mac: sem ele, envie para o GitHub e leia o CI. Um novo envio cancela a
+execução em andamento da mesma branch. Detalhes em `docs/TESTING.md`.
 
 ## Regras que não se negociam
 

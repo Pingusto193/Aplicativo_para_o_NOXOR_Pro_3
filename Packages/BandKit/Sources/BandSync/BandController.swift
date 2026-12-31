@@ -84,6 +84,8 @@ public final class BandController {
     @ObservationIgnored private let liveOrigin: DataOrigin
 
     static let scanDuration: Duration = .seconds(20)
+    /// Quantas vezes, durante a busca, o app pergunta pelas pulseiras já conectadas ao iPhone.
+    static let connectedChecks = 5
 
     public init(
         central: any BluetoothCentral, store: HealthStore, preferences: any BandPreferences,
@@ -218,14 +220,23 @@ public final class BandController {
         }
         wantsScan = false
         discovered.removeAll()
-        // Uma pulseira conectada ao QWatch Pro não anuncia: ela só aparece por esta consulta.
-        for peripheral in central.peripheralsConnectedToPhone() { add(peripheral) }
+        addConnectedToPhone()
         central.startScan()
         scanTask?.cancel()
         scanTask = Task { [weak self] in
-            guard (try? await Task.sleep(for: Self.scanDuration)) != nil else { return }
+            for _ in 0..<Self.connectedChecks {
+                guard (try? await Task.sleep(for: Self.scanDuration / Self.connectedChecks)) != nil
+                else { return }
+                self?.addConnectedToPhone()
+            }
             self?.stopScan()
         }
+    }
+
+    /// Uma pulseira conectada ao iPhone, pelo QWatch Pro ou pelo próprio iOS, não se anuncia: ela
+    /// só aparece por esta consulta. Ela pode se conectar no meio da busca.
+    private func addConnectedToPhone() {
+        for peripheral in central.peripheralsConnectedToPhone() { add(peripheral) }
     }
 
     public func stopScan() {

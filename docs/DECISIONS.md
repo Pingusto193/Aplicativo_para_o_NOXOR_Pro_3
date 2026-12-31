@@ -90,3 +90,12 @@ valores não. De um pacote que falha na verificação só saem os dois primeiros
 **D28. Toque nos gráficos em UIKit.** Com os gestos do SwiftUI, deslizar o dedo a partir de um gráfico não
 rolava a página, o que os testes no simulador mostraram. Um reconhecedor do UIKit só assume o toque depois
 de o dedo ficar parado um instante.
+
+**D29. Escrita sem confirmação.** As pulseiras da família aceitam os dois modos, mas todos os projetos que
+comprovadamente conversam com elas usam o modo sem confirmação. O app segue o caminho provado; quem percebe
+uma entrega que falhou é o prazo de resposta de cada pedido.
+
+**D30. Código do rádio testado contra uma imitação do Core Bluetooth.** O simulador do iPhone não tem
+Bluetooth, e sem isso esse código rodaria pela primeira vez no aparelho do dono. A imitação reproduz os
+comportamentos que mais causam erro: avisos atrasados, conexão que demora a encerrar, serviços que mudam.
+Ela não prova nada sobre a pulseira.

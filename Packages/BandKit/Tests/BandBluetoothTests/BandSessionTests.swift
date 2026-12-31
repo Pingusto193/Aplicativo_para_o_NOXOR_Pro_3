@@ -36,6 +36,20 @@ struct BandSessionTests {
         #expect(band.receivedWrites == [QCRequest.battery.bytes])
     }
 
+    @Test("Escreve sem confirmação; com confirmação só se for a única forma")
+    func writeMode() async throws {
+        let (usual, session) = try await openSession()
+        _ = try await session.perform(.battery, collecting: QCBattery.collector)
+        #expect(usual.acknowledgedWriteCount == 0)
+
+        var faults = SimulatedBandFaults()
+        faults.requiresAcknowledgedWrites = true
+        let (strict, other) = try await openSession(faults)
+        _ = try await other.perform(.battery, collecting: QCBattery.collector)
+        _ = try await other.perform(.oxygenHistory, collecting: BulkCollector.oxygen)
+        #expect(strict.acknowledgedWriteCount == strict.receivedWrites.count)
+    }
+
     @Test("Pedidos simultâneos são atendidos um de cada vez, sem trocar respostas")
     func queue() async throws {
         let (band, session) = try await openSession()
