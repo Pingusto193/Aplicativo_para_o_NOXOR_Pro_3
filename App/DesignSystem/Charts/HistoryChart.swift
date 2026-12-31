@@ -53,7 +53,7 @@ struct HistoryChart: View {
     private static let height: CGFloat = 190
     private static let axisWidth: CGFloat = 40
 
-    private var frame: DayRange { range.extended(to: size) }
+    private var fullRange: DayRange { range.extended(to: size) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -75,12 +75,12 @@ struct HistoryChart: View {
             case .week: 7
             case .month: 30.4
             }
-        let slot = width / CGFloat(frame.count) * daysPerBucket
+        let slot = width / CGFloat(fullRange.count) * daysPerBucket
         return min(22, max(3, slot * 0.62))
     }
 
     private var xDomain: ClosedRange<Double> {
-        (Double(frame.first.daysSinceEpoch) - 0.6)...(Double(frame.last.daysSinceEpoch) + 0.6)
+        (Double(fullRange.first.daysSinceEpoch) - 0.6)...(Double(fullRange.last.daysSinceEpoch) + 0.6)
     }
 
     private var yDomain: ClosedRange<Double> {

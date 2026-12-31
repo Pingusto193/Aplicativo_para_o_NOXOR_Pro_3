@@ -82,7 +82,7 @@ final class AppModel {
         }
         let controller = BandController(
             central: CoreBluetoothCentral(restoreIdentifier: "\(AppIdentity.bundleIdentifier).central"),
-            store: store, preferences: preferences, clock: clock)
+            store: store, preferences: preferences, clock: clock, keepAwake: BackgroundTime.request)
         real = BluetoothDataProvider(controller: controller, store: store, clock: clock)
         if controller.rememberedBand?.reconnectsAutomatically == true { controller.activate() }
         let includesBackup = settings.includesBackup

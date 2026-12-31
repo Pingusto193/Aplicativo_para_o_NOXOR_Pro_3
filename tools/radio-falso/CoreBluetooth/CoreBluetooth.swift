@@ -183,6 +183,7 @@ public final class CBPeripheral: NSObject {
 
     /// Controle do teste: a tabela de serviços mudou e as referências antigas morreram.
     public func changeServices() {
+        guard state == .connected else { return }
         let old = services ?? []
         for service in old {
             service.isStale = true
@@ -197,6 +198,9 @@ public final class CBPeripheral: NSObject {
         state = .connected
         services = table()
     }
+
+    /// Controle do teste: o pedido de conexão ficou com o iOS enquanto o app estava fechado.
+    public func restorePendingConnection() { state = .connecting }
 }
 
 // MARK: - Central
@@ -248,10 +252,13 @@ public final class CBCentralManager: CBManager {
         later(0.002) { [self] in
             let restored = Surroundings.current.restored
             if options?[CBCentralManagerOptionRestoreIdentifierKey] != nil, !restored.isEmpty {
+                pending = restored.filter { $0.state == .connecting }
                 self.delegate?.centralManager(
                     self, willRestoreState: [CBCentralManagerRestoredStatePeripheralsKey: restored])
             }
             setRadio(.poweredOn)
+            // O iOS reabre o app justamente porque a conexão pendente foi feita: o aviso vem logo atrás.
+            for peripheral in pending where peripheral.isNear { complete(peripheral) }
         }
     }
 
@@ -302,13 +309,15 @@ public final class CBCentralManager: CBManager {
 
     private func completePending() {
         for peripheral in pending where peripheral.isNear {
-            later(0.005) { [self] in
-                guard pending.contains(where: { $0 === peripheral }) else { return }
-                pending.removeAll { $0 === peripheral }
-                peripheral.state = .connected
-                delegate?.centralManager(self, didConnect: peripheral)
-            }
+            later(0.005) { [self] in complete(peripheral) }
         }
+    }
+
+    private func complete(_ peripheral: CBPeripheral) {
+        guard pending.contains(where: { $0 === peripheral }) else { return }
+        pending.removeAll { $0 === peripheral }
+        peripheral.state = .connected
+        delegate?.centralManager(self, didConnect: peripheral)
     }
 
     // MARK: Controles do teste
@@ -326,6 +335,8 @@ public final class CBCentralManager: CBManager {
     public func lose(_ peripheral: CBPeripheral) {
         struct Lost: Error {}
         peripheral.isNear = false
+        // Um pedido de conexão ainda pendente continua valendo.
+        guard peripheral.state == .connected || peripheral.state == .disconnecting else { return }
         peripheral.state = .disconnected
         delegate?.centralManager(self, didDisconnectPeripheral: peripheral, error: Lost())
     }

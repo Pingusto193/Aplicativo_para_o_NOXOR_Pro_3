@@ -22,6 +22,8 @@
         /// Conexões que o app mandou encerrar e que o iOS ainda não confirmou.
         private var closing: Set<UUID> = []
         private let closings = Waiters<UUID, Void>()
+        /// Devolvidas pelo iOS ao reabrir o app, enquanto ninguém as pede.
+        private var unclaimed: Set<UUID> = []
         private var lastReport: [UUID: Date] = [:]
 
         /// - Parameter restoreIdentifier: permite ao iOS relançar o app em segundo plano quando a
@@ -77,6 +79,7 @@
                     ?? manager.retrievePeripherals(withIdentifiers: [id]).first
             else { throw TransportError.peripheralNotFound }
             peripherals[id] = peripheral
+            unclaimed.remove(id)
 
             // Pedir outra conexão agora devolveria um canal que está acabando.
             if closing.contains(id) { try await closings.wait(for: id) {} }
@@ -88,6 +91,7 @@
 
         public func disconnect(from id: UUID) {
             guard let manager, let peripheral = peripherals[id] else { return }
+            unclaimed.remove(id)
             if links[id] != nil { closing.insert(id) }
             if peripheral.state != .disconnected { manager.cancelPeripheralConnection(peripheral) }
         }
@@ -119,6 +123,7 @@
             public func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
                 let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
                 for peripheral in restored { peripherals[peripheral.identifier] = peripheral }
+                unclaimed = Set(restored.map(\.identifier))
                 if !restored.isEmpty { continuation.yield(.restored(restored.map(\.identifier))) }
             }
         #endif
@@ -130,6 +135,7 @@
                 connections.failAll(with: TransportError.bluetoothUnavailable)
                 closings.failAll(with: TransportError.bluetoothUnavailable)
                 closing.removeAll()
+                unclaimed.removeAll()
                 for link in links.values { link.finish() }
                 links.removeAll()
                 // As referências antigas podem perder a validade; `connect` busca outra pelo identificador.
@@ -164,12 +170,15 @@
         }
 
         public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+            let id = peripheral.identifier
             let link = link(for: peripheral)
-            if !connections.resolve(peripheral.identifier, with: .success(link)) {
-                // Ninguém mais espera por esta conexão (a pessoa cancelou no último instante).
-                links[peripheral.identifier] = nil
-                central.cancelPeripheralConnection(peripheral)
-            }
+            if connections.resolve(id, with: .success(link)) { return }
+            // O iOS reabriu o app porque a pulseira voltou, e avisa antes de o app pedir a conexão:
+            // ela fica guardada até lá.
+            if unclaimed.contains(id) { return }
+            // Ninguém mais espera por esta conexão (a pessoa cancelou no último instante).
+            links[id] = nil
+            central.cancelPeripheralConnection(peripheral)
         }
 
         public func centralManager(

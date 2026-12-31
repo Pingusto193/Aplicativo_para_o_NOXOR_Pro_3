@@ -1,12 +1,12 @@
 import BandBluetooth
 import BandCore
-import BandDemo
 import BandPersistence
 import BandProtocol
 import CoreBluetooth
 import Foundation
 import Testing
 
+@testable import BandDemo
 @testable import BandSync
 
 private let zone = TimeZone(identifier: "America/Sao_Paulo")!
@@ -22,19 +22,25 @@ extension RadioTests {
         let band: CBPeripheral
         let store: HealthStore
         let preferences = InMemoryBandPreferences()
+        let mood = Mood()
+
+        /// Muda, a pulseira recebe os pedidos e não responde.
+        @MainActor
+        final class Mood { var isMute = false }
 
         init() throws {
             store = try HealthStore(inMemory: .real)
-            band = Self.makeBand()
+            band = Self.makeBand(mood: mood)
             Surroundings.current = Surroundings()
             Surroundings.current.advertising = [band]
         }
 
-        private static func makeBand() -> CBPeripheral {
+        private static func makeBand(mood: Mood) -> CBPeripheral {
             let dataset = DemoGenerator(scenario: .typicalDay, now: now, timeZone: zone).generate()
             let simulated = SimulatedBand(content: SimulatedBandContent(dataset: dataset, today: today))
             let peripheral = CBPeripheral(name: "H59 falsa", table: bandTable)
             peripheral.onWrite = { _, write in
+                if mood.isMute { return }
                 let service = write.characteristic == QCGATT.commandWrite ? QCGATT.commandService : QCGATT.bulkService
                 Task {
                     try await simulated.write(
@@ -165,6 +171,19 @@ extension RadioTests {
             #expect(try manager().connectRequests == 0)
         }
 
+        @Test("Relançado porque a pulseira voltou, o app usa a conexão que acabou de chegar")
+        func relaunchedByConnection() async throws {
+            preferences.rememberedBand = RememberedBand(id: band.identifier, name: band.name)
+            band.restorePendingConnection()
+            Surroundings.current.advertising = []
+            Surroundings.current.restored = [band]
+            let controller = makeController()
+            defer { controller.shutdown() }
+            controller.activate()
+            await wait("sincronização", for: controller) { isSynced(controller) }
+            #expect(try manager().connectRequests == 0)
+        }
+
         @Test("Pulseira conectada ao iPhone por outro app aparece na busca e serve")
         func connectedToPhone() async throws {
             Surroundings.current.advertising = []
@@ -202,6 +221,66 @@ extension RadioTests {
             await wait("sincronização", for: controller) { isSynced(controller) }
             #expect(headset.state == .disconnected)
         }
+
+        /// Cada semente é outra sequência de imprevistos. No fim tudo volta ao normal, e o app precisa
+        /// voltar a sincronizar sem ficar preso em nenhum estado.
+        @Test("Imprevistos em momentos aleatórios nunca deixam o app preso", arguments: seeds)
+        func randomTrouble(seed: UInt64) async throws {
+            var random = SeededGenerator(seed: seed)
+            preferences.rememberedBand = RememberedBand(id: band.identifier, name: band.name)
+            let controller = makeController()
+            defer { controller.shutdown() }
+            controller.activate()
+            let manager = try manager()
+            var story: [String] = []
+
+            for _ in 0..<8 {
+                try await Task.sleep(for: .milliseconds(Int.random(in: 0...120, using: &random)))
+                let events: [(String, () -> Void)] = [
+                    ("saiu do alcance", { manager.lose(band) }),
+                    ("voltou ao alcance", { manager.bringBack(band) }),
+                    ("rádio desligado", { manager.setRadio(.poweredOff) }),
+                    ("rádio reiniciando", { manager.setRadio(.resetting) }),
+                    ("rádio ligado", { manager.setRadio(.poweredOn) }),
+                    ("serviços mudaram", { band.changeServices() }),
+                    ("pulseira muda", { mood.isMute = true }),
+                    ("pulseira responde", { mood.isMute = false }),
+                    ("app aberto", { Task { await controller.resume(syncingAfter: 0) } }),
+                    ("sincronizar", { Task { await controller.refresh() } }),
+                    ("desconectar", { controller.disconnect() }),
+                    ("reconectar", { controller.reconnect() }),
+                    ("buscar", { controller.startScan() }),
+                ]
+                let (name, action) = events.randomElement(using: &random)!
+                story.append("\(name) [\(controller.state.title)]")
+                action()
+            }
+
+            mood.isMute = false
+            if manager.state != .poweredOn { manager.setRadio(.poweredOn) }
+            manager.bringBack(band)
+            if preferences.rememberedBand?.reconnectsAutomatically == false { controller.reconnect() }
+            // Os avisos chegam ao controlador um pouco depois.
+            try await Task.sleep(for: .milliseconds(50))
+            // A pessoa abre o app algumas vezes: basta para tudo voltar.
+            for _ in 0..<3 where !isSynced(controller) {
+                try await Task.sleep(for: .milliseconds(700))
+                await controller.resume(syncingAfter: 0)
+            }
+            await wait("voltar a sincronizar depois de: \(story.joined(separator: "; "))", for: controller) {
+                isSynced(controller)
+            }
+            await controller.refresh()
+            #expect(
+                isSynced(controller) && controller.lastRun?.outcome == .succeeded,
+                "\(controller.state) depois de: \(story.joined(separator: "; "))")
+        }
+
+        /// Poucas em cada execução; para uma busca longa, SEMENTES=1-500.
+        nonisolated static let seeds: ClosedRange<UInt64> = {
+            let limits = (ProcessInfo.processInfo.environment["SEMENTES"] ?? "1-12").split(separator: "-").compactMap { UInt64($0) }
+            return limits[0]...limits[1]
+        }()
 
         @Test("Pulseira longe na primeira conexão: avisa em vez de esperar para sempre, e tentar de novo funciona")
         func tooFar() async throws {

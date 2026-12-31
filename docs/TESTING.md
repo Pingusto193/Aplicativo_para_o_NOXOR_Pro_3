@@ -74,6 +74,14 @@ O simulador do iPhone não tem Bluetooth. Para o código do rádio não rodar pe
 `tools/radio-falso` compila os arquivos reais de `BandBluetooth/CoreBluetooth` contra uma imitação mínima do
 framework da Apple e os exercita junto com o controlador, a sincronização e o banco. Nada disso entra no app.
 
+Um dos testes sorteia imprevistos: pulseira longe, muda ou que troca os serviços, Bluetooth desligado, a
+pessoa desconectando no meio. No fim, o app precisa voltar a sincronizar. Depois de mexer na conexão, rode
+muito mais sequências do que as 12 do CI (cada uma leva pouco mais de 1 segundo):
+
+```bash
+SEMENTES=1-200 tools/radio-falso/testar.sh --filter randomTrouble
+```
+
 A imitação só tem o que o app usa. Se passar a usar outra função do Core Bluetooth, acrescente-a em
 `tools/radio-falso/CoreBluetooth`, com o comportamento descrito na documentação da Apple.
 

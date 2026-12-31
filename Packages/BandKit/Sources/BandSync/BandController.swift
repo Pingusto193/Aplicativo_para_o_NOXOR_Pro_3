@@ -64,6 +64,7 @@ public final class BandController {
     @ObservationIgnored private let preferences: any BandPreferences
     @ObservationIgnored private let clock: BandClock
     @ObservationIgnored private let timing: BandSession.Timing
+    @ObservationIgnored private let keepAwake: KeepAwake
     @ObservationIgnored private let engine: SyncEngine
     @ObservationIgnored private var machine = BandStateMachine()
     @ObservationIgnored private var eventTask: Task<Void, Never>?
@@ -83,13 +84,17 @@ public final class BandController {
     @ObservationIgnored private let historyOrigin: DataOrigin
     @ObservationIgnored private let liveOrigin: DataOrigin
 
+    /// Pede ao sistema para não suspender o app no meio de um trabalho. Devolve o que o libera.
+    public typealias KeepAwake = @MainActor () -> @MainActor () -> Void
+
     static let scanDuration: Duration = .seconds(20)
     /// Quantas vezes, durante a busca, o app pergunta pelas pulseiras já conectadas ao iPhone.
     static let connectedChecks = 5
 
     public init(
         central: any BluetoothCentral, store: HealthStore, preferences: any BandPreferences,
-        clock: BandClock = BandClock(), timing: BandSession.Timing = .standard, log: BandLog = BandLog()
+        clock: BandClock = BandClock(), timing: BandSession.Timing = .standard, log: BandLog = BandLog(),
+        keepAwake: @escaping KeepAwake = { {} }
     ) {
         self.central = central
         self.store = store
@@ -97,6 +102,7 @@ public final class BandController {
         self.clock = clock
         self.timing = timing
         self.log = log
+        self.keepAwake = keepAwake
         self.engine = SyncEngine(store: store, clock: clock)
         self.historyOrigin = store.kind == .demo ? .demo : .deviceHistory
         self.liveOrigin = store.kind == .demo ? .demo : .deviceLive
@@ -352,6 +358,8 @@ public final class BandController {
             }
             try Task.checkCancellation()
             apply(.connectionEstablished)
+            let release = keepAwake()
+            defer { release() }
             try await identify(link, name: name)
         } catch is CancellationError {
             log.record(.info, "Conexão cancelada")
@@ -472,7 +480,11 @@ public final class BandController {
         guard let driver, !isSyncing else { return }
         guard apply(.syncStarted(SyncProgress())) else { return }
         isSyncing = true
-        defer { isSyncing = false }
+        let release = keepAwake()
+        defer {
+            isSyncing = false
+            release()
+        }
         do {
             let run = try await engine.sync(with: driver, trigger: trigger) { progress in
                 Task { @MainActor [weak self] in self?.apply(.syncAdvanced(progress)) }

@@ -18,6 +18,13 @@ struct BandControllerTests {
         init(_ value: SimulatedBandFaults) { self.value = value }
     }
 
+    /// Pedidos para o sistema não suspender o app: quantos foram feitos e quantos seguem abertos.
+    @MainActor
+    final class Awake {
+        var requests = 0
+        var held = 0
+    }
+
     @MainActor
     final class Bench {
         let id = UUID()
@@ -26,6 +33,7 @@ struct BandControllerTests {
         let store: HealthStore
         let preferences: InMemoryBandPreferences
         let controller: BandController
+        let awake = Awake()
 
         init(
             faults: SimulatedBandFaults = .init(), remembered: Bool = false, clockAllowed: Bool? = nil,
@@ -48,8 +56,14 @@ struct BandControllerTests {
             preferences = InMemoryBandPreferences(
                 rememberedBand: remembered ? RememberedBand(id: id, name: name) : nil,
                 allowsClockAdjustment: clockAllowed)
+            let awake = awake
             controller = BandController(
-                central: central, store: store, preferences: preferences, clock: fixedClock, timing: .testing)
+                central: central, store: store, preferences: preferences, clock: fixedClock, timing: .testing,
+                keepAwake: {
+                    awake.requests += 1
+                    awake.held += 1
+                    return { awake.held -= 1 }
+                })
         }
 
         var band: SimulatedBand? { central.links[id] }
@@ -105,6 +119,29 @@ struct BandControllerTests {
         #expect(try await bench.store.statistics().nightCount == 7)
         #expect(controller.lastRun?.trigger == .automatic)
         #expect(controller.dataRevision == 1)
+    }
+
+    @Test("O app pede para não ser suspenso só enquanto lê a pulseira, e sempre libera")
+    func staysAwakeWhileReading() async throws {
+        let bench = try Bench(remembered: true)
+        defer { bench.controller.shutdown() }
+        bench.controller.activate()
+        await bench.wait("sincronizando") {
+            if case .syncing = bench.controller.state { true } else { false }
+        }
+        #expect(bench.awake.held > 0)
+        await bench.wait("tudo liberado") { bench.isSynced && bench.awake.held == 0 }
+
+        let before = bench.awake.requests
+        await bench.controller.refresh()
+        #expect(bench.awake.requests == before + 1)
+        #expect(bench.awake.held == 0)
+
+        // Falha no meio da leitura também libera.
+        let failed = try await failedBench()
+        defer { failed.controller.shutdown() }
+        await failed.wait("tudo liberado") { failed.awake.held == 0 }
+        #expect(failed.awake.requests > 0)
     }
 
     @Test("Sem autorização, o relógio da pulseira nunca é tocado")

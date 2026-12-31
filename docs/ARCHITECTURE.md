@@ -53,8 +53,10 @@ Uma pulseira já conhecida que deixa de responder vira **erro de comunicação**
 - Ao perder a ligação, o app deixa um pedido de conexão aberto no iOS, sem ficar tentando. O sistema
   conclui quando a pulseira volta ao alcance.
 - `bluetooth-central` e a restauração de estado permitem que o iOS acorde o app quando a pulseira envia
-  algo. Isso **não garante** execução contínua: o iOS decide, e fechar o app pelo seletor interrompe tudo
-  até a próxima abertura.
+  algo ou volta ao alcance. Isso **não garante** execução contínua: o iOS decide, e fechar o app pelo
+  seletor interrompe tudo até a próxima abertura.
+- Durante a leitura, o app pede ao iOS alguns segundos a mais (`BackgroundTime`), para bloquear a tela não
+  cortar uma sincronização no meio.
 - O app não depende disso: a pulseira guarda cerca de 7 dias, e cada conexão traz o que falta.
 - Desconectar manualmente desliga a reconexão automática.
 - Se a pulseira avisar que a lista de serviços mudou, `CoreBluetoothLink` refaz a descoberta e as assinaturas

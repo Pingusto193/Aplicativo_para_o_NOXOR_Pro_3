@@ -151,13 +151,13 @@ private struct MiniRanges: View {
         Canvas { context, size in
             let low = history.minimum ?? 0
             let span = max(1, (history.maximum ?? 1) - low)
-            let frame = history.range.extended(to: history.bucketSize)
-            let first = Double(frame.first.daysSinceEpoch) - 0.5
-            let slot = size.width / CGFloat(frame.count) * CGFloat(history.buckets.first?.slot.count ?? 1)
+            let fullRange = history.range.extended(to: history.bucketSize)
+            let first = Double(fullRange.first.daysSinceEpoch) - 0.5
+            let slot = size.width / CGFloat(fullRange.count) * CGFloat(history.buckets.first?.slot.count ?? 1)
             let width = min(8, max(2, slot * 0.6))
             func y(_ value: Double) -> CGFloat { size.height * CGFloat(1 - (value - low) / span) }
             for bucket in history.buckets {
-                let x = CGFloat((bucket.position - first) / Double(frame.count)) * size.width
+                let x = CGFloat((bucket.position - first) / Double(fullRange.count)) * size.width
                 let top = y(bucket.maximum)
                 let height = max(width, y(bucket.minimum) - top)
                 let rect = CGRect(x: x - width / 2, y: min(top, size.height - height), width: width, height: height)

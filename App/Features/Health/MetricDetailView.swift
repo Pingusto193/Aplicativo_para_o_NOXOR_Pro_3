@@ -161,7 +161,7 @@ struct MetricDetailView: View {
                     unit: history.restingAverage == nil ? nil : "bpm")
                 if history.resting.count > 1 {
                     RestingTrend(
-                        buckets: history.resting, frame: history.range.extended(to: history.bucketSize))
+                        buckets: history.resting, fullRange: history.range.extended(to: history.bucketSize))
                         .frame(height: 64)
                 }
                 if let comparison = history.restingComparison {
@@ -184,7 +184,7 @@ struct MetricDetailView: View {
 /// Linha simples da FC de repouso no período.
 private struct RestingTrend: View {
     let buckets: [SeriesBucket]
-    let frame: DayRange
+    let fullRange: DayRange
 
     var body: some View {
         Canvas { context, size in
@@ -192,8 +192,8 @@ private struct RestingTrend: View {
             guard let low = values.min(), let high = values.max() else { return }
             let span = max(8, high - low)
             let base = (low + high) / 2 - span / 2
-            let first = Double(frame.first.daysSinceEpoch)
-            let length = Double(max(1, frame.count - 1))
+            let first = Double(fullRange.first.daysSinceEpoch)
+            let length = Double(max(1, fullRange.count - 1))
             let points = buckets.map { bucket in
                 CGPoint(
                     x: 5 + (size.width - 10) * CGFloat((bucket.position - first) / length),
