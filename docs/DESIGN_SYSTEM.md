@@ -44,15 +44,17 @@ aparecem sem símbolo e texto. Todo texto tem contraste de 4,5:1 ou mais, confer
 
 - Um eixo por gráfico. Dois assuntos de escalas diferentes viram dois gráficos.
 - Barras de até 24 pt com 4 pt de raio só na ponta; linhas de 2 pt; grade de 1 pt.
-- Meta é uma linha tracejada com nome e número.
-- Segurar e arrastar mostra o valor em uma leitura fixa acima do gráfico, sem mover o layout.
+- Meta é uma linha tracejada, com nome e número na legenda embaixo do gráfico.
+- Tocar, ou segurar e arrastar, mostra o valor em uma leitura fixa acima do gráfico, sem mover o layout.
+  Deslizar rola a página, mesmo começando em cima do gráfico. O gesto é um só, em `ChartTouch.swift`.
 - Todo gráfico tem **Ver valores**, que abre a tabela.
 - Lacuna é lacuna: nada é interpolado.
 - Texto nunca usa a cor da série.
 
 ## Acessibilidade
 
-- Texto dinâmico em toda a interface.
+- Texto dinâmico em toda a interface. Rótulos dentro dos gráficos param de crescer em "muito grande", para
+  não se cortarem; os mesmos valores estão em **Ver valores**.
 - VoiceOver: cartões lidos como uma frase; o mostrador é ajustável por deslizes de hora em hora.
 - Reduzir Movimento desliga a animação do mostrador, o pulso do coração e o recuo dos cartões.
 - Nada depende só da cor.

@@ -57,13 +57,13 @@ struct ActivityEvolution: View {
                     color: Palette.activity,
                     goal: goal,
                     name: "Passos", format: { "\(NumberText.grouped(Int($0.rounded()))) passos" },
-                    axisFormat: { Self.compact($0) }, selection: $selection)
+                    axisFormat: { NumberText.compact($0) }, selection: $selection)
                 ComparisonText(
                     comparison: history.comparison,
                     unavailable: "Ainda não há dias suficientes para comparar com os \(history.period.previousTitle)."
                 ) { Self.describe($0, period: history.period) }
                 Divided()
-                HStack(alignment: .top) {
+                FactRow {
                     Fact(label: "Dias na meta", value: "\(history.goalDays) de \(history.days.count)")
                     Fact(
                         label: "Distância por dia",
@@ -86,7 +86,7 @@ struct ActivityEvolution: View {
     private var goal: HistoryChart.Goal? {
         let steps = settings.goals.steps
         guard steps > 0 else { return nil }
-        return HistoryChart.Goal(value: Double(steps), label: "Meta \(NumberText.grouped(steps))")
+        return HistoryChart.Goal(value: Double(steps), label: "Meta de \(NumberText.grouped(steps)) passos")
     }
 
     @ViewBuilder private func readout(_ history: ActivityHistory) -> some View {
@@ -100,11 +100,6 @@ struct ActivityEvolution: View {
                 value: history.averageSteps.map { NumberText.grouped(Int($0.rounded())) } ?? "–", unit: "passos",
                 detail: "Total \(NumberText.grouped(history.totalSteps))")
         }
-    }
-
-    /// Eixo compacto a partir de 10 mil: "10 mil".
-    private static func compact(_ value: Double) -> String {
-        value >= 10_000 ? "\(Int(value / 1_000)) mil" : NumberText.grouped(Int(value))
     }
 
     private static func describe(_ comparison: PeriodComparison, period: HistoryPeriod) -> String {

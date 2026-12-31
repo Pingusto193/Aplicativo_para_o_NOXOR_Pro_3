@@ -30,7 +30,11 @@ public struct AxisTick: Hashable, Sendable, Identifiable {
             let starts = range.days.filter { $0.day == 1 }
             // No ano, um mês sim, um não: 12 nomes não cabem na largura do iPhone.
             let step = starts.count > 6 ? 2 : 1
-            return starts.enumerated().filter { $0.offset % step == 0 }.map {
+            // O nome é escrito a partir da marca; perto do fim do gráfico ele sairia pela borda.
+            let room = range.count / 12
+            return starts.enumerated().filter {
+                $0.offset % step == 0 && $0.element.days(until: range.last) >= room
+            }.map {
                 AxisTick(position: Double($0.element.daysSinceEpoch), label: DateText.shortMonth($0.element))
             }
         }

@@ -357,7 +357,8 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
         liveTask = Task {
             var beat = 0
             while !Task.isCancelled {
-                let interval = 900 + (beat * 37) % 80
+                // Oscila devagar entre 62 e 74 bpm, como um pulso em repouso.
+                let interval = 880 + Int(68 * sin(Double(beat) / 5)) + (beat * 37) % 23
                 let frame: QCFrame
                 if kind == QCLiveKind.heartRate.rawValue {
                     let bpm = UInt8(60_000 / interval)

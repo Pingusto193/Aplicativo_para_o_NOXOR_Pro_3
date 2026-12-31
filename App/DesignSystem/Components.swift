@@ -106,6 +106,20 @@ struct Fact: View {
     }
 }
 
+/// Pares lado a lado; com letras grandes, um embaixo do outro.
+struct FactRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.medium))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.small))
+        layout { content }
+    }
+}
+
 /// Linha "rótulo … valor" das listas técnicas.
 struct InfoRow: View {
     let label: String
@@ -137,13 +151,13 @@ struct StatusLabel: View {
     let tone: Tone
 
     var body: some View {
-        Label {
+        // Um Label dentro de uma lista ganha a largura de ícone da lista; aqui o símbolo fica junto.
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: symbol).foregroundStyle(tone.color).accessibilityHidden(true)
             Text(text).foregroundStyle(Palette.text)
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(tone.color)
         }
         .font(.footnote.weight(.medium))
-        .labelStyle(.titleAndIcon)
+        .accessibilityElement(children: .combine)
     }
 }
 

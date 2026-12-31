@@ -23,6 +23,9 @@ final class AppModel {
     private(set) var today: LocalDay
     private(set) var isPreparingDemo = false
     var tab: AppTab = .today
+    /// Janela de conexão. Fica aqui, e não na tela vazia que a abre, porque essa tela some quando
+    /// chegam as primeiras medições e levaria a janela junto.
+    var isConnecting = false
 
     @ObservationIgnored private let options: LaunchOptions
     @ObservationIgnored private var real: BluetoothDataProvider?

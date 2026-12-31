@@ -3,8 +3,8 @@ import BandCore
 import BandDashboard
 import SwiftUI
 
-/// Hipnograma: uma faixa por estágio, com o tempo na horizontal. Segurar e arrastar mostra o
-/// trecho sob o dedo.
+/// Hipnograma: uma faixa por estágio, com o tempo na horizontal. Tocar, ou segurar e arrastar,
+/// mostra o trecho sob o dedo.
 struct Hypnogram: View {
     let session: SleepSession
 
@@ -42,7 +42,8 @@ struct Hypnogram: View {
             .frame(height: Self.laneHeight * 4)
             timeAxis
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .inspectionFeedback(selected)
+        .chartTextSize()
     }
 
     // MARK: Leitura
@@ -57,7 +58,7 @@ struct Hypnogram: View {
                 Text("\(DateText.clock(block.start)) às \(DateText.clock(block.end))")
                     .foregroundStyle(Palette.secondaryText)
             } else {
-                Text("Segure e arraste para ver cada trecho")
+                Text("Toque ou segure para ver cada trecho")
                     .foregroundStyle(Palette.tertiaryText)
             }
         }
@@ -116,17 +117,13 @@ struct Hypnogram: View {
                         with: .color(block.stage.color.opacity(isDimmed ? 0.35 : 1)))
                 }
             }
-            .contentShape(.rect)
-            .gesture(
-                LongPressGesture(minimumDuration: 0.15)
-                    .sequenced(before: DragGesture(minimumDistance: 0))
-                    .onChanged { value in
-                        guard case .second(true, let drag?) = value else { return }
-                        let minute = start + Int(Double(drag.location.x / width) * span)
-                        selected = blocks.last { $0.start <= minute }?.id ?? blocks.first?.id
-                    }
-                    .onEnded { _ in withAnimation(Motion.gentle) { selected = nil } }
-            )
+            .overlay {
+                ChartTouchSurface { location in
+                    let minute = location.map { start + Int(Double($0.x / width) * span) }
+                    let block = minute.flatMap { minute in blocks.last { $0.start <= minute } ?? blocks.first }
+                    if block?.id != selected { selected = block?.id }
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Hipnograma")

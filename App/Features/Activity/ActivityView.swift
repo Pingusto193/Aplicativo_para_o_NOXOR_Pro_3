@@ -79,6 +79,8 @@ struct ActivityView: View {
                             Text("\(Int(fraction * 100))%")
                                 .font(.footnote.weight(.semibold).monospacedDigit())
                         }
+                        // O anel tem tamanho fixo; o número repete o que está ao lado.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     }
                     .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 3) {
@@ -96,7 +98,7 @@ struct ActivityView: View {
                 }
                 .accessibilityElement(children: .combine)
                 Divided()
-                HStack(alignment: .top) {
+                FactRow {
                     Fact(
                         label: "Distância",
                         value: summary.map {

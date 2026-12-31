@@ -130,6 +130,13 @@ public enum NumberText {
         return (value < 0 ? "−" : "") + groups.joined(separator: ".")
     }
 
+    /// Curto, para eixos: "0", "500", "2,5 mil", "15 mil".
+    public static func compact(_ value: Double) -> String {
+        guard abs(value) >= 1_000 else { return grouped(Int(value.rounded())) }
+        let thousands = decimal(value / 1_000)
+        return (thousands.hasSuffix(",0") ? String(thousands.dropLast(2)) : thousands) + " mil"
+    }
+
     /// Diferença sempre com sinal: "+4", "−12", "0".
     public static func signed(_ value: Int) -> String {
         value > 0 ? "+\(grouped(value))" : grouped(value)

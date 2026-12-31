@@ -32,20 +32,25 @@ struct HistoryChart: View {
     var axisFormat: ((Double) -> String)?
     @Binding var selection: SeriesBucket?
 
-    @State private var rawSelection: Double?
-
     private static let height: CGFloat = 190
     private static let axisWidth: CGFloat = 40
 
     var body: some View {
-        GeometryReader { proxy in
-            chart(barWidth: barWidth(in: proxy.size.width - Self.axisWidth))
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            GeometryReader { proxy in
+                chart(barWidth: barWidth(in: proxy.size.width - Self.axisWidth))
+            }
+            .frame(height: Self.height)
+            // Fora do gráfico: dentro dele o texto cairia em cima das barras.
+            if let goal {
+                HStack(spacing: 6) {
+                    LegendKey(shape: .dashes, color: Palette.secondaryText)
+                    Text(goal.label).font(.caption).foregroundStyle(Palette.secondaryText)
+                }
+            }
         }
-        .frame(height: Self.height)
-        .onChange(of: rawSelection) { _, position in
-            selection = position.flatMap { buckets.nearest(to: $0) }
-        }
-        .sensoryFeedback(.selection, trigger: selection?.id)
+        .inspectionFeedback(selection?.id)
+        .chartTextSize()
     }
 
     /// Barras finas: no máximo 22 pt, deixando ar entre os períodos.
@@ -93,14 +98,14 @@ struct HistoryChart: View {
                 RuleMark(y: .value("Meta", goal.value))
                     .foregroundStyle(Palette.secondaryText)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                    .annotation(position: .top, alignment: .leading, spacing: 2) {
-                        Text(goal.label).font(.caption2).foregroundStyle(Palette.secondaryText)
-                    }
             }
         }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: yDomain)
-        .chartXSelection(value: $rawSelection)
+        .chartInspection { position in
+            let bucket = position.flatMap { buckets.nearest(to: $0) }
+            if bucket?.id != selection?.id { selection = bucket }
+        }
         .chartXAxis { xAxis }
         .chartYAxis { yAxis }
     }
@@ -140,7 +145,7 @@ struct HistoryChart: View {
     private var xAxis: some AxisContent {
         let ticks = AxisTick.ticks(for: range, size: size)
         return AxisMarks(values: ticks.map(\.position)) { value in
-            AxisValueLabel(anchor: size == .day && range.count <= 10 ? .top : .topLeading) {
+            AxisValueLabel(anchor: labelAnchor(at: value.index, of: ticks.count)) {
                 if let position = value.as(Double.self),
                     let tick = ticks.first(where: { $0.position == position })
                 {
@@ -148,6 +153,13 @@ struct HistoryChart: View {
                 }
             }
         }
+    }
+
+    /// O nome do mês é escrito a partir do dia 1º; o dia fica centrado na sua barra, menos o último,
+    /// que sairia pela borda.
+    private func labelAnchor(at index: Int, of count: Int) -> UnitPoint {
+        guard size == .day else { return .topLeading }
+        return range.count > 10 && index == count - 1 ? .topTrailing : .top
     }
 
     private var yAxis: some AxisContent {
@@ -170,8 +182,6 @@ struct DayCurveChart: View {
     let metric: MetricKind
     let samples: [MetricSample]
     @Binding var selection: MetricSample?
-
-    @State private var rawSelection: Double?
 
     private struct Segment: Identifiable {
         let id: Int
@@ -213,7 +223,12 @@ struct DayCurveChart: View {
         }
         .chartXScale(domain: 0.0...1_440.0)
         .chartYScale(domain: yDomain)
-        .chartXSelection(value: $rawSelection)
+        .chartInspection { target in
+            let sample = target.flatMap { target in
+                samples.min { abs(position(of: $0) - target) < abs(position(of: $1) - target) }
+            }
+            if sample?.start != selection?.start { selection = sample }
+        }
         .chartXAxis {
             AxisMarks(values: [0.0, 360, 720, 1_080, 1_440]) { value in
                 AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == 4 ? .topTrailing : .top) {
@@ -233,12 +248,8 @@ struct DayCurveChart: View {
             }
         }
         .frame(height: 190)
-        .onChange(of: rawSelection) { _, position in
-            selection = position.flatMap { target in
-                samples.min { abs(self.position(of: $0) - target) < abs(self.position(of: $1) - target) }
-            }
-        }
-        .sensoryFeedback(.selection, trigger: selection?.start)
+        .inspectionFeedback(selection?.start)
+        .chartTextSize()
     }
 
     /// Centro do intervalo medido, em minutos do dia.
@@ -258,7 +269,7 @@ struct DayCurveChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .foregroundStyle(metric.style.color)
                 .accessibilityLabel(time(sample))
-                .accessibilityValue("\(metric.text(sample.value)) \(metric.unit)")
+                .accessibilityValue(metric.textWithUnit(sample.value))
                 if metric == .heartRateVariability || segment.samples.count == 1 {
                     PointMark(
                         x: .value("Horário", position(of: sample)), y: .value(metric.style.title, sample.value)
@@ -305,8 +316,6 @@ struct HourlyStepsChart: View {
     let hourly: [Int]
     @Binding var selection: Int?
 
-    @State private var rawSelection: Double?
-
     private struct Hour: Identifiable {
         let id: Int
         let steps: Int
@@ -329,7 +338,10 @@ struct HourlyStepsChart: View {
         }
         .chartXScale(domain: 0.0...24.0)
         .chartYScale(domain: 0.0...Double(max(500, hourly.max() ?? 0)))
-        .chartXSelection(value: $rawSelection)
+        .chartInspection { position in
+            let hour = position.map { min(23, max(0, Int($0))) }
+            if hour != selection { selection = hour }
+        }
         .chartXAxis {
             AxisMarks(values: [0.0, 6, 12, 18, 24]) { value in
                 AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == 4 ? .topTrailing : .top) {
@@ -350,10 +362,11 @@ struct HourlyStepsChart: View {
             }
         }
         .frame(height: 150)
-        .onChange(of: rawSelection) { _, position in
-            selection = position.map { min(23, max(0, Int($0))) }
-        }
-        .sensoryFeedback(.selection, trigger: selection)
+        .inspectionFeedback(selection)
+        .chartTextSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Passos por hora")
+        .accessibilityIdentifier("passos-por-hora")
     }
 }
 
@@ -424,6 +437,7 @@ struct SleepScheduleChart: View {
             }
         }
         .frame(height: 200)
+        .chartTextSize()
     }
 
     private func clock(_ minute: Double) -> String { DateText.clock(Int(minute.rounded())) }

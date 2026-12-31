@@ -119,13 +119,13 @@ struct MetricDetailView: View {
             for sample in history.samples.reversed() {
                 rows.append(
                     ValueTable.Row(
-                        label: DateText.clock(sample.minuteOfDay), value: "\(sampleValue(sample)) \(metric.unit)"))
+                        label: DateText.clock(sample.minuteOfDay), value: metric.withUnit(sampleValue(sample))))
             }
         } else {
             for bucket in history.buckets.reversed() {
                 rows.append(
                     ValueTable.Row(
-                        label: DateText.range(bucket.range), value: "\(metric.text(bucket.average)) \(metric.unit)",
+                        label: DateText.range(bucket.range), value: metric.textWithUnit(bucket.average),
                         detail: "\(metric.text(bucket.minimum)) a \(metric.text(bucket.maximum))"))
             }
         }
@@ -137,7 +137,7 @@ struct MetricDetailView: View {
     private func summaryCard(_ history: MetricHistory) -> some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
-                HStack(alignment: .top) {
+                FactRow {
                     Fact(label: "Mínima", value: history.minimum.map(metric.text) ?? "–", unit: metric.unit)
                     Fact(label: "Máxima", value: history.maximum.map(metric.text) ?? "–", unit: metric.unit)
                     Fact(

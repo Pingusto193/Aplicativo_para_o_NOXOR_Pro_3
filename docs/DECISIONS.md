@@ -86,3 +86,7 @@ do dono, com a conta dele.
 **D27. Resumo técnico mostra a estrutura, não as medições.** A pulseira só existe na casa do dono, então o
 relatório precisa servir para estudo a distância. Comando, número do pacote, data e tamanho aparecem; os
 valores não. De um pacote que falha na verificação só saem os dois primeiros bytes.
+
+**D28. Toque nos gráficos em UIKit.** Com os gestos do SwiftUI, deslizar o dedo a partir de um gráfico não
+rolava a página, o que os testes no simulador mostraram. Um reconhecedor do UIKit só assume o toque depois
+de o dedo ficar parado um instante.

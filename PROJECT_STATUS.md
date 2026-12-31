@@ -29,7 +29,7 @@ Atualizado em 31/12/2026 · versão 0.1.0
 
 | Teste | Resultado |
 | --- | --- |
-| Pacote em Linux, Swift 6.3 | 210 testes, todos passaram |
+| Pacote em Linux, Swift 6.3 | 211 testes, todos passaram |
 | Memória (AddressSanitizer) no pacote | sem erros |
 | Corridas de dados (ThreadSanitizer) | sem avisos, suíte por suíte |
 | Compilação para iPhone (Xcode 26.6) | passou |

@@ -4,7 +4,6 @@ import SwiftUI
 struct NoDataYet: View {
     @Environment(AppModel.self) private var model
     @Environment(DataSource.self) private var source
-    @State private var isConnecting = false
 
     var body: some View {
         EmptyMessage(
@@ -14,7 +13,7 @@ struct NoDataYet: View {
                 : "A pulseira está escolhida. As medições aparecem aqui depois da primeira sincronização."
         ) {
             Button(source.band.rememberedBand == nil ? "Conectar pulseira" : "Ver situação da pulseira") {
-                isConnecting = true
+                model.isConnecting = true
             }
             .buttonStyle(.primaryAction)
             .accessibilityIdentifier("conectar-pulseira")
@@ -26,6 +25,5 @@ struct NoDataYet: View {
                 .disabled(model.isPreparingDemo)
             }
         }
-        .sheet(isPresented: $isConnecting) { ConnectView() }
     }
 }

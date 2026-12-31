@@ -55,7 +55,7 @@ struct SleepEvolution: View {
                     color: Palette.sleep,
                     goal: .init(
                         value: Double(settings.goals.sleepMinutes),
-                        label: "Meta \(DurationText.minutes(Double(settings.goals.sleepMinutes)))"),
+                        label: "Meta de \(DurationText.minutes(Double(settings.goals.sleepMinutes)))"),
                     name: "Sono", format: { DurationText.minutes($0) },
                     axisFormat: { "\(Int(($0 / 60).rounded()))h" }, selection: $selection)
                 ComparisonText(

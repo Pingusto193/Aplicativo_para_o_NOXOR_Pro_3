@@ -13,7 +13,7 @@ class DemoAppTestCase: XCTestCase {
     func launch(_ arguments: String..., extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments =
-            ["--teste", "--agora", "2026-12-30T18:40:00-03:00", "-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
+            ["--teste", "--agora", "2026-12-30T21:10:00-03:00", "-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
             + arguments + extra
         app.launchEnvironment["TZ"] = "America/Sao_Paulo"
         app.launch()

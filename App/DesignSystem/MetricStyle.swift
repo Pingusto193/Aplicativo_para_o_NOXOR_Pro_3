@@ -74,6 +74,19 @@ extension MetricKind {
     }
 
     func text(_ value: Double) -> String { NumberText.grouped(Int(value.rounded())) }
+
+    /// Para o meio de uma frase: "73 bpm", "97%", "31".
+    func textWithUnit(_ value: Double) -> String { withUnit(text(value)) }
+
+    /// Acrescenta a unidade a um texto pronto, como "94 a 97".
+    func withUnit(_ text: String) -> String {
+        switch self {
+        case .heartRate, .heartRateVariability: "\(text) \(unit)"
+        case .oxygenSaturation: "\(text)%"
+        // Não tem unidade. A escala, "de 100", só acompanha o número em destaque.
+        case .stress: text
+        }
+    }
 }
 
 extension SleepStage {

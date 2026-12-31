@@ -223,7 +223,7 @@ extension SleepStage {
 
 /// Marca de legenda no formato do que ela representa.
 struct LegendKey: View {
-    enum Shape { case line, bar, arc, dot }
+    enum Shape { case line, dashes, bar, arc, dot }
     let shape: Shape
     let color: Color
 
@@ -231,6 +231,10 @@ struct LegendKey: View {
         Group {
             switch shape {
             case .line: Capsule().fill(color).frame(width: 14, height: 2.5)
+            case .dashes:
+                HStack(spacing: 3) {
+                    ForEach(0..<2, id: \.self) { _ in Rectangle().fill(color).frame(width: 6, height: 1.5) }
+                }
             case .bar: Capsule().fill(color).frame(width: 5, height: 13)
             case .arc: Capsule().fill(color).frame(width: 14, height: 7)
             case .dot: Circle().fill(color).frame(width: 9, height: 9)

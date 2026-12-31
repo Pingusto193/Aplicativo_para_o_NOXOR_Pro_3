@@ -4,8 +4,8 @@ import SwiftUI
 
 /// Mostrador de 24 horas, a assinatura visual do app: meia-noite no alto, meio-dia embaixo.
 ///
-/// De fora para dentro: sono, passos por hora e frequência cardíaca, no mesmo relógio. Tocar ou
-/// segurar e arrastar mostra no centro o que havia naquele horário.
+/// De fora para dentro: sono, passos por hora e frequência cardíaca, no mesmo relógio. Tocar, ou
+/// segurar e arrastar, mostra no centro o que havia naquele horário.
 struct DayDial: View {
     let timeline: DayTimeline
     /// Minuto atual do dia; o que vem depois aparece apagado.
@@ -14,7 +14,6 @@ struct DayDial: View {
 
     @State private var selectedMinute: Int?
     @State private var reveal = 0.0
-    @State private var releaseTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -22,6 +21,8 @@ struct DayDial: View {
             let dial = DialGeometry(side: min(proxy.size.width, proxy.size.height))
             ZStack {
                 DialFace(dial: dial, nowMinute: nowMinute)
+                    // Os números das horas têm um lugar fixo, entre o anel e a borda.
+                    .dynamicTypeSize(...DynamicTypeSize.large)
                 DialMarks(dial: dial, timeline: timeline)
                     .mask {
                         // Revela no sentido do relógio, a partir da meia-noite.
@@ -38,19 +39,12 @@ struct DayDial: View {
                     .frame(width: dial.centerRadius * 1.72)
             }
             .frame(width: dial.side, height: dial.side)
-            .contentShape(.circle)
-            .gesture(scrubbing(dial))
-            .simultaneousGesture(
-                SpatialTapGesture().onEnded { value in
-                    select(dial.minute(at: value.location))
-                    scheduleRelease(after: 4)
-                }
-            )
+            .overlay { ChartTouchSurface { select($0.map(dial.minute(at:))) } }
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: 380)
-        .sensoryFeedback(.selection, trigger: selectedMinute.map { $0 / 30 })
+        .inspectionFeedback(selectedMinute.map { $0 / 30 })
         .onAppear(perform: animateIn)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mostrador das 24 horas do dia")
@@ -72,29 +66,9 @@ struct DayDial: View {
         }
     }
 
-    // MARK: Toque
-
-    /// Segurar antes de arrastar mantém livre a rolagem da tela.
-    private func scrubbing(_ dial: DialGeometry) -> some Gesture {
-        LongPressGesture(minimumDuration: 0.15)
-            .sequenced(before: DragGesture(minimumDistance: 0))
-            .onChanged { value in
-                if case .second(true, let drag?) = value { select(dial.minute(at: drag.location)) }
-            }
-            .onEnded { _ in scheduleRelease(after: 1.6) }
-    }
-
-    private func select(_ minute: Int) {
-        releaseTask?.cancel()
+    private func select(_ minute: Int?) {
+        guard minute != selectedMinute else { return }
         withAnimation(Motion.gentle) { selectedMinute = minute }
-    }
-
-    private func scheduleRelease(after seconds: Double) {
-        releaseTask?.cancel()
-        releaseTask = Task {
-            guard (try? await Task.sleep(for: .seconds(seconds))) != nil else { return }
-            withAnimation(Motion.gentle) { selectedMinute = nil }
-        }
     }
 
     // MARK: Centro

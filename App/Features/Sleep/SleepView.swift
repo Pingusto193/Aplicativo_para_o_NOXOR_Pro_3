@@ -113,19 +113,17 @@ private struct NightStrip: View {
 
     var body: some View {
         let minutes = Dictionary(points.map { ($0.day, $0.average) }, uniquingKeysWith: { first, _ in first })
-        ScrollViewReader { reader in
-            ScrollView(.horizontal) {
-                HStack(spacing: 2) {
-                    ForEach(range.days, id: \.self) { day in
-                        cell(day, minutes: minutes[day]).id(day)
-                    }
-                }
-                .padding(.horizontal, Spacing.page)
+        ScrollView(.horizontal) {
+            HStack(spacing: 2) {
+                ForEach(range.days, id: \.self) { day in cell(day, minutes: minutes[day]) }
             }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -Spacing.page)
-            .onAppear { reader.scrollTo(selection ?? range.last, anchor: .trailing) }
+            .padding(.horizontal, Spacing.page)
         }
+        .scrollIndicators(.hidden)
+        // Abre na noite mais recente, à direita.
+        .defaultScrollAnchor(.trailing)
+        .padding(.horizontal, -Spacing.page)
+        .chartTextSize()
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityIdentifier("faixa-noites")
     }

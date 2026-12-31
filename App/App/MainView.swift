@@ -48,6 +48,7 @@ struct MainView: View {
                 }
             }
         }
+        .sheet(isPresented: $model.isConnecting) { ConnectView() }
     }
 
     @ViewBuilder private func screen(for tab: AppTab) -> some View {
@@ -70,11 +71,18 @@ struct DemoBanner: View {
         HStack(spacing: Spacing.small) {
             Image(systemName: "theatermasks.fill")
                 .accessibilityHidden(true)
-            Text("Dados demonstrativos")
-                .fontWeight(.semibold)
-            Text(scenario.title)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
+            // O nome do cenário sai antes de o aviso quebrar no meio de uma palavra.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.small) {
+                    notice
+                    scenarioName
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    notice
+                    scenarioName
+                }
+                notice
+            }
             Spacer(minLength: Spacing.small)
             Button("Sair") { withAnimation { model.leaveDemo() } }
                 .fontWeight(.semibold)
@@ -90,5 +98,11 @@ struct DemoBanner: View {
         }
         .overlay(alignment: .bottom) { Palette.hairline.frame(height: 1) }
         .accessibilityElement(children: .contain)
+    }
+
+    private var notice: some View { Text("Dados demonstrativos").fontWeight(.semibold) }
+
+    private var scenarioName: some View {
+        Text(scenario.title).foregroundStyle(Palette.secondaryText)
     }
 }

@@ -37,6 +37,27 @@ final class FlowTests: DemoAppTestCase {
 
     // MARK: Uso
 
+    /// Deslizar sobre um gráfico rola a página; segurar e arrastar lê o gráfico, sem rolar.
+    func testToqueNosGraficos() {
+        for (tab, chart) in [("hoje", "mostrador"), ("sono", "hipnograma"), ("atividade", "passos-por-hora")] {
+            demo(tab: tab)
+            let element = app.descendants(matching: .any)[chart].firstMatch
+            XCTAssertTrue(element.waitForExistence(timeout: 15), "Não encontrei \(chart)")
+            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+
+            let top = element.frame.minY
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.2)).press(
+                forDuration: 0.6,
+                thenDragTo: element.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.55)))
+            capture("14-toque-\(chart)", settle: 0.2)
+            XCTAssertEqual(element.frame.minY, top, accuracy: 2, "Segurar e arrastar rolou a página em \(tab)")
+
+            element.swipeUp()
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+            XCTAssertLessThan(element.frame.minY, top - 30, "A página não rolou a partir de \(chart)")
+        }
+    }
+
     func testMedicaoAoVivo() {
         demo(tab: "saude")
         tap("medir-agora")

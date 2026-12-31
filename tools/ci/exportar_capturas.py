@@ -32,7 +32,9 @@ def main() -> int:
                 name = item.get("suggestedHumanReadableName", item["exportedFileName"])
                 # O Xcode acrescenta "_0_<UUID>" ao nome escolhido no teste.
                 name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", name)
-                if os.path.exists(source) and name.endswith((".png", ".txt")):
+                # Quando um teste falha, o Xcode anexa textos próprios, com aspas e barras no nome.
+                is_ours = name.endswith(".png") or re.fullmatch(r"auditoria-\w+\.txt", name)
+                if os.path.exists(source) and is_ours:
                     os.replace(source, os.path.join(output, prefix + name))
                     count += 1
     print(f"{count} arquivos em {output}")

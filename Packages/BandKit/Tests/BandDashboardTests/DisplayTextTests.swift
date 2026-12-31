@@ -70,6 +70,7 @@ struct DisplayTextTests {
         #expect(NumberText.decimal(1_234.5, digits: 0) == "1.235")
         #expect(NumberText.decimal(0.05, digits: 2) == "0,05")
         #expect(NumberText.grouped(12_345) == "12.345")
+        #expect([0, 500, 1_000, 2_500, 15_000].map { NumberText.compact($0) } == ["0", "500", "1 mil", "2,5 mil", "15 mil"])
         #expect(NumberText.signed(4) == "+4")
         #expect(NumberText.signed(-1_200) == "−1.200")
         #expect(NumberText.distance(5_630, unit: .kilometers) == "5,6")
@@ -148,6 +149,14 @@ struct ChartAxisTests {
         let year = AxisTick.ticks(for: DayRange(endingAt: last, count: 365), size: .month)
         #expect(year.map(\.label) == ["jan.", "mar.", "mai.", "jul.", "set.", "nov."])
         #expect(year.first?.position == Double(day("2026-01-01").daysSinceEpoch))
+    }
+
+    @Test("Mês que mal começou não ganha nome: ele sairia pela borda")
+    func labelsNearTheEnd() {
+        let quarter = AxisTick.ticks(for: DayRange(endingAt: day("2026-12-03"), count: 90), size: .week)
+        #expect(quarter.map(\.label) == ["out.", "nov."])
+        let later = AxisTick.ticks(for: DayRange(endingAt: day("2026-12-08"), count: 90), size: .week)
+        #expect(later.map(\.label) == ["out.", "nov.", "dez."])
     }
 
     @Test("O toque encontra o ponto mais próximo")

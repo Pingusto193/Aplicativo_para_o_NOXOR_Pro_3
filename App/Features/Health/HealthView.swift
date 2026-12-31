@@ -197,7 +197,7 @@ enum MetricText {
 
     static func comparison(_ comparison: PeriodComparison, metric: MetricKind, period: HistoryPeriod) -> String {
         let reference = period == .today ? "ontem" : "nos \(period.previousTitle)"
-        let previous = "\(metric.text(comparison.previous)) \(metric.unit)"
+        let previous = metric.textWithUnit(comparison.previous)
         return switch comparison.direction {
         case .stable: "Estável: era \(previous) \(reference)"
         case .up: "Subiu: era \(previous) \(reference)"
