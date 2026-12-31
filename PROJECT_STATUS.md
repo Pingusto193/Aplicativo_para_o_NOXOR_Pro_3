@@ -31,6 +31,8 @@ Atualizado em 31/12/2026 · versão 0.1.0
 | --- | --- |
 | Pacote em Linux, Swift 6.3 | 219 testes, todos passaram |
 | Código do rádio contra a imitação do Core Bluetooth | 22 testes e 160 sequências de imprevistos sorteados, todos passaram |
+| App no simulador, iPhone 17 Pro | 25 testes, todos passaram; 56 fotos das telas revisadas |
+| App no simulador, iPhone SE | 5 testes, todos passaram; 21 fotos revisadas |
 | Memória (AddressSanitizer) no pacote | sem erros |
 | Corridas de dados (ThreadSanitizer) | sem avisos, suíte por suíte |
 | Compilação para iPhone (Xcode 26.6) | passou |

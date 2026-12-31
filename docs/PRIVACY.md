@@ -35,6 +35,7 @@ histórico de sincronizações. Não apaga nada da pulseira nem do QWatch Pro.
 | Envio | Quando |
 | --- | --- |
 | Consultas de leitura | ao sincronizar |
+| Medir a FC agora, fazer vibrar | ao tocar no botão |
 | Hora do iPhone | só com autorização |
 | Apelido neutro `app` | só com autorização, se sono e SpO₂ exigirem sessão |
 

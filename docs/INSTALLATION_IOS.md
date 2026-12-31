@@ -3,6 +3,9 @@
 Você usa Windows. O caminho recomendado não precisa de Mac nem de pagamento: o GitHub compila o app e
 um programa no seu PC o assina com a sua conta Apple e o instala.
 
+O iPhone precisa ter **iOS 17 ou mais novo** (do XS e do XR, de 2018, em diante). Confira em **Ajustes ›
+Geral › Sobre**.
+
 | Caminho | Precisa de Mac | Custo | Validade | Quando usar |
 | --- | --- | --- | --- | --- |
 | **A. GitHub + Sideloadly** | não | grátis | 7 dias, renovável | agora |
@@ -16,6 +19,8 @@ desde que você reinstale por cima, sem remover o app.
 ## A. Windows, sem Mac
 
 ### 1. Baixe o app compilado
+
+Se o arquivo `BandApp-sem-assinatura.ipa` já foi entregue a você em uma conversa, pule para o passo 2.
 
 1. Entre em
    <https://github.com/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions> com a sua conta do GitHub.
