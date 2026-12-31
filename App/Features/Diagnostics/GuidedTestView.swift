@@ -105,11 +105,16 @@ struct GuidedTestView: View {
         if isRunning {
             Button("Interromper") { runTask?.cancel() }.buttonStyle(.secondaryAction)
         } else {
-            Button(steps.isEmpty ? "Começar teste" : "Testar de novo") { start() }
+            Button(startTitle) { start() }
                 .buttonStyle(.primaryAction)
                 .disabled(band.session == nil || band.state.isBusy)
                 .accessibilityIdentifier("comecar-teste")
         }
+    }
+
+    private var startTitle: String {
+        if band.state.isBusy { return "Aguarde a sincronização" }
+        return steps.isEmpty ? "Começar teste" : "Testar de novo"
     }
 
     private func start() {

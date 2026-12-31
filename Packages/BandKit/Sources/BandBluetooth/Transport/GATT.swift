@@ -206,6 +206,7 @@ public enum CentralEvent: Sendable, Equatable {
     case discovered(DiscoveredPeripheral)
     /// O iOS relançou o app e devolveu conexões que estavam em andamento.
     case restored([UUID])
+    /// A conexão caiu sem o app pedir. Um `disconnect(from:)` não gera este evento.
     case disconnected(UUID, message: String?)
 }
 
@@ -222,8 +223,10 @@ public protocol BluetoothCentral: AnyObject, Sendable {
     func stopScan()
     /// Pulseiras já conectadas ao iPhone por outro app; elas não aparecem na busca.
     func peripheralsConnectedToPhone() -> [DiscoveredPeripheral]
-    /// Aguarda até a pulseira aparecer; cancele a tarefa para desistir.
+    /// Aguarda até a pulseira aparecer; cancele a tarefa para desistir. Se a conexão anterior com
+    /// ela ainda estiver sendo encerrada, espera terminar: cada chamada devolve um canal novo.
     func connect(to id: UUID) async throws -> any PeripheralLink
+    /// Encerra a conexão, ou desiste de esperar por ela.
     func disconnect(from id: UUID)
 }
 

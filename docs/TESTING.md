@@ -1,0 +1,86 @@
+# Testes
+
+## O que cada nível prova
+
+| Nível | Onde roda | Prova | Não prova |
+| --- | --- | --- | --- |
+| Pacote | Linux e macOS | protocolo, banco, sincronização, análises, estados, pulseira simulada | telas, rádio |
+| App | simulador do iPhone | inicialização, separação da demonstração, contraste, preferências | rádio |
+| Interface | simulador do iPhone | navegação, conexão simulada, teste guiado; gera as fotos das telas | rádio |
+| IPA | macOS | compila para iPhone real | que funciona no aparelho |
+| **Físico** | iPhone + pulseira | comunicação real | – |
+
+**Verde no GitHub não significa que a pulseira funciona.** Só o nível físico prova isso, e ele ainda não
+foi feito. Os resultados vão para
+[DEVICE_COMPATIBILITY.md](DEVICE_COMPATIBILITY.md#registro-de-testes-físicos).
+
+## Rodar
+
+No Linux ou no macOS, a partir da raiz:
+
+```bash
+swift test --package-path Packages/BandKit
+```
+
+No Linux são necessários o Swift 6.3 (a versão do CI) e o `libsqlite3-dev`. No Windows, use o contêiner oficial:
+
+```bash
+docker run --rm -v "${PWD}:/app" -w /app swift:6.3-noble bash -c "apt-get update -q && apt-get install -yq libsqlite3-dev && swift test --package-path Packages/BandKit"
+```
+
+No macOS, para o app inteiro (troque o simulador se precisar):
+
+```bash
+xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platform=iOS Simulator,name=iPhone 17 Pro"
+```
+
+## CI
+
+`.github/workflows/ci.yml` roda a cada envio: pacote no Linux, app no simulador e IPA sem assinatura. Usa
+só executores gratuitos e nenhum segredo.
+
+As fotos das telas saem no artefato `capturas-simulador` e também em texto no log, para quem só tem acesso
+aos logs:
+
+```bash
+gh api repos/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions/jobs/ID_DO_JOB/logs > log.txt
+```
+
+```bash
+python3 tools/ci/extrair_capturas.py log.txt capturas
+```
+
+## Amostras reais
+
+`RealCaptures.swift` tem quadros de uma H59 e de uma HK50 publicados sob licença MIT. São a melhor
+evidência disponível de que os decodificadores entendem a família. **Não são da NOXOR.**
+
+Para acrescentar amostras da NOXOR Pro 3:
+
+1. Rode o teste guiado e compartilhe o relatório completo **só com você**.
+2. Escolha os quadros úteis e troque os valores de saúde por outros inventados, recalculando a verificação.
+3. Nunca envie ao repositório o relatório original: ele traz as suas medições.
+
+## Opções de inicialização dos testes de interface
+
+Existem só na compilação de desenvolvimento (`LaunchOptions.swift`).
+
+| Opção | Efeito |
+| --- | --- |
+| `--teste` | preferências descartáveis e banco real só na memória |
+| `--sem-boas-vindas` | pula a primeira tela |
+| `--demonstracao typicalDay` | abre em um cenário (`poorSleep`, `goodRecovery`, `lowActivity`, `longHistory`, `noData`, `bandDisconnected`) |
+| `--aba sono` | abre em uma aba (`hoje`, `sono`, `saude`, `atividade`, `perfil`) |
+| `--agora 2026-12-30T18:40:00-03:00` | fixa o relógio |
+| `--aparencia light` | força o tema (`dark`, `light`, `system`) |
+
+## Roteiro de validação física (Etapa 6)
+
+1. Instalar o app ([INSTALLATION_IOS.md](INSTALLATION_IOS.md)).
+2. Rodar o teste guiado e guardar o resumo técnico.
+3. Sincronizar e comparar com o QWatch Pro: bateria, passos, FC, HRV, SpO₂, estresse e sono.
+4. Afastar-se 20 m, voltar e conferir se reconecta sozinho.
+5. Desconectar pelo app e conferir se ele não insiste.
+6. Dormir com a pulseira e sincronizar pela manhã.
+7. Sincronizar duas vezes seguidas e conferir se os totais não mudam.
+8. Usar por 3 dias, observando a bateria da pulseira e do iPhone.

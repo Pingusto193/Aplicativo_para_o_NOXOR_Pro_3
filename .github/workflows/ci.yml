@@ -68,7 +68,6 @@ jobs:
           print(best)
           ')
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          xcrun simctl boot "$UDID" || true
       - name: Compilar para testes
         run: |
           set -o pipefail
@@ -89,24 +88,30 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
+      - name: Telas principais em um iPhone pequeno
+        # O iPhone SE é a menor tela que o app aceita: é onde o texto corta primeiro.
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          ios = [r for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
+          print(max(ios, key=lambda r: tuple(int(p) for p in r["version"].split(".")))["identifier"])
+          ')
+          UDID=$(xcrun simctl create "Pequeno" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RUNTIME")
+          T=AppUITests/ScreenshotTests
+          xcodebuild test-without-building \
+            -project BandApp.xcodeproj -scheme BandApp \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:$T/testHoje -only-testing:$T/testSono -only-testing:$T/testSaude \
+            -only-testing:$T/testAtividade -only-testing:$T/testBoasVindas \
+            -resultBundlePath build/Pequeno.xcresult | tee testes-pequeno.log | xcbeautify --renderer github-actions
       - name: Extrair capturas
         if: always()
         run: |
-          mkdir -p capturas
-          xcrun xcresulttool export attachments --path build/Testes.xcresult --output-path capturas || true
-          python3 - <<'PY'
-          import json, os, re
-          base = "capturas"
-          manifest = os.path.join(base, "manifest.json")
-          if os.path.exists(manifest):
-              for test in json.load(open(manifest)):
-                  for item in test.get("attachments", []):
-                      source = os.path.join(base, item["exportedFileName"])
-                      name = item.get("suggestedHumanReadableName", item["exportedFileName"])
-                      name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", name)
-                      if os.path.exists(source):
-                          os.replace(source, os.path.join(base, name))
-          PY
+          python3 tools/ci/exportar_capturas.py build/Testes.xcresult capturas
+          python3 tools/ci/exportar_capturas.py build/Pequeno.xcresult capturas se-
           ls -la capturas
       - name: Capturas em texto (revisão sem navegador)
         # Ambientes de agentes de código costumam ler apenas os logs, não os artefatos.

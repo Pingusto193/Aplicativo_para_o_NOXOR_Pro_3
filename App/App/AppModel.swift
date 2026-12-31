@@ -135,8 +135,8 @@ final class AppModel {
 
     func becameActive() {
         refreshToday()
-        guard let controller = real?.controller, controller.isActive else { return }
-        Task { await controller.syncIfStale(after: Self.staleAfter) }
+        guard let controller = real?.controller else { return }
+        Task { await controller.resume(syncingAfter: Self.staleAfter) }
     }
 
     func refreshToday() {

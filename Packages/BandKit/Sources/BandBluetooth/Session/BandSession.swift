@@ -34,6 +34,8 @@ public enum BandSessionError: Error, Equatable, Sendable {
 /// Não conhece telas, banco de dados nem Core Bluetooth.
 public actor BandSession {
     public struct Timing: Sendable {
+        /// Limite de uma conexão pedida pela pessoa. As automáticas esperam sem prazo.
+        public var connection: Duration = .seconds(20)
         /// Descoberta, assinatura, leitura e escrita GATT.
         public var gattOperation: Duration = .seconds(10)
         /// Espera pela primeira parte de uma resposta.
@@ -55,6 +57,7 @@ public actor BandSession {
         /// Prazos curtos para os testes automatizados.
         public static let testing: Timing = {
             var timing = Timing()
+            timing.connection = .milliseconds(200)
             timing.gattOperation = .seconds(2)
             timing.firstReply = .milliseconds(120)
             timing.silence = .milliseconds(60)
@@ -76,6 +79,7 @@ public actor BandSession {
     private let noticeContinuation: AsyncStream<QCNotice>.Continuation
 
     private(set) var snapshot: GATTSnapshot?
+    private var subscriptions: Set<GATTAddress> = []
     private var isOpen = true
     private var pump: Task<Void, Never>?
     private var assembler = QCBulkAssembler()
@@ -110,16 +114,23 @@ public actor BandSession {
                 log.record(.warning, "\(address.characteristic) existe, mas não notifica")
                 continue
             }
-            try await gatt { try await link.subscribe(to: address) }
-            log.record(.info, "Notificações ativas em \(address.characteristic.knownName ?? address.characteristic.text)")
+            let name = address.characteristic.knownName ?? address.characteristic.text
+            do {
+                try await gatt { try await link.subscribe(to: address) }
+                subscriptions.insert(address)
+                log.record(.info, "Notificações ativas em \(name)")
+            } catch let error as BandSessionError where address == Self.bulkNotify && error != .disconnected {
+                // Sem o canal detalhado ainda dá para ler bateria, FC e passos.
+                log.record(.warning, "Sem notificações em \(name): \(error.message)")
+            }
         }
         return snapshot
     }
 
     public func hasChannel(_ channel: QCChannel) -> Bool {
         switch channel {
-        case .command: has(Self.commandWrite) && has(Self.commandNotify)
-        case .bulk: has(Self.bulkWrite) && has(Self.bulkNotify)
+        case .command: has(Self.commandWrite) && subscriptions.contains(Self.commandNotify)
+        case .bulk: has(Self.bulkWrite) && subscriptions.contains(Self.bulkNotify)
         }
     }
 

@@ -72,6 +72,8 @@ public final class BandController {
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
     @ObservationIgnored private var liveTask: Task<Void, Never>?
     @ObservationIgnored private var currentPeripheral: UUID?
+    /// Último aparelho escolhido, lembrado ou não: é o que "tentar de novo" repete.
+    @ObservationIgnored private var lastAttempt: (id: UUID, name: String?)?
     @ObservationIgnored private var driver: (any BandDriver)?
     @ObservationIgnored private var isSyncing = false
     @ObservationIgnored private var wantsScan = false
@@ -82,7 +84,6 @@ public final class BandController {
     @ObservationIgnored private let liveOrigin: DataOrigin
 
     static let scanDuration: Duration = .seconds(20)
-    static let connectionDeadline: Duration = .seconds(20)
 
     public init(
         central: any BluetoothCentral, store: HealthStore, preferences: any BandPreferences,
@@ -205,6 +206,12 @@ public final class BandController {
     /// responder ao pedido de permissão.
     public func startScan() {
         activate()
+        // Uma conexão que não serviu continua de pé para o diagnóstico; enquanto durar, a pulseira
+        // não anuncia e não seria encontrada.
+        switch state {
+        case .incompatible, .communicationError: releaseConnection()
+        default: break
+        }
         guard apply(.scanStarted) else {
             wantsScan = !isRadioReady
             return
@@ -262,17 +269,46 @@ public final class BandController {
         establish(peripheral.id, name: peripheral.name, isAutomatic: false)
     }
 
-    /// Volta a usar a pulseira já escolhida.
+    /// Volta à pulseira já escolhida, com uma conexão nova.
     public func reconnect() {
         guard var band = rememberedBand else { return }
         band.reconnectsAutomatically = true
         remember(band)
         activate()
-        machine.restingReason = restingReason
-        if isRadioReady {
-            apply(.linkLost(restingReason))
-            reconnectIfNeeded()
+        guard isRadioReady else { return }
+        if session != nil { releaseConnection() }
+        apply(.linkLost(restingReason))
+        reconnectIfNeeded()
+    }
+
+    /// Repete o que falhou: a sincronização, se a pulseira já foi identificada; senão, a conexão.
+    public func retry() async {
+        if driver != nil {
+            await sync(trigger: .manual)
+        } else if let lastAttempt, isRadioReady {
+            establish(lastAttempt.id, name: lastAttempt.name, isAutomatic: false)
+        } else {
+            startScan()
         }
+    }
+
+    /// Chamado quando o app volta à frente: refaz a conexão que falhou e sincroniza se já faz tempo.
+    public func resume(syncingAfter interval: TimeInterval) async {
+        guard isActive, isRadioReady else { return }
+        if driver != nil { return await syncIfStale(after: interval) }
+        if case .communicationError = state, rememberedBand?.reconnectsAutomatically == true {
+            releaseConnection()
+        }
+        reconnectIfNeeded()
+    }
+
+    /// Solta a conexão atual, ou desiste de esperar por ela, sem esquecer a pulseira lembrada.
+    private func releaseConnection() {
+        let id = currentPeripheral
+        dropSession()
+        if let id { central.disconnect(from: id) }
+        machine.restingReason = restingReason
+        apply(.linkLost(restingReason))
     }
 
     private func reconnectIfNeeded() {
@@ -283,9 +319,10 @@ public final class BandController {
     }
 
     private func establish(_ id: UUID, name: String?, isAutomatic: Bool) {
+        if session != nil || (currentPeripheral != nil && currentPeripheral != id) { releaseConnection() }
         connectionTask?.cancel()
-        if let currentPeripheral, currentPeripheral != id { central.disconnect(from: currentPeripheral) }
         currentPeripheral = id
+        lastAttempt = (id, name)
         connectionTask = Task { [weak self] in
             await self?.runConnection(id, name: name, isAutomatic: isAutomatic)
         }
@@ -300,7 +337,7 @@ public final class BandController {
             } else {
                 apply(.connectionStarted)
                 let central = central
-                link = try await withDeadline(Self.connectionDeadline) { try await central.connect(to: id) }
+                link = try await withDeadline(timing.connection) { try await central.connect(to: id) }
             }
             try Task.checkCancellation()
             apply(.connectionEstablished)
@@ -395,16 +432,14 @@ public final class BandController {
             band.reconnectsAutomatically = false
             remember(band)
         }
-        let id = currentPeripheral
-        dropSession()
-        if let id { central.disconnect(from: id) }
-        apply(.linkLost(restingReason))
+        releaseConnection()
     }
 
     /// Esquece a pulseira. O histórico já gravado continua no aparelho.
     public func forgetBand() {
         disconnect()
         remember(nil)
+        lastAttempt = nil
         identity = nil
         battery = nil
         snapshot = nil
@@ -447,6 +482,11 @@ public final class BandController {
             log.record(.failure, "Erro ao gravar: \(error)")
             apply(.operationFailed(message: "Não foi possível gravar os dados neste iPhone."))
         }
+    }
+
+    /// Atualização pedida pela pessoa, em qualquer tela.
+    public func refresh() async {
+        if case .communicationError = state { await retry() } else { await sync(trigger: .manual) }
     }
 
     /// Sincroniza apenas se a última vez já faz algum tempo.
@@ -639,5 +679,5 @@ public final class BluetoothDataProvider: HealthDataProvider {
 
     public var status: BandStatus { controller.status }
 
-    public func refresh() async { await controller.sync(trigger: .manual) }
+    public func refresh() async { await controller.refresh() }
 }

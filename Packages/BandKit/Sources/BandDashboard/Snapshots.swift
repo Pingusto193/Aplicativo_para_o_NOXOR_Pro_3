@@ -75,7 +75,7 @@ public struct TodaySnapshot: Sendable {
     public var recoverySummary: String
     public var insights: [Insight]
 
-    public var latestHeartRate: MetricSample? { heartRate.last { $0.quality == .plausible } }
+    public var latestHeartRate: MetricSample? { heartRate.last }
 
     /// Nenhuma medição hoje nem noite recente: a tela mostra a orientação inicial.
     public var isEmpty: Bool {

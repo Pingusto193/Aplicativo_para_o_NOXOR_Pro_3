@@ -110,6 +110,8 @@ public struct SimulatedBandFaults: Sendable {
     public var disconnectAfterWrites: Int?
     /// Só libera o canal detalhado depois da abertura de sessão.
     public var bulkRequiresSession = false
+    /// O canal detalhado existe, mas recusa a assinatura das notificações.
+    public var refusesBulkNotifications = false
     /// Tamanho dos pedaços em que os quadros longos são entregues.
     public var bulkFragmentSize = 20
     /// Medição ao vivo só com intervalo entre batimentos, como em alguns firmwares reais.
@@ -210,7 +212,12 @@ public final class SimulatedBand: PeripheralLink, @unchecked Sendable {
         }
     }
 
-    public func subscribe(to address: GATTAddress) async throws { try ensureConnected() }
+    public func subscribe(to address: GATTAddress) async throws {
+        try ensureConnected()
+        if faults.refusesBulkNotifications, address.characteristic == GATTUUID(QCGATT.bulkNotify) {
+            throw TransportError.operationFailed("assinatura recusada")
+        }
+    }
 
     public func maximumWriteLength(withResponse: Bool) async -> Int { withResponse ? 512 : 182 }
 
@@ -514,9 +521,7 @@ public final class SimulatedCentral: BluetoothCentral {
     }
 
     public func disconnect(from id: UUID) {
-        guard let link = links.removeValue(forKey: id) else { return }
-        link.dropConnection()
-        continuation.yield(.disconnected(id, message: nil))
+        links.removeValue(forKey: id)?.dropConnection()
     }
 
     /// Queda inesperada, provocada pelos testes.

@@ -110,5 +110,5 @@ public final class MockDataProvider: HealthDataProvider {
     public var status: BandStatus { controller.status }
     public var dataRevision: Int { preparedRevision + controller.dataRevision }
 
-    public func refresh() async { await controller.sync(trigger: .manual) }
+    public func refresh() async { await controller.refresh() }
 }

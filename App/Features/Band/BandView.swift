@@ -17,6 +17,13 @@ struct BandView: View {
 
     private var hasBand: Bool { band.rememberedBand != nil }
     private var isConnected: Bool { band.session != nil }
+    /// Conexão que não serve: caiu no meio do exame ou é de um aparelho que foi recusado.
+    private var needsNewAttempt: Bool {
+        switch band.state {
+        case .communicationError, .incompatible: true
+        default: false
+        }
+    }
 
     var body: some View {
         Page {
@@ -99,7 +106,14 @@ struct BandView: View {
 
     private var actions: some View {
         VStack(spacing: Spacing.small) {
-            if isConnected {
+            if needsNewAttempt {
+                Button("Tentar de novo") {
+                    if case .incompatible = band.state { band.reconnect() } else { Task { await band.retry() } }
+                }
+                .buttonStyle(.primaryAction)
+                Button("Desconectar") { band.disconnect() }
+                    .buttonStyle(.secondaryAction)
+            } else if isConnected {
                 Button("Sincronizar agora") { Task { await source.provider.refresh() } }
                     .buttonStyle(.primaryAction)
                     .disabled(band.state.isBusy)

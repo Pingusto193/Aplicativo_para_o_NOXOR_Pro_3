@@ -199,9 +199,8 @@ private struct TodayContent: View {
     }
 
     private var stressCard: some View {
-        let values = snapshot.stress.filter { $0.quality == .plausible }.map(\.value)
-        return metricCard(
-            .stress, value: Statistics.mean(values).map { MetricKind.stress.text($0) }, caption: "Média de hoje"
+        metricCard(
+            .stress, value: Statistics.mean(snapshot.stress.map(\.value)).map { MetricKind.stress.text($0) }, caption: "Média de hoje"
         ) { MiniBars.stress(snapshot.stress) }
     }
 

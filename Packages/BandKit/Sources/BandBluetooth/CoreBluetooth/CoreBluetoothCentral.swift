@@ -19,6 +19,9 @@
         private var peripherals: [UUID: CBPeripheral] = [:]
         private var links: [UUID: CoreBluetoothLink] = [:]
         private let connections = Waiters<UUID, CoreBluetoothLink>()
+        /// Conexões que o app mandou encerrar e que o iOS ainda não confirmou.
+        private var closing: Set<UUID> = []
+        private let closings = Waiters<UUID, Void>()
         private var lastReport: [UUID: Date] = [:]
 
         /// - Parameter restoreIdentifier: permite ao iOS relançar o app em segundo plano quando a
@@ -75,6 +78,9 @@
             else { throw TransportError.peripheralNotFound }
             peripherals[id] = peripheral
 
+            // Pedir outra conexão agora devolveria um canal que está acabando.
+            if closing.contains(id) { try await closings.wait(for: id) {} }
+
             // Conexão devolvida pelo iOS na restauração de estado.
             if peripheral.state == .connected { return link(for: peripheral) }
             return try await connections.wait(for: id) { manager.connect(peripheral) }
@@ -82,6 +88,7 @@
 
         public func disconnect(from id: UUID) {
             guard let manager, let peripheral = peripherals[id] else { return }
+            if links[id] != nil { closing.insert(id) }
             if peripheral.state != .disconnected { manager.cancelPeripheralConnection(peripheral) }
         }
 
@@ -121,6 +128,8 @@
             if radioState != .poweredOn {
                 // Com o rádio desligado o iOS derruba tudo sem avisar periférico por periférico.
                 connections.failAll(with: TransportError.bluetoothUnavailable)
+                closings.failAll(with: TransportError.bluetoothUnavailable)
+                closing.removeAll()
                 for link in links.values { link.finish() }
                 links.removeAll()
             }
@@ -175,6 +184,10 @@
         ) {
             let id = peripheral.identifier
             links.removeValue(forKey: id)?.finish()
+            if closing.remove(id) != nil {
+                while closings.resolve(id, with: .success(())) {}
+                return
+            }
             connections.resolve(id, with: .failure(TransportError.disconnected))
             continuation.yield(.disconnected(id, message: error?.localizedDescription))
         }

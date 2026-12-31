@@ -11,8 +11,7 @@ struct Sparkline: View {
 
     /// Curva de um dia, em médias de 20 minutos.
     init(day samples: [MetricSample], color: Color, minimumSpan: Double) {
-        let valid = samples.filter { $0.quality == .plausible }
-        let averaged = Dictionary(grouping: valid) { $0.minuteOfDay / 20 }
+        let averaged = Dictionary(grouping: samples) { $0.minuteOfDay / 20 }
             .sorted { $0.key < $1.key }
             .map { slot, items -> (minute: Int, value: Double) in
                 let total = items.reduce(0.0) { $0 + $1.value }

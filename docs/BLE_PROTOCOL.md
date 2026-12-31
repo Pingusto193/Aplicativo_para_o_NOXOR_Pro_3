@@ -170,7 +170,8 @@ agenda uma sincronização.
 4. Com autorização, acerta o relógio.
 5. Sincroniza: bateria, FC, atividade, HRV, estresse, SpO₂, sono.
 
-Um comando por vez por canal, com limite de tempo e nova tentativa só para leituras.
+Um pedido por vez, com limite de tempo. A bateria, primeira pergunta da conexão, tem uma segunda tentativa.
+Uma categoria que não responde fica para a próxima sincronização e não impede as outras.
 
 ## Comandos proibidos
 
@@ -181,8 +182,8 @@ escrita, inclusive a variante "gravar" de comandos que o app só usa para ler.
 | --- | --- |
 | `FF` | restauração de fábrica |
 | `08` | desligar ou reiniciar |
-| `BC 03` e transferências `BC 31`–`33` | firmware e arquivos |
-| `02`, `0A`, `21`, `25`, `72` | câmera, perfil, metas, tela e notificações: gravam na pulseira |
+| `0F`, `BC 03` e transferências `BC 31`–`33` | firmware e arquivos |
+| `02`, `0A`, `21`, `25`, `72` | câmera, preferências, metas, lembrete de sedentarismo e mensagens: mudam a pulseira |
 | `16`/`2C`/`36`/`38` com `02` | mudariam a medição automática |
 | Qualquer outro | função desconhecida |
 
@@ -195,6 +196,7 @@ Se a medição automática estiver desligada, ligue-a no QWatch Pro. O app só i
 | Sessão no canal detalhado | OpenH59 e bandinha dizem ser obrigatória; o OpenHK50 leu sem ela | tenta sem; só pede autorização se falhar |
 | Calorias do `43` | milésimos ou centésimos de kcal | o cabeçalho informa (`[3]`) |
 | Primeiro byte de `37`/`39` | eco do dia ou valor de 0h | deduzido da resposta |
+| Escala de HRV e estresse | a documentação do fabricante cita "valor ÷ 10" em telas antigas; os projetos que leram pulseiras reais usam o valor direto | valor direto, porque dividir daria uma HRV implausível (4 ms); **conferir com o QWatch Pro** |
 | HRV de hoje | pode responder `39 FF` durante o dia | tratado como "sem dados", não como erro |
 
 ## Desconhecido ou não implementado

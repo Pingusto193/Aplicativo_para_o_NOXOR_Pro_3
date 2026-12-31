@@ -1,0 +1,64 @@
+# Sistema de design
+
+Tudo em `App/DesignSystem/`. Nenhuma tela define cor, raio ou fonte próprios.
+
+## Ideia
+
+O app mostra **um dia inteiro como um relógio de 24 horas**. O mostrador da tela Hoje é a assinatura
+visual: meia-noite no alto, sono no anel externo, passos nas hastes e batimentos na linha interna. O resto
+é silencioso para que ele apareça.
+
+Base grafite, textos quentes, títulos em SF Pro de largura expandida, números na largura normal. Tema
+escuro por padrão; claro e "igual ao iPhone" disponíveis.
+
+## Cores
+
+Definidas em `Palette.swift`. Cada assunto tem uma cor, sempre com símbolo e nome ao lado.
+
+| Assunto | Escuro | Claro | Símbolo |
+| --- | --- | --- | --- |
+| Sono | `#9292F1` | `#5167C4` | `moon.fill` |
+| Coração | `#DF576C` | `#C4312A` | `heart.fill` |
+| HRV | `#2CB4A3` | `#04785C` | `waveform.path.ecg` |
+| Atividade | `#CB9142` | `#C78328` | `figure.walk` |
+| Estresse | `#A562B0` | `#7F398A` | `gauge.with.dots.needle.33percent` |
+| SpO₂ | `#43AAD9` | `#3691BA` | `lungs.fill` |
+
+Foram calculadas, não escolhidas a olho: separação mínima ΔE 8 para daltonismo entre vizinhas, ΔE 15 para
+visão comum e contraste de 3:1 com o cartão, nos dois temas. Os estágios do sono são uma escala ordenada
+de um só matiz, do claro (REM) ao escuro (profundo); acordado é neutro.
+
+Verde, âmbar e vermelho de situação são reservados a estados (`positive`, `caution`, `critical`) e nunca
+aparecem sem símbolo e texto. Todo texto tem contraste de 4,5:1 ou mais, conferido em
+`AppTests/PaletteTests.swift`.
+
+## Medidas
+
+| | |
+| --- | --- |
+| Espaços | 4, 8, 12, 16, 20, 28; margem da tela 18 |
+| Raios | cartão 22, elementos internos 14 |
+| Movimento | 0,25 s para trocas; mola de 0,42 s para entradas; nada em repetição |
+
+## Gráficos
+
+- Um eixo por gráfico. Dois assuntos de escalas diferentes viram dois gráficos.
+- Barras de até 24 pt com 4 pt de raio só na ponta; linhas de 2 pt; grade de 1 pt.
+- Meta é uma linha tracejada com nome e número.
+- Segurar e arrastar mostra o valor em uma leitura fixa acima do gráfico, sem mover o layout.
+- Todo gráfico tem **Ver valores**, que abre a tabela.
+- Lacuna é lacuna: nada é interpolado.
+- Texto nunca usa a cor da série.
+
+## Acessibilidade
+
+- Texto dinâmico em toda a interface.
+- VoiceOver: cartões lidos como uma frase; o mostrador é ajustável por deslizes de hora em hora.
+- Reduzir Movimento desliga a animação do mostrador, o pulso do coração e o recuo dos cartões.
+- Nada depende só da cor.
+
+## Escrita
+
+Português simples, voz ativa, sem alarmismo. Erros dizem o que aconteceu e o próximo passo. Variações usam
+"subiu" e "caiu", sem julgar. Nunca um percentual de saúde inventado. "pulseira", não "dispositivo", exceto
+quando ainda não se sabe o que é.

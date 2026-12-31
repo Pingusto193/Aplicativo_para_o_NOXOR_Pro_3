@@ -69,7 +69,7 @@ struct MetricDetailView: View {
                 } else {
                     readout(history)
                     if history.period == .today {
-                        DayCurveChart(metric: metric, samples: valid(history.samples), selection: $selectedSample)
+                        DayCurveChart(metric: metric, samples: history.samples, selection: $selectedSample)
                     } else {
                         HistoryChart(
                             buckets: history.buckets, range: history.range, size: history.bucketSize,
@@ -83,10 +83,6 @@ struct MetricDetailView: View {
                 }
             }
         }
-    }
-
-    private func valid(_ samples: [MetricSample]) -> [MetricSample] {
-        samples.filter { $0.quality == .plausible }
     }
 
     @ViewBuilder private func readout(_ history: MetricHistory) -> some View {
@@ -120,7 +116,7 @@ struct MetricDetailView: View {
     private func table(_ history: MetricHistory) -> ValueTable {
         var rows: [ValueTable.Row] = []
         if history.period == .today {
-            for sample in valid(history.samples).reversed() {
+            for sample in history.samples.reversed() {
                 rows.append(
                     ValueTable.Row(
                         label: DateText.clock(sample.minuteOfDay), value: "\(sampleValue(sample)) \(metric.unit)"))

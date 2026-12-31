@@ -348,11 +348,9 @@ private struct CommunicationHelp: View {
 
     var body: some View {
         EmptyMessage(symbol: "exclamationmark.triangle", title: "A pulseira não respondeu", detail: message) {
-            if band.session != nil {
-                Button("Tentar sincronizar de novo") { Task { await band.sync(trigger: .manual) } }
-                    .buttonStyle(.primaryAction)
-            }
-            Button("Buscar de novo") { band.startScan() }
+            Button("Tentar de novo") { Task { await band.retry() } }
+                .buttonStyle(.primaryAction)
+            Button("Buscar outro aparelho") { band.startScan() }
                 .buttonStyle(.secondaryAction)
         }
         Text("Se continuar, afaste e aproxime a pulseira, ou coloque-a no carregador por alguns segundos.")
@@ -369,11 +367,8 @@ private struct IncompatibleHelp: View {
         EmptyMessage(symbol: "xmark.octagon", title: "Este aparelho não passou no exame", detail: reason) {
             NavigationLink("Rodar o teste guiado mesmo assim") { GuidedTestView() }
                 .buttonStyle(.secondaryAction)
-            Button("Escolher outro aparelho") {
-                band.disconnect()
-                band.startScan()
-            }
-            .buttonStyle(.primaryAction)
+            Button("Escolher outro aparelho") { band.startScan() }
+                .buttonStyle(.primaryAction)
         }
         if let report = band.compatibility { CompatibilityCard(report: report) }
     }

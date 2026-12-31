@@ -11,9 +11,17 @@ import Testing
 @MainActor
 @Suite("Controlador da pulseira", .timeLimit(.minutes(1)))
 struct BandControllerTests {
+    /// Defeitos da próxima ligação: a pulseira pode "melhorar" entre uma conexão e outra.
+    @MainActor
+    final class NextFaults {
+        var value: SimulatedBandFaults
+        init(_ value: SimulatedBandFaults) { self.value = value }
+    }
+
     @MainActor
     final class Bench {
         let id = UUID()
+        let nextFaults: NextFaults
         let central: SimulatedCentral
         let store: HealthStore
         let preferences: InMemoryBandPreferences
@@ -26,13 +34,15 @@ struct BandControllerTests {
         ) throws {
             let id = id
             let content = demoContent()
+            let nextFaults = NextFaults(faults)
+            self.nextFaults = nextFaults
             central = SimulatedCentral(
                 entries: [
                     .init(
                         peripheral: DiscoveredPeripheral(
                             id: id, name: name, rssi: connectedToPhone ? nil : -50,
                             isConnectedToPhone: connectedToPhone, lastSeen: fixedNow),
-                        makeLink: { SimulatedBand(id: id, content: content, faults: faults) })
+                        makeLink: { SimulatedBand(id: id, content: content, faults: nextFaults.value) })
                 ], initialState: radio)
             store = try HealthStore(inMemory: kind)
             preferences = InMemoryBandPreferences(
@@ -57,6 +67,11 @@ struct BandControllerTests {
 
         var isSynced: Bool {
             if case .syncCompleted = controller.state { return true }
+            return false
+        }
+
+        var hasFailed: Bool {
+            if case .communicationError = controller.state { return true }
             return false
         }
     }
@@ -193,10 +208,127 @@ struct BandControllerTests {
         let bench = try Bench(faults: faults, remembered: true)
         defer { bench.controller.shutdown() }
         bench.controller.activate()
-        await bench.wait("erro de comunicação") {
-            if case .communicationError = bench.controller.state { true } else { false }
-        }
+        await bench.wait("erro de comunicação") { bench.hasFailed }
         #expect(bench.preferences.rememberedBand != nil)
+    }
+
+    /// Conecta a uma pulseira conhecida que, desta vez, não responde à bateria.
+    private func failedBench() async throws -> Bench {
+        var faults = SimulatedBandFaults()
+        faults.silentCommands = [0x03]
+        let bench = try Bench(faults: faults, remembered: true)
+        bench.controller.activate()
+        await bench.wait("erro de comunicação") { bench.hasFailed }
+        bench.nextFaults.value = SimulatedBandFaults()
+        return bench
+    }
+
+    @Test("Tentar de novo depois de um erro refaz a conexão do zero")
+    func retryAfterFailure() async throws {
+        let bench = try await failedBench()
+        defer { bench.controller.shutdown() }
+        let failedLink = try #require(bench.band)
+        await bench.controller.retry()
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        #expect(bench.central.connectionCount == 2)
+        #expect(bench.band !== failedLink)
+        await #expect(throws: TransportError.disconnected) { try await failedLink.discoverGATT() }
+    }
+
+    @Test("Com a pulseira já identificada, tentar de novo repete só a sincronização")
+    func retryKeepsWorkingConnection() async throws {
+        let bench = try Bench(remembered: true)
+        defer { bench.controller.shutdown() }
+        bench.controller.activate()
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        await bench.controller.retry()
+        #expect(bench.isSynced)
+        #expect(bench.controller.lastRun?.trigger == .manual)
+        #expect(bench.central.connectionCount == 1)
+    }
+
+    @Test("Buscar depois de um erro solta a conexão antiga e aceita a mesma pulseira")
+    func searchAfterFailure() async throws {
+        let bench = try await failedBench()
+        defer { bench.controller.shutdown() }
+        bench.controller.startScan()
+        #expect(bench.controller.state == .scanning)
+        #expect(bench.controller.session == nil)
+        await bench.wait("pulseira na lista") { bench.controller.discovered.count == 1 }
+        bench.controller.connect(to: bench.controller.discovered[0])
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        #expect(bench.central.connectionCount == 2)
+    }
+
+    @Test("Voltar ao app refaz sozinho a conexão que tinha falhado")
+    func resumeAfterFailure() async throws {
+        let bench = try await failedBench()
+        defer { bench.controller.shutdown() }
+        await bench.controller.resume(syncingAfter: 900)
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        #expect(bench.central.connectionCount == 2)
+
+        // Com tudo em dia, voltar ao app não sincroniza à toa.
+        let run = bench.controller.lastRun
+        await bench.controller.resume(syncingAfter: 900)
+        #expect(bench.controller.lastRun == run)
+    }
+
+    @Test("Primeira conexão que estoura o prazo pode ser repetida no mesmo aparelho")
+    func retryFirstConnection() async throws {
+        let bench = try Bench()
+        defer { bench.controller.shutdown() }
+        bench.controller.startScan()
+        await bench.wait("pulseira na lista") { bench.controller.discovered.count == 1 }
+        bench.central.isInRange = false
+        bench.controller.connect(to: bench.controller.discovered[0])
+        await bench.wait("erro de comunicação") { bench.hasFailed }
+        #expect(bench.preferences.rememberedBand == nil)
+
+        bench.central.isInRange = true
+        await bench.controller.retry()
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        #expect(bench.preferences.rememberedBand?.id == bench.id)
+    }
+
+    @Test("Experimentar um aparelho estranho não faz o app esquecer a pulseira de verdade")
+    func strangerKeepsRememberedBand() async throws {
+        let bench = try Bench(remembered: true)
+        defer { bench.controller.shutdown() }
+        bench.controller.activate()
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        let stranger = UUID()
+        bench.central.entries.append(
+            .init(
+                peripheral: DiscoveredPeripheral(id: stranger, name: "Outro", rssi: -70, lastSeen: fixedNow),
+                makeLink: {
+                    var faults = SimulatedBandFaults()
+                    faults.structure = .unrelated
+                    return SimulatedBand(id: stranger, content: demoContent(), faults: faults)
+                }))
+        bench.controller.connect(to: bench.central.entries[1].peripheral)
+        await bench.wait("recusa") {
+            if case .incompatible = bench.controller.state { true } else { false }
+        }
+        #expect(bench.preferences.rememberedBand?.id == bench.id)
+        #expect(bench.preferences.rememberedBand?.reconnectsAutomatically == true)
+
+        bench.controller.reconnect()
+        await bench.wait("volta à pulseira") { bench.isSynced }
+        #expect(bench.controller.identity?.peripheralID == bench.id)
+    }
+
+    @Test("Sem o canal detalhado, a pulseira é aceita como parcialmente compatível")
+    func partialCompatibility() async throws {
+        var faults = SimulatedBandFaults()
+        faults.refusesBulkNotifications = true
+        let bench = try Bench(faults: faults, remembered: true)
+        defer { bench.controller.shutdown() }
+        bench.controller.activate()
+        await bench.wait("sincronização concluída") { bench.isSynced }
+        #expect(bench.controller.compatibility?.verdict == .partiallyCompatible)
+        #expect(try await bench.store.statistics().nightCount == 0)
+        #expect(try await bench.store.samples(.heartRate, in: lastWeek).isEmpty == false)
     }
 
     @Test("Pulseira presa ao QWatch Pro no mesmo iPhone aparece na busca")

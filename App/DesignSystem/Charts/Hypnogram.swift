@@ -22,10 +22,12 @@ struct Hypnogram: View {
     private static let labelWidth: CGFloat = 70
 
     private var blocks: [Block] {
-        var cursor = session.startMinute
-        return session.segments.enumerated().map { index, segment in
-            defer { cursor += segment.minutes }
-            return Block(id: index, stage: segment.stage, start: cursor, minutes: segment.minutes)
+        // Pelo horário de cada trecho, e não pela soma das durações: se a pulseira mandar um
+        // estágio desconhecido, ele vira uma lacuna em vez de deslocar o resto da noite.
+        session.segments.enumerated().map { index, segment in
+            let offset = Int((segment.start.timeIntervalSince(session.start) / 60).rounded())
+            return Block(
+                id: index, stage: segment.stage, start: session.startMinute + offset, minutes: segment.minutes)
         }
     }
 
@@ -98,7 +100,7 @@ struct Hypnogram: View {
                         Path(CGRect(x: 0, y: y - 0.5, width: size.width, height: 1)), with: .color(Palette.hairline))
                 }
                 // Ligações entre estágios vizinhos, para o olho seguir a noite.
-                for (current, next) in zip(blocks, blocks.dropFirst()) {
+                for (current, next) in zip(blocks, blocks.dropFirst()) where current.end >= next.start {
                     var link = Path()
                     link.move(to: CGPoint(x: x(next.start), y: middle(current.stage)))
                     link.addLine(to: CGPoint(x: x(next.start), y: middle(next.stage)))

@@ -1,0 +1,22 @@
+# Mudanças
+
+Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+
+## [0.1.0] · em desenvolvimento
+
+### Adicionado
+
+- Aplicativo SwiftUI com Hoje, Sono, Saúde, Atividade e Perfil, em temas escuro e claro.
+- Mostrador de 24 horas, hipnograma, evolução de 7 dias a 1 ano, regularidade e tabelas de valores.
+- Conexão guiada, reconexão automática, sincronização incremental e frequência cardíaca ao vivo.
+- Diagnóstico: teste guiado com relatório, serviços GATT e registro da comunicação.
+- Decodificação de bateria, FC, HRV, estresse, SpO₂, sono, passos, distância e calorias.
+- Lista fechada de comandos, com segunda barreira antes de cada escrita.
+- Banco local com migrações, deduplicação por horário da pulseira, exportação CSV e JSON e exclusão.
+- Modo demonstração com sete cenários e pulseira simulada, em banco separado.
+- Recuperação por comparação com o próprio histórico, sem percentual.
+- CI com testes em Linux, simulador com fotos das telas e IPA sem assinatura.
+
+### Pendente
+
+- Nenhuma função foi validada com uma NOXOR Pro 3 real.

@@ -63,6 +63,20 @@ struct BandSessionTests {
         #expect(try await session.perform(.battery, collecting: QCBattery.collector).level == 76)
     }
 
+    @Test("Canal detalhado que recusa a assinatura não derruba o resto da conexão")
+    func refusedDetailedChannel() async throws {
+        var faults = SimulatedBandFaults()
+        faults.refusesBulkNotifications = true
+        let (band, session) = try await openSession(faults)
+        #expect(await session.hasChannel(.command))
+        #expect(await !session.hasChannel(.bulk))
+        #expect(try await session.perform(.battery, collecting: QCBattery.collector).level == 76)
+        await #expect(throws: BandSessionError.channelMissing(.bulk)) {
+            try await session.perform(.sleepHistory, collecting: BulkCollector.sleep)
+        }
+        #expect(band.receivedWrites == [QCRequest.battery.bytes])
+    }
+
     @Test("Resposta com bit de erro vira “não suportado”")
     func unsupported() async throws {
         var faults = SimulatedBandFaults()

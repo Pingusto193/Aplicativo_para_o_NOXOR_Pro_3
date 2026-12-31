@@ -20,6 +20,11 @@ public struct DashboardBuilder: Sendable {
         self.insightEngine = insightEngine
     }
 
+    /// Valores fora da faixa fisiológica continuam no banco e na exportação, mas não nas telas.
+    private func plausible(_ metric: MetricKind, in range: DayRange) async throws -> [MetricSample] {
+        try await store.samples(metric, in: range).filter { $0.quality == .plausible }
+    }
+
     // MARK: Hoje
 
     public func today(_ day: LocalDay, goals: Goals) async throws -> TodaySnapshot {
@@ -53,11 +58,11 @@ public struct DashboardBuilder: Sendable {
             day: day, night: night,
             previousNight: night == nil ? nights.last { $0.day >= day.adding(days: -7) } : nil,
             usualSleepMinutes: Statistics.median(sleepPoints.filter { $0.day != day }.map(\.average)),
-            heartRate: try await store.samples(.heartRate, in: only),
+            heartRate: try await plausible(.heartRate, in: only),
             restingHeartRate: resting.last { $0.day == day },
-            hrv: try await store.samples(.heartRateVariability, in: only),
-            hrvWeek: hrvDaily.map(Self.point), stress: try await store.samples(.stress, in: only),
-            oxygen: try await store.samples(.oxygenSaturation, in: only),
+            hrv: try await plausible(.heartRateVariability, in: only),
+            hrvWeek: hrvDaily.map(Self.point), stress: try await plausible(.stress, in: only),
+            oxygen: try await plausible(.oxygenSaturation, in: only),
             activity: activity.last { $0.day == day },
             hourlySteps: Self.hourly(try await store.activity(in: only)),
             stepsWeek: stepPoints.filter { $0.day > day.adding(days: -7) }, recovery: recovery,
@@ -86,7 +91,7 @@ public struct DashboardBuilder: Sendable {
 
         var history = MetricHistory(
             metric: metric, period: period, range: range,
-            samples: period == .today ? try await store.samples(metric, in: range) : [],
+            samples: period == .today ? try await plausible(metric, in: range) : [],
             buckets: DaySeries.buckets(summaries.map(Self.point), size: size, in: range),
             bucketSize: size, average: Statistics.mean(completed.map(\.average)),
             minimum: summaries.map(\.minimum).min(), maximum: summaries.map(\.maximum).max(),
@@ -153,7 +158,7 @@ public struct DashboardBuilder: Sendable {
         let heart = try await store.points(.heartRate, in: window)
         let hrv = try await store.points(.heartRateVariability, in: window)
         // Só horas inteiramente dentro do sono: a mínima de uma hora parcial pode ser de vigília.
-        let oxygen = try await store.samples(.oxygenSaturation, in: window).filter {
+        let oxygen = try await plausible(.oxygenSaturation, in: window).filter {
             isDuring($0.start) && $0.start.addingTimeInterval($0.duration) <= session.end
         }
         let earlier = try await store.sleep(in: previous).map { Double($0.asleepMinutes) }

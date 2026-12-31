@@ -32,7 +32,7 @@ struct DialSection: View {
     }
 
     private var averageHeartRate: String? {
-        Statistics.mean(snapshot.heartRate.filter { $0.quality == .plausible }.map(\.value))
+        Statistics.mean(snapshot.heartRate.map(\.value))
             .map { "\(Int($0.rounded())) bpm" }
     }
 

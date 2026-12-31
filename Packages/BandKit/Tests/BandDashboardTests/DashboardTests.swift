@@ -42,6 +42,26 @@ struct DashboardTests {
 
     static let day = LocalDay(year: 2026, month: 12, day: 30)!
 
+    @Test("Valor implausível fica no banco, mas não chega às telas")
+    func implausibleValues() async throws {
+        let store = try HealthStore(inMemory: .real)
+        func sample(_ metric: MetricKind, minute: Int, _ value: Double) -> MetricSample {
+            MetricSample(
+                metric: metric, start: Self.day.date(minutesFromMidnight: minute, in: zone), value: value,
+                timeZone: zone, origin: .deviceHistory)
+        }
+        try await store.save([
+            sample(.heartRate, minute: 600, 64), sample(.heartRate, minute: 605, 251),
+            sample(.oxygenSaturation, minute: 120, 97), sample(.oxygenSaturation, minute: 180, 12),
+        ])
+        let dashboard = DashboardBuilder(store: store)
+        let snapshot = try await dashboard.today(Self.day, goals: Goals())
+        #expect(snapshot.latestHeartRate?.value == 64)
+        #expect(snapshot.oxygen.map(\.value) == [97])
+        #expect(try await dashboard.metric(.heartRate, period: .today, endingAt: Self.day).samples.count == 1)
+        #expect(try await store.samples(.heartRate, in: DayRange(first: Self.day, last: Self.day)).count == 2)
+    }
+
     @Test("Sono ruim aparece nos sinais e nos destaques")
     func poorSleep() async throws {
         let snapshot = try await builder(.poorSleep).today(Self.day, goals: Goals())
