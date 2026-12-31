@@ -54,14 +54,15 @@ public actor BandSession {
 
         public static let standard = Timing()
 
-        /// Prazos curtos para os testes automatizados.
+        /// Prazos curtos para os testes automatizados, mas não curtos demais: em uma máquina ocupada, uma
+        /// resposta que já chegou ainda espera a vez de ser entregue.
         public static let testing: Timing = {
             var timing = Timing()
-            timing.connection = .milliseconds(200)
+            timing.connection = .seconds(1)
             timing.gattOperation = .seconds(2)
-            timing.firstReply = .milliseconds(120)
-            timing.silence = .milliseconds(60)
-            timing.bulkReply = .milliseconds(200)
+            timing.firstReply = .milliseconds(400)
+            timing.silence = .milliseconds(300)
+            timing.bulkReply = .milliseconds(500)
             timing.settleAfterTimeout = .milliseconds(5)
             timing.liveSilence = .milliseconds(80)
             timing.liveTick = .milliseconds(10)

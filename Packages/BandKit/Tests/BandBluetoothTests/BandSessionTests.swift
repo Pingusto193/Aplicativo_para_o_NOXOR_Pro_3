@@ -12,10 +12,11 @@ let today = LocalDay(year: 2026, month: 12, day: 30)!
 let fixedNow = today.date(minutesFromMidnight: 21 * 60 + 30, in: zone)
 let fixedClock = BandClock.fixed(fixedNow, zone)
 
-func demoContent() -> SimulatedBandContent {
-    let dataset = DemoGenerator(scenario: .typicalDay, now: fixedNow, timeZone: zone).generate()
-    return SimulatedBandContent(dataset: dataset, today: today)
-}
+/// Gerado uma vez só: repetir em cada teste ocuparia o processador e estouraria os prazos curtos dos outros.
+private let typicalContent = SimulatedBandContent(
+    dataset: DemoGenerator(scenario: .typicalDay, now: fixedNow, timeZone: zone).generate(), today: today)
+
+func demoContent() -> SimulatedBandContent { typicalContent }
 
 func openSession(
     _ faults: SimulatedBandFaults = .init(), content: SimulatedBandContent? = nil

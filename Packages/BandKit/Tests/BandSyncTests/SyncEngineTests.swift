@@ -14,10 +14,11 @@ let fixedNow = today.date(minutesFromMidnight: 21 * 60 + 30, in: zone)
 let fixedClock = BandClock.fixed(fixedNow, zone)
 let lastWeek = DayRange(endingAt: today, count: 7)
 
-func demoContent() -> SimulatedBandContent {
-    let dataset = DemoGenerator(scenario: .typicalDay, now: fixedNow, timeZone: zone).generate()
-    return SimulatedBandContent(dataset: dataset, today: today)
-}
+/// Gerado uma vez só: repetir em cada teste ocuparia o processador e estouraria os prazos curtos dos outros.
+private let typicalContent = SimulatedBandContent(
+    dataset: DemoGenerator(scenario: .typicalDay, now: fixedNow, timeZone: zone).generate(), today: today)
+
+func demoContent() -> SimulatedBandContent { typicalContent }
 
 @Suite("Planejamento da sincronização")
 struct SyncPlannerTests {

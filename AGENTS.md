@@ -34,7 +34,8 @@ xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platfor
 
 O segundo roda o código do Core Bluetooth contra uma imitação; use-o sempre que mexer no rádio ou em
 `BandController`. O terceiro precisa de Mac: sem ele, envie para o GitHub e leia o CI. Um novo envio cancela a
-execução em andamento da mesma branch. Detalhes em `docs/TESTING.md`.
+execução em andamento da mesma branch. Ao mexer em atores ou tarefas, rode também
+`tools/verificar-memoria.sh`. Detalhes em `docs/TESTING.md`.
 
 ## Regras que não se negociam
 

@@ -11,15 +11,31 @@ private let zone = TimeZone(identifier: "America/Sao_Paulo")!
 private let today = LocalDay(year: 2026, month: 12, day: 30)!
 private let now = today.date(minutesFromMidnight: 21 * 60 + 30, in: zone)
 
+/// Bancos demonstrativos que os testes só leem. Cada cenário é gerado uma vez: o de histórico extenso tem
+/// 400 dias, e refazê-lo em cada caso tomaria o processador dos outros testes.
+private actor DemoStores {
+    static let shared = DemoStores()
+    private var stores: [DemoScenario: Task<HealthStore, any Error>] = [:]
+
+    func store(_ scenario: DemoScenario) async throws -> HealthStore {
+        if let ready = stores[scenario] { return try await ready.value }
+        let task = Task {
+            let store = try HealthStore(inMemory: .demo)
+            let data = DemoGenerator(scenario: scenario, now: now, timeZone: zone).generate()
+            try await store.save(data.samples)
+            try await store.save(data.activity)
+            try await store.save(data.sleep)
+            return store
+        }
+        stores[scenario] = task
+        return try await task.value
+    }
+}
+
 @Suite("Conteúdo das telas")
 struct DashboardTests {
     func builder(_ scenario: DemoScenario) async throws -> DashboardBuilder {
-        let store = try HealthStore(inMemory: .demo)
-        let data = DemoGenerator(scenario: scenario, now: now, timeZone: zone).generate()
-        try await store.save(data.samples)
-        try await store.save(data.activity)
-        try await store.save(data.sleep)
-        return DashboardBuilder(store: store)
+        DashboardBuilder(store: try await DemoStores.shared.store(scenario))
     }
 
     @Test("Hoje reúne todos os indicadores")

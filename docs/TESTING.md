@@ -35,6 +35,15 @@ O código do rádio, no Linux ou no mesmo contêiner:
 tools/radio-falso/testar.sh
 ```
 
+Os testes do pacote de novo, agora à procura de memória lida fora do lugar e de duas tarefas mexendo no mesmo
+dado ao mesmo tempo. Só no Linux; no contêiner, acrescente `--security-opt seccomp=unconfined`:
+
+```bash
+tools/verificar-memoria.sh
+```
+
+O código do rádio aceita a mesma busca: `tools/radio-falso/testar.sh --sanitize=thread`.
+
 No macOS, para o app inteiro (troque o simulador se precisar):
 
 ```bash
@@ -43,9 +52,9 @@ xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platfor
 
 ## CI
 
-`.github/workflows/ci.yml` roda a cada envio que mude mais do que documentos: pacote e rádio no Linux, app no
-simulador e IPA sem assinatura. Usa só executores gratuitos e nenhum segredo. O simulador roda em três partes
-paralelas:
+`.github/workflows/ci.yml` roda a cada envio que mude mais do que documentos: pacote, memória e rádio no Linux,
+app no simulador e IPA sem assinatura. Usa só executores gratuitos e nenhum segredo. O simulador roda em três
+partes paralelas:
 
 | Parte | Aparelho | Testes |
 | --- | --- | --- |
