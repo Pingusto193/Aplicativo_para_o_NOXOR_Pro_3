@@ -6,6 +6,8 @@ name: CI
 on:
   push:
     branches: [main, "claude/**"]
+    # Só documentos: não há o que compilar, e a execução em andamento não é cancelada.
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
   workflow_dispatch:
 
@@ -32,6 +34,19 @@ jobs:
       - name: Testes
         working-directory: Packages/BandKit
         run: swift test
+
+  # O simulador do iPhone não tem Bluetooth: aqui o código real do rádio roda contra uma imitação.
+  radio-falso:
+    name: Rádio sobre Bluetooth falso (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Dependências do sistema
+        run: apt-get update -q && apt-get install -yq libsqlite3-dev
+      - name: Testes
+        run: tools/radio-falso/testar.sh
 
   app-simulador:
     name: App no simulador (${{ matrix.parte }})
@@ -78,7 +93,10 @@ jobs:
           print(max(ios, key=lambda r: tuple(int(p) for p in r["version"].split(".")))["identifier"])
           ')
           echo "$RUNTIME"
-          echo "udid=$(xcrun simctl create Teste "${{ matrix.aparelho }}" "$RUNTIME")" >> "$GITHUB_OUTPUT"
+          UDID=$(xcrun simctl create Teste "${{ matrix.aparelho }}" "$RUNTIME")
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          # Liga já: a primeira partida, que é a mais pesada, acontece enquanto o app compila.
+          xcrun simctl boot "$UDID"
       - name: Compilar para testes
         run: |
           set -o pipefail
@@ -94,12 +112,18 @@ jobs:
       - name: Testes e capturas de tela
         run: |
           set -o pipefail
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" | tail -1
+          python3 tools/ci/vigiar.py vigia &
+          trap "kill $!" EXIT
           xcodebuild test-without-building \
             -project BandApp.xcodeproj -scheme BandApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             ${{ matrix.testes }} \
             -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
+      - name: Passos lentos dos testes
+        if: always()
+        run: python3 tools/ci/passos_lentos.py testes-simulador.log vigia || true
       - name: Extrair capturas
         if: always()
         run: python3 tools/ci/exportar_capturas.py build/Testes.xcresult capturas ${{ matrix.prefixo }}

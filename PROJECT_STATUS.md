@@ -18,7 +18,7 @@ Atualizado em 31/12/2026 · versão 0.1.0
 | --- | --- |
 | Decodificadores: bateria, FC, HRV, estresse, SpO₂, sono, passos, FC ao vivo | Testada com dados sintéticos e com capturas reais de outras pulseiras (H59, HK50) |
 | Trava de comandos | Testada com dados sintéticos |
-| Busca, conexão, identificação, reconexão, segundo plano | Testada com pulseira simulada; o rádio real só compila |
+| Busca, conexão, identificação, reconexão, segundo plano | Testada com dados sintéticos: o código do rádio roda contra uma imitação do Core Bluetooth, nunca com um rádio de verdade |
 | Sincronização incremental, deduplicação, fusos | Testada com dados sintéticos |
 | Banco, migração, exportação, exclusão | Testada com dados sintéticos |
 | Regularidade, recuperação, comparações, destaques | Testada com dados sintéticos |
@@ -29,7 +29,8 @@ Atualizado em 31/12/2026 · versão 0.1.0
 
 | Teste | Resultado |
 | --- | --- |
-| Pacote em Linux, Swift 6.3 | 211 testes, todos passaram |
+| Pacote em Linux, Swift 6.3 | 218 testes, todos passaram |
+| Código do rádio contra a imitação do Core Bluetooth | 20 testes, todos passaram |
 | Memória (AddressSanitizer) no pacote | sem erros |
 | Corridas de dados (ThreadSanitizer) | sem avisos, suíte por suíte |
 | Compilação para iPhone (Xcode 26.6) | passou |

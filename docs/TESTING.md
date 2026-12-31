@@ -5,6 +5,7 @@
 | Nível | Onde roda | Prova | Não prova |
 | --- | --- | --- | --- |
 | Pacote | Linux e macOS | protocolo, banco, sincronização, análises, estados, pulseira simulada | telas, rádio |
+| Rádio | Linux | o código que usa o Core Bluetooth, contra uma imitação dele: conexão, quedas, restauração | o rádio e a pulseira de verdade |
 | App | simulador do iPhone | inicialização, separação da demonstração, contraste, preferências | rádio |
 | Interface | simulador do iPhone | navegação, conexão simulada, teste guiado; gera as fotos das telas | rádio |
 | IPA | macOS | compila para iPhone real | que funciona no aparelho |
@@ -28,6 +29,12 @@ No Linux são necessários o Swift 6.3 (a versão do CI) e o `libsqlite3-dev`. N
 docker run --rm -v "${PWD}:/app" -w /app swift:6.3-noble bash -c "apt-get update -q && apt-get install -yq libsqlite3-dev && swift test --package-path Packages/BandKit"
 ```
 
+O código do rádio, no Linux ou no mesmo contêiner:
+
+```bash
+tools/radio-falso/testar.sh
+```
+
 No macOS, para o app inteiro (troque o simulador se precisar):
 
 ```bash
@@ -36,8 +43,9 @@ xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platfor
 
 ## CI
 
-`.github/workflows/ci.yml` roda a cada envio: pacote no Linux, app no simulador e IPA sem assinatura. Usa
-só executores gratuitos e nenhum segredo. O simulador roda em três partes paralelas:
+`.github/workflows/ci.yml` roda a cada envio que mude mais do que documentos: pacote e rádio no Linux, app no
+simulador e IPA sem assinatura. Usa só executores gratuitos e nenhum segredo. O simulador roda em três partes
+paralelas:
 
 | Parte | Aparelho | Testes |
 | --- | --- | --- |
@@ -55,6 +63,19 @@ gh api repos/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions/jobs/ID_DO_JOB/lo
 ```bash
 python3 tools/ci/extrair_capturas.py log.txt capturas
 ```
+
+A etapa "Passos lentos dos testes" lista cada espera de mais de 5 segundos e os programas que usavam o
+processador. Se for o `BandApp`, mostra também onde ele estava ocupado: é defeito do app, mesmo com o teste
+verde. Se for outro programa, foi só o simulador.
+
+## Imitação do Core Bluetooth
+
+O simulador do iPhone não tem Bluetooth. Para o código do rádio não rodar pela primeira vez no aparelho,
+`tools/radio-falso` compila os arquivos reais de `BandBluetooth/CoreBluetooth` contra uma imitação mínima do
+framework da Apple e os exercita junto com o controlador, a sincronização e o banco. Nada disso entra no app.
+
+A imitação só tem o que o app usa. Se passar a usar outra função do Core Bluetooth, acrescente-a em
+`tools/radio-falso/CoreBluetooth`, com o comportamento descrito na documentação da Apple.
 
 ## Amostras reais
 
