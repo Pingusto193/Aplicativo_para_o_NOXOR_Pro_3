@@ -38,7 +38,7 @@ Atualizado em 31/12/2026 · versão 0.1.0
 | Conteúdo do IPA | arm64, iOS 17, permissão de Bluetooth e segundo plano presentes; nenhuma função de rede |
 | Paleta: daltonismo e contraste | passou nos dois temas |
 
-O IPA entregue é o do commit `6e90c9f`. Depois dele só mudaram testes, ferramentas e documentos.
+O IPA entregue é o do commit `ee5d41f`, o último que mudou o app. Nesse commit, a parte de testes do iPhone pequeno ainda não rodou: o GitHub não conseguiu um computador Mac para ela.
 
 ## O que não foi testado
 

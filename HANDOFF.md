@@ -8,7 +8,7 @@ Software completo até onde dá para ir sem o aparelho. O app compila para iPhon
 telas foram revisadas no simulador com dados demonstrativos. **Falta a única prova que importa: conversar
 com uma NOXOR Pro 3 de verdade.** Isso depende de a pessoa instalar o app e rodar o teste guiado.
 
-Em 31/12/2026 o IPA do commit `6e90c9f` foi entregue à pessoa na conversa. O próximo passo é dela: ver
+Em 31/12/2026 o IPA do commit `ee5d41f` foi entregue à pessoa na conversa. O próximo passo é dela: ver
 [NEXT_STEPS.md](NEXT_STEPS.md).
 
 ## O que é fato e o que é hipótese
