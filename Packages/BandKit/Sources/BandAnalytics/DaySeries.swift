@@ -24,8 +24,10 @@ public struct DayPoint: Hashable, Sendable, Identifiable {
 /// Dias agrupados em um ponto do gráfico.
 public struct SeriesBucket: Hashable, Sendable, Identifiable {
     public var id: LocalDay { range.first }
-    /// Período representado, já cortado nos limites do gráfico.
+    /// Dias representados, já cortados nos limites do histórico pedido.
     public let range: DayRange
+    /// A semana ou o mês inteiro a que esses dias pertencem: é o espaço que o ponto ocupa no gráfico.
+    public let slot: DayRange
     /// Média dos dias com dado. Dias sem dado não contam como zero.
     public let average: Double
     public let minimum: Double
@@ -57,10 +59,10 @@ public enum DaySeries {
         }
         return grouped.keys.sorted().map { first in
             let days = grouped[first]!
-            let full = period(containing: first, size: size)
+            let slot = period(containing: first, size: size)
             return SeriesBucket(
-                range: DayRange(first: max(full.first, range.first), last: min(full.last, range.last)),
-                average: days.reduce(0) { $0 + $1.average } / Double(days.count),
+                range: DayRange(first: max(slot.first, range.first), last: min(slot.last, range.last)),
+                slot: slot, average: days.reduce(0) { $0 + $1.average } / Double(days.count),
                 minimum: days.map(\.minimum).min()!, maximum: days.map(\.maximum).max()!,
                 dayCount: days.count)
         }
@@ -79,6 +81,16 @@ public enum DaySeries {
             let next = LocalDay(year: nextYear, month: day.month % 12 + 1, day: 1)!
             return DayRange(first: first, last: next.adding(days: -1))
         }
+    }
+}
+
+extension DayRange {
+    /// O intervalo estendido até semanas ou meses inteiros. É a largura do gráfico: todas as barras
+    /// ocupam o mesmo espaço, mesmo quando a primeira semana ou o mês atual estão pela metade.
+    public func extended(to size: BucketSize) -> DayRange {
+        DayRange(
+            first: DaySeries.period(containing: first, size: size).first,
+            last: DaySeries.period(containing: last, size: size).last)
     }
 }
 

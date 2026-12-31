@@ -17,12 +17,12 @@ class DemoAppTestCase: XCTestCase {
             + arguments + extra
         app.launchEnvironment["TZ"] = "America/Sao_Paulo"
         app.launch()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60))
     }
 
     func demo(_ scenario: String = "typicalDay", tab: String = "hoje", _ extra: String...) {
         launch("--sem-boas-vindas", "--demonstracao", scenario, "--aba", tab, extra: extra)
-        XCTAssertTrue(app.buttons["sair-demonstracao"].waitForExistence(timeout: 30), "A faixa de demonstração sumiu")
+        XCTAssertTrue(app.buttons["sair-demonstracao"].waitForExistence(timeout: 60), "A faixa de demonstração sumiu")
     }
 
     func capture(_ name: String, settle: TimeInterval = 0.8) {

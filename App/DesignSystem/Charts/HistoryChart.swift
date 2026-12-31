@@ -4,6 +4,23 @@ import BandDashboard
 import Charts
 import SwiftUI
 
+/// Eixo vertical comum: poucas linhas discretas, com o valor à direita.
+private func valueAxis(
+    _ ticks: [Double], labelWidth: CGFloat, label: @escaping (Double) -> String
+) -> some AxisContent {
+    AxisMarks(position: .trailing, values: ticks) { value in
+        AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Palette.hairline)
+        AxisValueLabel {
+            if let number = value.as(Double.self) {
+                Text(label(number))
+                    .font(Typography.axis)
+                    .foregroundStyle(Palette.secondaryText)
+                    .frame(width: labelWidth, alignment: .leading)
+            }
+        }
+    }
+}
+
 /// Evolução por dia, semana ou mês, com leitura por toque.
 ///
 /// - `bars`: totais que partem do zero (sono, passos), com linha de meta.
@@ -28,6 +45,7 @@ struct HistoryChart: View {
     /// Nome da grandeza, para o VoiceOver.
     let name: String
     let format: (Double) -> String
+    var axis: ValueAxis = .number
     /// Rótulo curto do eixo vertical; por padrão, o mesmo do valor.
     var axisFormat: ((Double) -> String)?
     @Binding var selection: SeriesBucket?
@@ -35,19 +53,15 @@ struct HistoryChart: View {
     private static let height: CGFloat = 190
     private static let axisWidth: CGFloat = 40
 
+    private var frame: DayRange { range.extended(to: size) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
             GeometryReader { proxy in
                 chart(barWidth: barWidth(in: proxy.size.width - Self.axisWidth))
             }
             .frame(height: Self.height)
-            // Fora do gráfico: dentro dele o texto cairia em cima das barras.
-            if let goal {
-                HStack(spacing: 6) {
-                    LegendKey(shape: .dashes, color: Palette.secondaryText)
-                    Text(goal.label).font(.caption).foregroundStyle(Palette.secondaryText)
-                }
-            }
+            if let goal { DashedLineLegend(goal.label) }
         }
         .inspectionFeedback(selection?.id)
         .chartTextSize()
@@ -61,12 +75,12 @@ struct HistoryChart: View {
             case .week: 7
             case .month: 30.4
             }
-        let slot = width / CGFloat(range.count) * daysPerBucket
+        let slot = width / CGFloat(frame.count) * daysPerBucket
         return min(22, max(3, slot * 0.62))
     }
 
     private var xDomain: ClosedRange<Double> {
-        (Double(range.first.daysSinceEpoch) - 0.6)...(Double(range.last.daysSinceEpoch) + 0.6)
+        (Double(frame.first.daysSinceEpoch) - 0.6)...(Double(frame.last.daysSinceEpoch) + 0.6)
     }
 
     private var yDomain: ClosedRange<Double> {
@@ -107,7 +121,9 @@ struct HistoryChart: View {
             if bucket?.id != selection?.id { selection = bucket }
         }
         .chartXAxis { xAxis }
-        .chartYAxis { yAxis }
+        .chartYAxis {
+            valueAxis(axis.ticks(in: yDomain), labelWidth: Self.axisWidth - 6, label: axisFormat ?? format)
+        }
     }
 
     private func isDimmed(_ bucket: SeriesBucket) -> Bool {
@@ -160,20 +176,6 @@ struct HistoryChart: View {
     private func labelAnchor(at index: Int, of count: Int) -> UnitPoint {
         guard size == .day else { return .topLeading }
         return range.count > 10 && index == count - 1 ? .topTrailing : .top
-    }
-
-    private var yAxis: some AxisContent {
-        AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-            AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Palette.hairline)
-            AxisValueLabel {
-                if let number = value.as(Double.self) {
-                    Text((axisFormat ?? format)(number))
-                        .font(Typography.axis)
-                        .foregroundStyle(Palette.secondaryText)
-                        .frame(width: Self.axisWidth - 6, alignment: .leading)
-                }
-            }
-        }
     }
 }
 
@@ -237,15 +239,7 @@ struct DayCurveChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Palette.hairline)
-                AxisValueLabel {
-                    if let number = value.as(Double.self) {
-                        Text(metric.text(number)).font(Typography.axis).foregroundStyle(Palette.secondaryText)
-                            .frame(width: 30, alignment: .leading)
-                    }
-                }
-            }
+            valueAxis(ValueAxis.number.ticks(in: yDomain), labelWidth: 30) { metric.text($0) }
         }
         .frame(height: 190)
         .inspectionFeedback(selection?.start)
@@ -314,6 +308,8 @@ struct DayCurveChart: View {
 /// Passos por hora de um dia.
 struct HourlyStepsChart: View {
     let hourly: [Int]
+    /// Última hora que já começou: o toque não lê o que ainda não aconteceu.
+    let lastHour: Int
     @Binding var selection: Int?
 
     private struct Hour: Identifiable {
@@ -322,6 +318,8 @@ struct HourlyStepsChart: View {
     }
 
     private var hours: [Hour] { hourly.enumerated().map { Hour(id: $0.offset, steps: $0.element) } }
+
+    private var yDomain: ClosedRange<Double> { 0...Double(max(500, hourly.max() ?? 0)) }
 
     var body: some View {
         Chart {
@@ -337,9 +335,9 @@ struct HourlyStepsChart: View {
             }
         }
         .chartXScale(domain: 0.0...24.0)
-        .chartYScale(domain: 0.0...Double(max(500, hourly.max() ?? 0)))
+        .chartYScale(domain: yDomain)
         .chartInspection { position in
-            let hour = position.map { min(23, max(0, Int($0))) }
+            let hour = position.map { min(lastHour, max(0, Int($0))) }
             if hour != selection { selection = hour }
         }
         .chartXAxis {
@@ -350,16 +348,7 @@ struct HourlyStepsChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(Palette.hairline)
-                AxisValueLabel {
-                    if let steps = value.as(Double.self) {
-                        Text(NumberText.grouped(Int(steps))).font(Typography.axis)
-                            .foregroundStyle(Palette.secondaryText)
-                            .frame(width: 36, alignment: .leading)
-                    }
-                }
-            }
+            valueAxis(ValueAxis.number.ticks(in: yDomain), labelWidth: 36) { NumberText.grouped(Int($0)) }
         }
         .frame(height: 150)
         .inspectionFeedback(selection)
@@ -393,6 +382,17 @@ struct SleepScheduleChart: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            chart
+            if let regularity {
+                DashedLineLegend(
+                    "Média: \(clock(regularity.averageStartMinute)) às \(clock(regularity.averageEndMinute))")
+            }
+        }
+        .chartTextSize()
+    }
+
+    private var chart: some View {
         Chart {
             ForEach(nights) { night in
                 BarMark(
@@ -407,8 +407,8 @@ struct SleepScheduleChart: View {
                     "das \(DateText.clock(night.startMinute)) às \(DateText.clock(night.endMinute))")
             }
             if let regularity {
-                average(regularity.averageStartMinute, "média \(clock(regularity.averageStartMinute))", .top)
-                average(regularity.averageEndMinute, "média \(clock(regularity.averageEndMinute))", .bottom)
+                average("Média de dormir", regularity.averageStartMinute)
+                average("Média de acordar", regularity.averageEndMinute)
             }
         }
         .chartXScale(
@@ -437,19 +437,15 @@ struct SleepScheduleChart: View {
             }
         }
         .frame(height: 200)
-        .chartTextSize()
     }
 
     private func clock(_ minute: Double) -> String { DateText.clock(Int(minute.rounded())) }
 
-    private func average(
-        _ minute: Double, _ label: String, _ position: AnnotationPosition
-    ) -> some ChartContent {
-        RuleMark(y: .value("Média", -minute))
+    private func average(_ name: String, _ minute: Double) -> some ChartContent {
+        RuleMark(y: .value(name, -minute))
             .foregroundStyle(Palette.secondaryText)
             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-            .annotation(position: position, alignment: .leading, spacing: 2) {
-                Text(label).font(.caption2).foregroundStyle(Palette.secondaryText)
-            }
+            .accessibilityLabel(name)
+            .accessibilityValue(clock(minute))
     }
 }

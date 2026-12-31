@@ -33,6 +33,25 @@ struct DisplayTextTests {
         #expect(text("2026-12-01", "2026-12-30") == "1 a 30 de dez.")
     }
 
+    @Test("Quantidades concordam com o número")
+    func counts() {
+        #expect(NumberText.count(0, "noite", "noites") == "0 noites")
+        #expect(NumberText.count(1, "noite", "noites") == "1 noite")
+        #expect(NumberText.count(1_250, "passo", "passos") == "1.250 passos")
+    }
+
+    @Test("Período anterior dentro de uma frase")
+    func previousPeriod() {
+        #expect("comparar com \(HistoryPeriod.week.previousTitle)" == "comparar com os 7 dias anteriores")
+        #expect("comparar com \(HistoryPeriod.year.previousTitle)" == "comparar com o ano anterior")
+        #expect("a mais que \(HistoryPeriod.month.inPreviousTitle)" == "a mais que nos 30 dias anteriores")
+        #expect("a mais que \(HistoryPeriod.year.inPreviousTitle)" == "a mais que no ano anterior")
+        #expect("igual \(HistoryPeriod.quarter.toPreviousTitle)" == "igual aos 90 dias anteriores")
+        #expect("igual \(HistoryPeriod.year.toPreviousTitle)" == "igual ao ano anterior")
+        #expect("era 74 bpm \(HistoryPeriod.today.inPreviousTitle)" == "era 74 bpm ontem")
+        #expect("igual \(HistoryPeriod.today.toPreviousTitle)" == "igual a ontem")
+    }
+
     @Test("Relógio, inclusive antes da meia-noite")
     func clock() {
         #expect(DateText.clock(0) == "00:00")
@@ -146,9 +165,23 @@ struct ChartAxisTests {
         #expect(month.map(\.label) == ["2/12", "9/12", "16/12", "23/12", "30/12"])
         let quarter = AxisTick.ticks(for: DayRange(endingAt: last, count: 90), size: .week)
         #expect(quarter.map(\.label) == ["nov.", "dez."])
-        let year = AxisTick.ticks(for: DayRange(endingAt: last, count: 365), size: .month)
+        let year = AxisTick.ticks(for: HistoryPeriod.year.range(endingAt: last), size: .month)
         #expect(year.map(\.label) == ["jan.", "mar.", "mai.", "jul.", "set.", "nov."])
         #expect(year.first?.position == Double(day("2026-01-01").daysSinceEpoch))
+    }
+
+    @Test("Um ano tem 12 barras em qualquer dia, com distâncias de um mês", arguments: [
+        "2026-12-30", "2026-12-01", "2026-01-31", "2026-07-15", "2028-02-29",
+    ])
+    func year(_ text: String) {
+        let range = HistoryPeriod.year.range(endingAt: day(text))
+        let buckets = DaySeries.buckets(
+            range.days.map { DayPoint(day: $0, value: 1) }, size: .suited(to: range.count), in: range)
+        #expect(range.last == day(text) && range.first.day == 1)
+        #expect(buckets.count == 12)
+        for (left, right) in zip(buckets, buckets.dropFirst()) {
+            #expect((29.0...31).contains(right.position - left.position))
+        }
     }
 
     @Test("Mês que mal começou não ganha nome: ele sairia pela borda")
@@ -157,6 +190,23 @@ struct ChartAxisTests {
         #expect(quarter.map(\.label) == ["out.", "nov."])
         let later = AxisTick.ticks(for: DayRange(endingAt: day("2026-12-08"), count: 90), size: .week)
         #expect(later.map(\.label) == ["out.", "nov.", "dez."])
+    }
+
+    @Test("Marcas do eixo vertical são redondas na unidade escrita, e nunca muitas")
+    func valueTicks() {
+        // Com 200 e 400 minutos, o rótulo em horas diria "3h" e "7h" no lugar errado.
+        #expect(ValueAxis.hours.ticks(in: 0...560) == [0, 180, 360, 540])
+        #expect(ValueAxis.hours.ticks(in: 0...520) == [0, 180, 360])
+        #expect(ValueAxis.hours.ticks(in: 0...200) == [0, 60, 120, 180])
+        #expect(ValueAxis.number.ticks(in: 0...16_200) == [0, 5_000, 10_000, 15_000])
+        #expect(ValueAxis.number.ticks(in: 38.4...178.6) == [50, 100, 150])
+        #expect(ValueAxis.number.ticks(in: 90.4...100.6) == [95, 100])
+        #expect(ValueAxis.number.ticks(in: 0...100) == [0, 50, 100])
+        #expect(ValueAxis.number.ticks(in: 0.2...0.8).isEmpty)
+        for top in stride(from: 1.0, through: 90_000, by: 137) {
+            let ticks = ValueAxis.number.ticks(in: 0...top)
+            #expect((1...4).contains(ticks.count) && ticks.allSatisfy { (0...top).contains($0) })
+        }
     }
 
     @Test("O toque encontra o ponto mais próximo")

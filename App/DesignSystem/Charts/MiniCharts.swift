@@ -221,6 +221,20 @@ extension SleepStage {
     static let displayOrder: [SleepStage] = [.deep, .rem, .light, .awake]
 }
 
+/// Explica a linha tracejada de um gráfico. Fica abaixo dele: dentro, o texto cairia sobre as barras.
+struct DashedLineLegend: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            LegendKey(shape: .dashes, color: Palette.secondaryText)
+            Text(text).font(.caption).foregroundStyle(Palette.secondaryText)
+        }
+    }
+}
+
 /// Marca de legenda no formato do que ela representa.
 struct LegendKey: View {
     enum Shape { case line, dashes, bar, arc, dot }

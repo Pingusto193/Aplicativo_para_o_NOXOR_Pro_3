@@ -84,10 +84,18 @@ struct DemoBanner: View {
                 notice
             }
             Spacer(minLength: Spacing.small)
-            Button("Sair") { withAnimation { model.leaveDemo() } }
-                .fontWeight(.semibold)
-                .accessibilityLabel("Sair da demonstração")
-                .accessibilityIdentifier("sair-demonstracao")
+            Button {
+                withAnimation { model.leaveDemo() }
+            } label: {
+                Text("Sair")
+                    .fontWeight(.semibold)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .contentShape(.rect)
+            }
+            // A área de toque passa da linha de texto sem aumentar a faixa.
+            .padding(.vertical, -14)
+            .accessibilityLabel("Sair da demonstração")
+            .accessibilityIdentifier("sair-demonstracao")
         }
         .font(.footnote)
         .foregroundStyle(Palette.text)

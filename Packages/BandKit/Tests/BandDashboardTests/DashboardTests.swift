@@ -98,7 +98,7 @@ struct DashboardTests {
     @Test("Históricos em todos os períodos", arguments: MetricKind.allCases, HistoryPeriod.allCases)
     func metric(_ metric: MetricKind, _ period: HistoryPeriod) async throws {
         let history = try await builder(.longHistory).metric(metric, period: period, endingAt: Self.day)
-        #expect(history.daysWithData == period.days)
+        #expect(history.daysWithData == history.range.count)
         let average = try #require(history.average)
         let (minimum, maximum) = (try #require(history.minimum), try #require(history.maximum))
         #expect(minimum <= average && average <= maximum)
@@ -116,8 +116,12 @@ struct DashboardTests {
         let earlier = history.days.filter { $0.day < Self.day }.map { Double($0.steps) }
         #expect(history.averageSteps == Statistics.mean(earlier))
         #expect(history.days.count == 7)
-        #expect(history.comparison != nil)
         #expect(try await builder.activity(period: .today, endingAt: Self.day, goals: Goals()).comparison == nil)
+
+        // Compara com os 7 dias logo antes dos que estão na tela, sem pular nenhum.
+        let before = try await builder.activity(
+            period: .week, endingAt: history.range.first.adding(days: -1), goals: Goals())
+        #expect(history.comparison?.previous == Statistics.mean(before.days.map { Double($0.steps) }))
     }
 
     @Test("Detalhe da noite traz o que foi medido durante o sono")

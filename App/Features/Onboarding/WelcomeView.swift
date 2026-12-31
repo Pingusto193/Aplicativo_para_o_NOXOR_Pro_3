@@ -6,35 +6,42 @@ struct WelcomeView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.extraLarge) {
-                WelcomeMark()
-                    .frame(maxWidth: 260)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, Spacing.large)
-                VStack(alignment: .leading, spacing: Spacing.medium) {
-                    Text("Seu dia inteiro,\nem 24 horas")
-                        .font(.system(.largeTitle, weight: .semibold).width(.expanded))
-                        .minimumScaleFactor(0.7)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(
-                        "O \(AppIdentity.name) lê a sua pulseira direto por Bluetooth e guarda sono, batimentos e passos só neste iPhone."
-                    )
-                    .font(.body)
-                    .foregroundStyle(Palette.secondaryText)
-                }
-                VStack(alignment: .leading, spacing: Spacing.medium) {
-                    point("lock.fill", "Sem conta, sem servidor e sem internet")
-                    point("sensor.tag.radiowaves.forward.fill", "Nada é apagado nem atualizado na pulseira")
-                    point("stethoscope", "Um teste guiado mostra o que a sua pulseira realmente responde")
-                }
-            }
-            .padding(.horizontal, Spacing.extraLarge)
-            .padding(.bottom, Spacing.large)
+        // Em tela pequena o desenho encolhe para as três garantias caberem; com letra grande, rola.
+        ViewThatFits(in: .vertical) {
+            content(markSize: 260)
+            content(markSize: 150)
+            ScrollView { content(markSize: 150) }
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .safeAreaInset(edge: .bottom) { actions }
         .background(Palette.background)
+    }
+
+    private func content(markSize: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.extraLarge) {
+            WelcomeMark()
+                .frame(width: markSize, height: markSize)
+                .frame(maxWidth: .infinity)
+                .padding(.top, Spacing.large)
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                Text("Seu dia inteiro,\nem 24 horas")
+                    .font(.system(.largeTitle, weight: .semibold).width(.expanded))
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                Text(
+                    "O \(AppIdentity.name) lê a sua pulseira direto por Bluetooth e guarda sono, batimentos e passos só neste iPhone."
+                )
+                .font(.body)
+                .foregroundStyle(Palette.secondaryText)
+            }
+            VStack(alignment: .leading, spacing: Spacing.medium) {
+                point("lock.fill", "Sem conta, sem servidor e sem internet")
+                point("sensor.tag.radiowaves.forward.fill", "Nada é apagado nem atualizado na pulseira")
+                point("stethoscope", "Um teste guiado mostra o que a sua pulseira realmente responde")
+            }
+        }
+        .padding(.horizontal, Spacing.extraLarge)
+        .padding(.bottom, Spacing.large)
     }
 
     private var actions: some View {

@@ -37,6 +37,9 @@ struct DayDial: View {
                 }
                 centerReadout
                     .frame(width: dial.centerRadius * 1.72)
+                    // O centro é do tamanho do traço dos batimentos: letras maiores cairiam sobre ele. Os
+                    // mesmos valores estão, sem esse limite, na legenda e nos cartões.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .frame(width: dial.side, height: dial.side)
             .overlay { ChartTouchSurface { select($0.map(dial.minute(at:))) } }
@@ -114,11 +117,16 @@ struct DayDial: View {
     }
 
     private func caption(for reading: DayTimeline.Reading) -> String {
+        if reading.minute > nowMinute { return "ainda não chegou" }
         if let stage = reading.stage {
             return stage == .awake ? "Acordado à noite" : "Sono \(stage.title)"
         }
         let hour = reading.minute / 60
-        return "\(NumberText.grouped(reading.steps)) passos\nentre \(hour)h e \(hour + 1)h"
+        // Sem batimentos nem passos, não dá para saber se a pessoa ficou parada ou estava sem a pulseira.
+        let steps =
+            reading.steps == 0 && reading.heartRate == nil
+            ? "sem registro" : NumberText.count(reading.steps, "passo", "passos")
+        return "\(steps)\nentre \(hour)h e \(hour + 1)h"
     }
 
     private var accessibilityText: String {

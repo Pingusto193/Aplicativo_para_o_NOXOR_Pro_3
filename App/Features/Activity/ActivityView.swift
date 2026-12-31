@@ -15,6 +15,7 @@ struct ActivityView: View {
     @State private var attempt = 0
     @State private var selectedHour: Int?
     @State private var editsGoal = false
+    @ScaledMetric(relativeTo: .largeTitle) private var stepsFontSize = 42.0
 
     private struct LoadKey: Hashable {
         let day: LocalDay
@@ -86,7 +87,7 @@ struct ActivityView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Passos hoje").font(Typography.cardTitle).foregroundStyle(Palette.secondaryText)
                         Text(NumberText.grouped(steps))
-                            .font(.system(size: 42, weight: .semibold))
+                            .font(.system(size: stepsFontSize, weight: .semibold))
                             .contentTransition(.numericText())
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -133,9 +134,13 @@ struct ActivityView: View {
         return Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
                 if let selectedHour {
+                    let steps = today.hourlySteps[selectedHour]
+                    // Zero e "a pulseira ainda não enviou" são indistinguíveis aqui.
                     ChartReadout(
                         label: "Entre \(selectedHour)h e \(selectedHour + 1)h",
-                        value: NumberText.grouped(today.hourlySteps[selectedHour]), unit: "passos")
+                        value: steps == 0 ? "–" : NumberText.grouped(steps),
+                        unit: steps == 0 ? nil : steps == 1 ? "passo" : "passos",
+                        detail: steps == 0 ? "nenhum passo registrado" : nil)
                 } else {
                     ChartReadout(
                         label: "Hora mais ativa",
@@ -143,7 +148,9 @@ struct ActivityView: View {
                         detail: total == 0
                             ? nil : "\(NumberText.grouped(today.hourlySteps.max() ?? 0)) passos")
                 }
-                HourlyStepsChart(hourly: today.hourlySteps, selection: $selectedHour)
+                HourlyStepsChart(
+                    hourly: today.hourlySteps, lastHour: source.clock.currentMinute(of: model.today) / 60,
+                    selection: $selectedHour)
                 Text("Hora em movimento: ao menos \(DailyActivitySummary.stepsForActiveHour) passos.")
                     .font(.caption)
                     .foregroundStyle(Palette.tertiaryText)

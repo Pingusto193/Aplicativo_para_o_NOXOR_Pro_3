@@ -28,7 +28,7 @@ struct HealthView: View {
         NavigationStack {
             Page {
                 SegmentPicker(
-                    title: "Período", options: HistoryPeriod.allCases, selection: $period, label: \.shortTitle)
+                    title: "Período", options: HistoryPeriod.allCases, selection: $period, label: \.title)
                 if hasFailed {
                     LoadFailure { attempt += 1 }
                 } else {
@@ -82,19 +82,6 @@ struct HealthView: View {
             }
         } catch {
             if !Task.isCancelled { hasFailed = histories.isEmpty }
-        }
-    }
-}
-
-extension HistoryPeriod {
-    /// Cinco opções precisam caber na largura do iPhone.
-    var shortTitle: String {
-        switch self {
-        case .today: "Hoje"
-        case .week: "7 dias"
-        case .month: "30 dias"
-        case .quarter: "90 dias"
-        case .year: "1 ano"
         }
     }
 }
@@ -164,13 +151,13 @@ private struct MiniRanges: View {
         Canvas { context, size in
             let low = history.minimum ?? 0
             let span = max(1, (history.maximum ?? 1) - low)
-            let first = Double(history.range.first.daysSinceEpoch) - 0.5
-            let slot = size.width / CGFloat(history.range.count)
-            let days = CGFloat(history.buckets.map(\.dayCount).max() ?? 1)
-            let width = min(8, max(2, slot * days * 0.6))
+            let frame = history.range.extended(to: history.bucketSize)
+            let first = Double(frame.first.daysSinceEpoch) - 0.5
+            let slot = size.width / CGFloat(frame.count) * CGFloat(history.buckets.first?.slot.count ?? 1)
+            let width = min(8, max(2, slot * 0.6))
             func y(_ value: Double) -> CGFloat { size.height * CGFloat(1 - (value - low) / span) }
             for bucket in history.buckets {
-                let x = CGFloat((bucket.position - first) / Double(history.range.count)) * size.width
+                let x = CGFloat((bucket.position - first) / Double(frame.count)) * size.width
                 let top = y(bucket.maximum)
                 let height = max(width, y(bucket.minimum) - top)
                 let rect = CGRect(x: x - width / 2, y: min(top, size.height - height), width: width, height: height)
@@ -196,12 +183,11 @@ enum MetricText {
     }
 
     static func comparison(_ comparison: PeriodComparison, metric: MetricKind, period: HistoryPeriod) -> String {
-        let reference = period == .today ? "ontem" : "nos \(period.previousTitle)"
-        let previous = metric.textWithUnit(comparison.previous)
+        let previous = "\(metric.textWithUnit(comparison.previous)) \(period.inPreviousTitle)"
         return switch comparison.direction {
-        case .stable: "Estável: era \(previous) \(reference)"
-        case .up: "Subiu: era \(previous) \(reference)"
-        case .down: "Caiu: era \(previous) \(reference)"
+        case .stable: "Estável: era \(previous)"
+        case .up: "Subiu: era \(previous)"
+        case .down: "Caiu: era \(previous)"
         }
     }
 }

@@ -96,7 +96,7 @@ private struct TodayContent: View {
     let snapshot: TodaySnapshot
 
     var body: some View {
-        DialSection(snapshot: snapshot, nowMinute: nowMinute)
+        DialSection(snapshot: snapshot, nowMinute: source.clock.currentMinute(of: model.today))
 
         SectionTitle("Recuperação")
         RecoveryCard(snapshot: snapshot)
@@ -115,12 +115,6 @@ private struct TodayContent: View {
             SectionTitle("Destaques")
             InsightList(insights: snapshot.insights)
         }
-    }
-
-    private var nowMinute: Int {
-        let now = source.clock.now()
-        let elapsed = now.timeIntervalSince(model.today.start(in: source.clock.timeZone()))
-        return min(1_439, max(0, Int(elapsed / 60)))
     }
 
     private var columns: [GridItem] {

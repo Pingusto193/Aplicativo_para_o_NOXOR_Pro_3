@@ -35,6 +35,16 @@ struct LocalDayTests {
         #expect(LocalDay(instant, in: saoPaulo).isoString == "2026-12-30")
     }
 
+    @Test("Minuto do relógio de parede, inclusive no dia em que ele muda")
+    func minuteOfDay() {
+        let day = LocalDay(year: 2026, month: 3, day: 8)!
+        for minute in [0, 1, 90, 210, 1_439] {
+            let date = day.date(minutesFromMidnight: minute, in: newYork)
+            #expect(LocalDay.minuteOfDay(date, in: newYork) == minute)
+        }
+        #expect(LocalDay.minuteOfDay(Date(timeIntervalSince1970: -60), in: TimeZone(secondsFromGMT: 0)!) == 1_439)
+    }
+
     @Test("Minutos negativos caem no dia anterior")
     func negativeMinutes() {
         let day = LocalDay(year: 2026, month: 12, day: 31)!

@@ -20,6 +20,11 @@ public struct BandClock: Sendable {
     }
 
     public var today: LocalDay { LocalDay(now(), in: timeZone()) }
+
+    /// Minuto atual de um dia mostrado na tela. Um dia que já terminou está completo.
+    public func currentMinute(of day: LocalDay) -> Int {
+        day == today ? LocalDay.minuteOfDay(now(), in: timeZone()) : 1_439
+    }
 }
 
 /// Dados de uma categoria, já convertidos para o domínio do app.

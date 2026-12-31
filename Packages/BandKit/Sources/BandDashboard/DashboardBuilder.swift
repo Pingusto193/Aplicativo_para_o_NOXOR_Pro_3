@@ -83,11 +83,7 @@ public struct DashboardBuilder: Sendable {
         let summaries = try await store.dailySummaries(metric, in: range)
         let completed = Self.completed(summaries, today: day, period: period, day: \.day)
 
-        // O período anterior termina onde o atual (sem hoje) começa.
-        let previousRange =
-            period == .today
-            ? range.previous : DayRange(endingAt: day.adding(days: -1), count: period.days).previous
-        let previous = try await store.dailySummaries(metric, in: previousRange)
+        let previous = try await store.dailySummaries(metric, in: range.previous)
 
         var history = MetricHistory(
             metric: metric, period: period, range: range,
@@ -98,23 +94,23 @@ public struct DashboardBuilder: Sendable {
             measurementCount: summaries.reduce(0) { $0 + $1.count }, daysWithData: summaries.count,
             comparison: PeriodComparison(
                 current: completed.map(\.average), previous: previous.map(\.average),
-                periodDays: period.days),
+                periodDays: range.count),
             resting: [], restingAverage: nil, restingComparison: nil)
 
         if metric == .heartRate {
-            let extended = DayRange(first: previousRange.first.adding(days: -1), last: range.last)
+            let extended = DayRange(first: range.previous.first.adding(days: -1), last: range.last)
             let resting = RestingHeartRate.series(
                 points: try await store.points(.heartRate, in: extended),
                 nights: try await store.sleep(in: extended),
-                in: DayRange(first: previousRange.first, last: range.last))
+                in: DayRange(first: range.previous.first, last: range.last))
             let current = resting.filter { range.contains($0.day) }
             history.resting = DaySeries.buckets(
                 current.map { DayPoint(day: $0.day, value: $0.value) }, size: size, in: range)
             history.restingAverage = Statistics.mean(current.map(\.value))
             history.restingComparison = PeriodComparison(
                 current: current.map(\.value),
-                previous: resting.filter { previousRange.contains($0.day) }.map(\.value),
-                periodDays: period.days)
+                previous: resting.filter { range.previous.contains($0.day) }.map(\.value),
+                periodDays: range.count)
         }
         return history
     }
@@ -142,7 +138,7 @@ public struct DashboardBuilder: Sendable {
             comparison: PeriodComparison(
                 current: minutes,
                 previous: all.filter { range.previous.contains($0.day) }.map { Double($0.asleepMinutes) },
-                periodDays: period.days),
+                periodDays: range.count),
             regularity: SleepRegularity(nights: all, endingAt: day),
             regularityNights: all.filter { regularityRange.contains($0.day) })
     }
@@ -186,10 +182,7 @@ public struct DashboardBuilder: Sendable {
         let size = BucketSize.suited(to: range.count)
         let days = try await store.dailyActivity(in: range)
         let completed = Self.completed(days, today: day, period: period, day: \.day)
-        let previousRange =
-            period == .today
-            ? range.previous : DayRange(endingAt: day.adding(days: -1), count: period.days).previous
-        let previous = try await store.dailyActivity(in: previousRange)
+        let previous = try await store.dailyActivity(in: range.previous)
         return ActivityHistory(
             period: period, range: range, latest: days.last { $0.day == day },
             hourlySteps: Self.hourly(try await store.activity(in: DayRange(first: day, last: day))),
@@ -206,7 +199,7 @@ public struct DashboardBuilder: Sendable {
                 ? nil
                 : PeriodComparison(
                     current: completed.map { Double($0.steps) }, previous: previous.map { Double($0.steps) },
-                    periodDays: period.days))
+                    periodDays: range.count))
     }
 
     // MARK: Apoio

@@ -41,10 +41,36 @@ public struct AxisTick: Hashable, Sendable, Identifiable {
     }
 }
 
+/// Marcas do eixo vertical: poucas e redondas na unidade que aparece escrita. Deixar o gráfico escolher
+/// produz marcas como 200 minutos, que o rótulo em horas arredondaria para um valor errado.
+public enum ValueAxis: Sendable {
+    /// 1, 2, 5, 10, 20, 50…
+    case number
+    /// Minutos, marcados em horas cheias.
+    case hours
+
+    private var steps: [Double] {
+        switch self {
+        case .number: (0...6).flatMap { power in [1, 2, 5].map { $0 * pow(10, Double(power)) } }
+        case .hours: [60, 120, 180, 240, 360, 720]
+        }
+    }
+
+    public func ticks(in range: ClosedRange<Double>, atMost limit: Int = 4) -> [Double] {
+        for step in steps {
+            let first = Int((range.lowerBound / step).rounded(.up))
+            let last = Int((range.upperBound / step).rounded(.down))
+            guard first <= last else { continue }
+            if last - first < limit { return (first...last).map { Double($0) * step } }
+        }
+        return []
+    }
+}
+
 extension SeriesBucket {
-    /// Meio do período, na mesma unidade de `AxisTick.position`.
+    /// Meio do espaço que o ponto ocupa, na mesma unidade de `AxisTick.position`.
     public var position: Double {
-        Double(range.first.daysSinceEpoch + range.last.daysSinceEpoch) / 2
+        Double(slot.first.daysSinceEpoch + slot.last.daysSinceEpoch) / 2
     }
 
     /// Média de um único dia ou de vários; muda o texto que acompanha o valor.

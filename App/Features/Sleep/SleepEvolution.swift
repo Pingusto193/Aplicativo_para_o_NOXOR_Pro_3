@@ -57,17 +57,17 @@ struct SleepEvolution: View {
                         value: Double(settings.goals.sleepMinutes),
                         label: "Meta de \(DurationText.minutes(Double(settings.goals.sleepMinutes)))"),
                     name: "Sono", format: { DurationText.minutes($0) },
-                    axisFormat: { "\(Int(($0 / 60).rounded()))h" }, selection: $selection)
+                    axis: .hours, axisFormat: { "\(Int($0) / 60)h" }, selection: $selection)
                 ComparisonText(
                     comparison: history.comparison,
-                    unavailable: "Ainda não há noites suficientes para comparar com os \(history.period.previousTitle)."
+                    unavailable: "Ainda não há noites suficientes para comparar com \(history.period.previousTitle)."
                 ) { comparison in
                     if comparison.direction == .stable {
-                        return "Igual aos \(history.period.previousTitle)"
+                        return "Igual \(history.period.toPreviousTitle)"
                     }
                     let minutes = DurationText.minutes(abs(comparison.difference))
                     return
-                        "\(minutes) \(comparison.direction == .up ? "a mais" : "a menos") por noite que nos \(history.period.previousTitle)"
+                        "\(minutes) \(comparison.direction == .up ? "a mais" : "a menos") por noite que \(history.period.inPreviousTitle)"
                 }
                 stageAverages(history)
                 ShowValuesButton(table: table(history))
@@ -79,13 +79,15 @@ struct SleepEvolution: View {
         if let selection {
             ChartReadout(
                 label: DateText.range(selection.range), value: DurationText.minutes(selection.average),
-                detail: selection.isSingleDay ? nil : "média de \(selection.dayCount) noites")
+                detail: selection.isSingleDay ? nil : "média de \(nights(selection.dayCount))")
         } else {
             ChartReadout(
                 label: "Média por noite", value: history.averageMinutes.map { DurationText.minutes($0) } ?? "–",
-                detail: history.nights.count == 1 ? "1 noite" : "\(history.nights.count) noites")
+                detail: nights(history.nights.count))
         }
     }
+
+    private func nights(_ count: Int) -> String { NumberText.count(count, "noite", "noites") }
 
     private func stageAverages(_ history: SleepHistory) -> some View {
         HStack(alignment: .top, spacing: Spacing.small) {
@@ -113,7 +115,7 @@ struct SleepEvolution: View {
             rows: history.buckets.reversed().map { bucket in
                 ValueTable.Row(
                     label: DateText.range(bucket.range), value: DurationText.minutes(bucket.average),
-                    detail: bucket.isSingleDay ? nil : "média de \(bucket.dayCount) noites")
+                    detail: bucket.isSingleDay ? nil : "média de \(nights(bucket.dayCount))")
             })
     }
 

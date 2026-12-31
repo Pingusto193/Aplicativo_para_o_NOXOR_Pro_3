@@ -57,6 +57,22 @@ struct SeriesTests {
         #expect(buckets[1].range.last == today)
     }
 
+    @Test("Semana pela metade ocupa no gráfico o espaço de uma inteira")
+    func slots() {
+        // Começa num domingo: a primeira semana tem um dia só.
+        let range = DayRange(first: LocalDay(year: 2026, month: 12, day: 20)!, last: today)
+        let buckets = DaySeries.buckets(
+            range.days.map { DayPoint(day: $0, value: 1) }, size: .week, in: range)
+        #expect(buckets.map(\.dayCount) == [1, 7, 3])
+        #expect(buckets.map(\.slot.count) == [7, 7, 7])
+        #expect(buckets.map(\.slot.first.isoString) == ["2026-12-14", "2026-12-21", "2026-12-28"])
+
+        let frame = range.extended(to: .week)
+        #expect(frame.first == buckets.first?.slot.first && frame.last == buckets.last?.slot.last)
+        #expect(range.extended(to: .day) == range)
+        #expect(range.extended(to: .month).first.isoString == "2026-12-01")
+    }
+
     @Test("Mês de dezembro termina no dia 31, e fevereiro respeita o calendário")
     func months() {
         #expect(DaySeries.period(containing: today, size: .month).last.isoString == "2026-12-31")

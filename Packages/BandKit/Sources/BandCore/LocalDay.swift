@@ -26,6 +26,13 @@ public struct LocalDay: Hashable, Comparable, Sendable, CustomStringConvertible 
         self.init(daysSinceEpoch: local.flooredDivision(by: 86_400))
     }
 
+    /// Minuto do relógio de parede, de 0 a 1439. No dia de uma mudança de horário, difere do tempo que
+    /// passou desde a meia-noite.
+    public static func minuteOfDay(_ date: Date, in timeZone: TimeZone) -> Int {
+        let local = Int(date.timeIntervalSince1970.rounded(.down)) + timeZone.secondsFromGMT(for: date)
+        return local.flooredRemainder(dividingBy: 86_400) / 60
+    }
+
     /// Chave inteira `AAAAMMDD`, usada como índice no banco local.
     public init?(key: Int) {
         self.init(year: key / 10_000, month: (key / 100) % 100, day: key % 100)

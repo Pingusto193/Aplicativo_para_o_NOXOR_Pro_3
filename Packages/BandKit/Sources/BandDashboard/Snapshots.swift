@@ -8,16 +8,6 @@ public enum HistoryPeriod: String, CaseIterable, Identifiable, Hashable, Sendabl
 
     public var id: String { rawValue }
 
-    public var days: Int {
-        switch self {
-        case .today: 1
-        case .week: 7
-        case .month: 30
-        case .quarter: 90
-        case .year: 365
-        }
-    }
-
     public var title: String {
         switch self {
         case .today: "Hoje"
@@ -28,18 +18,36 @@ public enum HistoryPeriod: String, CaseIterable, Identifiable, Hashable, Sendabl
         }
     }
 
-    /// Como citar o período anterior em uma comparação.
+    /// O período anterior no meio de uma frase, com o artigo: "comparar com os 7 dias anteriores".
     public var previousTitle: String {
         switch self {
         case .today: "ontem"
-        case .week: "7 dias anteriores"
-        case .month: "30 dias anteriores"
-        case .quarter: "90 dias anteriores"
-        case .year: "ano anterior"
+        case .week, .month, .quarter: "os \(title) anteriores"
+        case .year: "o ano anterior"
         }
     }
 
-    public func range(endingAt day: LocalDay) -> DayRange { DayRange(endingAt: day, count: days) }
+    /// Com "em": "nos 7 dias anteriores", "no ano anterior", "ontem".
+    public var inPreviousTitle: String { self == .today ? previousTitle : "n" + previousTitle }
+
+    /// Com "a": "aos 7 dias anteriores", "ao ano anterior", "a ontem".
+    public var toPreviousTitle: String { self == .today ? "a " + previousTitle : "a" + previousTitle }
+
+    /// Um ano são 12 meses do calendário, contando o atual: com 365 dias exatos sobraria, no começo do
+    /// gráfico, uma 13ª barra com o resto de um mês.
+    public func range(endingAt day: LocalDay) -> DayRange {
+        switch self {
+        case .today: DayRange(first: day, last: day)
+        case .week: DayRange(endingAt: day, count: 7)
+        case .month: DayRange(endingAt: day, count: 30)
+        case .quarter: DayRange(endingAt: day, count: 90)
+        case .year:
+            DayRange(
+                first: LocalDay(
+                    year: day.month == 12 ? day.year : day.year - 1, month: day.month % 12 + 1, day: 1)!,
+                last: day)
+        }
+    }
 }
 
 public struct Goals: Hashable, Codable, Sendable {

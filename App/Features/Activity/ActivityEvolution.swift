@@ -60,7 +60,7 @@ struct ActivityEvolution: View {
                     axisFormat: { NumberText.compact($0) }, selection: $selection)
                 ComparisonText(
                     comparison: history.comparison,
-                    unavailable: "Ainda não há dias suficientes para comparar com os \(history.period.previousTitle)."
+                    unavailable: "Ainda não há dias suficientes para comparar com \(history.period.previousTitle)."
                 ) { Self.describe($0, period: history.period) }
                 Divided()
                 FactRow {
@@ -93,7 +93,7 @@ struct ActivityEvolution: View {
         if let selection {
             ChartReadout(
                 label: DateText.range(selection.range), value: NumberText.grouped(Int(selection.average.rounded())),
-                unit: "passos", detail: selection.isSingleDay ? nil : "por dia, em \(selection.dayCount) dias")
+                unit: "passos", detail: selection.isSingleDay ? nil : "por dia, em \(days(selection))")
         } else {
             ChartReadout(
                 label: "Média por dia",
@@ -102,11 +102,13 @@ struct ActivityEvolution: View {
         }
     }
 
+    private func days(_ bucket: SeriesBucket) -> String { NumberText.count(bucket.dayCount, "dia", "dias") }
+
     private static func describe(_ comparison: PeriodComparison, period: HistoryPeriod) -> String {
-        if comparison.direction == .stable { return "Estável em relação aos \(period.previousTitle)" }
+        if comparison.direction == .stable { return "Estável em relação \(period.toPreviousTitle)" }
         let steps = NumberText.grouped(Int(abs(comparison.difference).rounded()))
         return
-            "\(steps) passos \(comparison.direction == .up ? "a mais" : "a menos") por dia que nos \(period.previousTitle)"
+            "\(steps) passos \(comparison.direction == .up ? "a mais" : "a menos") por dia que \(period.inPreviousTitle)"
     }
 
     private func table(_ history: ActivityHistory) -> ValueTable {
@@ -116,7 +118,7 @@ struct ActivityEvolution: View {
                 ValueTable.Row(
                     label: DateText.range(bucket.range),
                     value: "\(NumberText.grouped(Int(bucket.average.rounded()))) passos",
-                    detail: bucket.isSingleDay ? nil : "média por dia, \(bucket.dayCount) dias")
+                    detail: bucket.isSingleDay ? nil : "média por dia, \(days(bucket))")
             })
     }
 }

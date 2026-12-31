@@ -61,7 +61,7 @@ public enum DateText {
     }
 
     public static func clock(_ date: Date, in timeZone: TimeZone) -> String {
-        clock(minuteOfDay(date, in: timeZone))
+        clock(LocalDay.minuteOfDay(date, in: timeZone))
     }
 
     /// Há quanto tempo algo aconteceu: "agora", "há 12 min", "há 3 h", "ontem, 22:10", "28 de dez.".
@@ -77,14 +77,9 @@ public enum DateText {
         }
     }
 
-    static func minuteOfDay(_ date: Date, in timeZone: TimeZone) -> Int {
-        let local = Int(date.timeIntervalSince1970.rounded(.down)) + timeZone.secondsFromGMT(for: date)
-        return (local % 86_400 + 86_400) % 86_400 / 60
-    }
-
     /// Saudação pelo horário: madrugada conta como noite.
     public static func greeting(at date: Date, in timeZone: TimeZone) -> String {
-        switch minuteOfDay(date, in: timeZone) / 60 {
+        switch LocalDay.minuteOfDay(date, in: timeZone) / 60 {
         case 5..<12: "Bom dia"
         case 12..<18: "Boa tarde"
         default: "Boa noite"
@@ -116,6 +111,11 @@ public enum NumberText {
         guard digits > 0 else { return sign + whole }
         let fraction = String(scaled % divisor)
         return sign + whole + "," + String(repeating: "0", count: digits - fraction.count) + fraction
+    }
+
+    /// "1 noite", "12 noites".
+    public static func count(_ value: Int, _ singular: String, _ plural: String) -> String {
+        "\(grouped(value)) \(value == 1 ? singular : plural)"
     }
 
     /// `12345` → "12.345".

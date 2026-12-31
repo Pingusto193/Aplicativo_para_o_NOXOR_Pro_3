@@ -44,7 +44,12 @@ aparecem sem símbolo e texto. Todo texto tem contraste de 4,5:1 ou mais, confer
 
 - Um eixo por gráfico. Dois assuntos de escalas diferentes viram dois gráficos.
 - Barras de até 24 pt com 4 pt de raio só na ponta; linhas de 2 pt; grade de 1 pt.
-- Meta é uma linha tracejada, com nome e número na legenda embaixo do gráfico.
+- Meta e média são linhas tracejadas, com nome e número na legenda embaixo do gráfico.
+- No eixo vertical, no máximo quatro marcas, redondas na unidade escrita: horas cheias, nunca 200 minutos.
+  Use `ValueAxis`, não a escolha automática do gráfico.
+- Cada dia, semana ou mês ocupa um espaço igual, mesmo pela metade (`SeriesBucket.slot`). "1 ano" são 12
+  meses do calendário, contando o atual.
+- O toque não lê o que ainda não aconteceu, e zero sem registro aparece como "–".
 - Tocar, ou segurar e arrastar, mostra o valor em uma leitura fixa acima do gráfico, sem mover o layout.
   Deslizar rola a página, mesmo começando em cima do gráfico. O gesto é um só, em `ChartTouch.swift`.
 - Todo gráfico tem **Ver valores**, que abre a tabela.

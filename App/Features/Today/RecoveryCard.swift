@@ -60,6 +60,7 @@ struct RecoveryCard: View {
 
 private struct SignalRow: View {
     let standing: SignalStanding
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var color: Color {
         switch standing.signal {
@@ -95,20 +96,34 @@ private struct SignalRow: View {
                 Text(text(standing.value)).font(.body.weight(.semibold))
             }
             BaselineGauge(standing: standing, color: color)
-            HStack(alignment: .firstTextBaseline) {
-                Label(standing.position.label.capitalizedFirst, systemImage: symbol)
-                    .labelStyle(.titleAndIcon)
-                Spacer()
-                Text(
-                    "Habitual \(text(standing.baseline.typicalRange.lowerBound)) a \(text(standing.baseline.typicalRange.upperBound))"
-                )
+            comparison
+                .font(.caption)
+                .foregroundStyle(Palette.secondaryText)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Lado a lado; com letras grandes, um embaixo do outro, para nada ser cortado.
+    @ViewBuilder private var comparison: some View {
+        let position = Label(standing.position.label.capitalizedFirst, systemImage: symbol)
+            .labelStyle(.titleAndIcon)
+        let habitual = Text(
+            "Habitual \(text(standing.baseline.typicalRange.lowerBound)) a \(text(standing.baseline.typicalRange.upperBound))"
+        )
+        if typeSize >= .xxxLarge {
+            VStack(alignment: .leading, spacing: 2) {
+                position
+                habitual
             }
-            .font(.caption)
-            .foregroundStyle(Palette.secondaryText)
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                position
+                Spacer()
+                habitual
+            }
             .lineLimit(1)
             .minimumScaleFactor(0.75)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

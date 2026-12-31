@@ -64,6 +64,8 @@ final class ScreenshotTests: DemoAppTestCase {
         capture("82-grande-sono", settle: 1.4)
         app.tabBars.buttons["Atividade"].tap()
         capture("83-grande-atividade", settle: 1.2)
+        app.tabBars.buttons["Saúde"].tap()
+        capture("84-grande-saude", settle: 1.2)
     }
 
     func testOutrosCenarios() {
