@@ -22,7 +22,11 @@ def cpu_times() -> dict[int, tuple[str, float]]:
     listing = subprocess.run(["ps", "-Ao", "pid,time,comm"], capture_output=True, text=True).stdout
     times = {}
     for line in listing.splitlines()[1:]:
-        pid, elapsed, name = line.split(None, 2)
+        fields = line.split(None, 2)
+        # Um processo que acabou de morrer aparece sem nome.
+        if len(fields) < 3:
+            continue
+        pid, elapsed, name = fields
         seconds = 0.0
         for part in elapsed.split(":"):
             seconds = seconds * 60 + float(part)
@@ -54,8 +58,9 @@ def main() -> None:
             if streak >= 2 and stacks < MOST_STACKS:
                 stacks += 1
                 stack = folder / f"pilha-{stacks}.txt"
-                subprocess.run(["sudo", "-n", "sample", str(busy_app), "1", "-file", str(stack)],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+                # Sem esperar: com a máquina ocupada, a pilha demora, e o registro não pode parar.
+                subprocess.Popen(["sudo", "-n", "sample", str(busy_app), "1", "-file", str(stack)],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 if __name__ == "__main__":

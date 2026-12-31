@@ -93,10 +93,7 @@ jobs:
           print(max(ios, key=lambda r: tuple(int(p) for p in r["version"].split(".")))["identifier"])
           ')
           echo "$RUNTIME"
-          UDID=$(xcrun simctl create Teste "${{ matrix.aparelho }}" "$RUNTIME")
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          # Liga já: a primeira partida, que é a mais pesada, acontece enquanto o app compila.
-          xcrun simctl boot "$UDID"
+          echo "udid=$(xcrun simctl create Teste "${{ matrix.aparelho }}" "$RUNTIME")" >> "$GITHUB_OUTPUT"
       - name: Compilar para testes
         run: |
           set -o pipefail
@@ -112,9 +109,11 @@ jobs:
       - name: Testes e capturas de tela
         run: |
           set -o pipefail
-          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" | tail -1
+          # A primeira partida ocupa a máquina inteira: depois de compilar e antes dos testes.
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b | tail -1
           python3 tools/ci/vigiar.py vigia &
-          trap "kill $!" EXIT
+          # Se o vigia já tiver parado, isso não é falha dos testes.
+          trap "kill $! 2>/dev/null || true" EXIT
           xcodebuild test-without-building \
             -project BandApp.xcodeproj -scheme BandApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
@@ -192,7 +191,7 @@ jobs:
         with:
           name: ipa-sem-assinatura
           path: BandApp-sem-assinatura.ipa
-          retention-days: 30
+          retention-days: 90
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -23,8 +23,9 @@ desde que você reinstale por cima, sem remover o app.
 3. No fim da página, em **Artifacts**, baixe **ipa-sem-assinatura**.
 4. Extraia o `.zip`. Dentro está `BandApp-sem-assinatura.ipa`.
 
-O arquivo fica disponível por 30 dias. Depois disso, abra **Actions › CI › Run workflow** para gerar
-outro.
+**Guarde esse arquivo no PC:** é ele que você usa a cada renovação. No GitHub ele some depois de 90 dias;
+qualquer mudança no código gera outro. O botão **Actions › CI › Run workflow** faz o mesmo sem mudar nada,
+mas só aparece quando o projeto estiver na branch `main`.
 
 ### 2. Prepare o PC
 

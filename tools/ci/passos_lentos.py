@@ -63,9 +63,10 @@ def main() -> None:
 
     for stack in sorted(folder.glob("pilha-*.txt")) if folder else []:
         lines = stack.read_text(encoding="utf-8", errors="replace").splitlines()
-        first = next((i for i, line in enumerate(lines) if line.startswith("Call graph")), 0)
-        print(f"\nPilha do app ocupado ({stack.name})")
-        print("\n".join(line[:200] for line in lines[first:first + 70]))
+        top = next((i for i, line in enumerate(lines) if line.startswith("Sort by top of stack")), len(lines))
+        print(f"\nApp ocupado ({stack.name}): onde parou mais vezes, e o que era código do app")
+        print("\n".join(line[:160] for line in lines[top + 1:top + 13]))
+        print("\n".join(line.strip()[-160:] for line in [l for l in lines[:top] if "(in BandApp" in l][:30]))
 
 
 if __name__ == "__main__":
