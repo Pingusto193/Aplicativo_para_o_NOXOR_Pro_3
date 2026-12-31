@@ -79,6 +79,7 @@ jobs:
             testes: >-
               -skip-testing:BandAppUITests/ScreenshotTests
               -skip-testing:BandAppUITests/AccessibilityTests
+              -skip-testing:BandAppUITests/VideoTests
           - parte: telas
             aparelho: iPhone 17 Pro
             testes: >-
@@ -94,6 +95,10 @@ jobs:
               -only-testing:BandAppUITests/ScreenshotTests/testSaude
               -only-testing:BandAppUITests/ScreenshotTests/testAtividade
               -only-testing:BandAppUITests/FlowTests/testBoasVindas
+          # Um percurso curto gravado em vídeo, para ver as transições. Só roda nesta parte.
+          - parte: video
+            aparelho: iPhone 17 Pro
+            testes: -only-testing:BandAppUITests/VideoTests
     steps:
       - uses: actions/checkout@v6
       - name: Selecionar Xcode
@@ -123,6 +128,7 @@ jobs:
         if: failure()
         run: grep -hE "(error|warning):" build-simulador.log | sed "s|$PWD/||g" | sort -u | head -200 || true
       - name: Testes e capturas de tela
+        if: matrix.parte != 'video'
         run: |
           set -o pipefail
           # A primeira partida ocupa a máquina inteira: depois de compilar e antes dos testes.
@@ -137,6 +143,39 @@ jobs:
             -derivedDataPath build/DerivedData \
             ${{ matrix.testes }} \
             -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
+      - name: Gravar percurso em vídeo
+        if: matrix.parte == 'video'
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b | tail -1
+          python3 tools/ci/vigiar.py --ate-acalmar
+          mkdir -p build
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" recordVideo --codec=h264 --force build/video-bruto.mp4 &
+          sleep 3
+          TESTE=0
+          xcodebuild test-without-building \
+            -project BandApp.xcodeproj -scheme BandApp \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            ${{ matrix.testes }} \
+            -resultBundlePath build/Video.xcresult | tee video-simulador.log | xcbeautify --renderer github-actions || TESTE=$?
+          sleep 2
+          # Para a gravação com Ctrl+C, para o arquivo sair completo.
+          pkill -INT -f "recordVideo" || true
+          for i in $(seq 60); do pgrep -f "recordVideo" >/dev/null || break; sleep 1; done
+          ls -l build/video-bruto.mp4
+          exit $TESTE
+      - name: Vídeo em texto (revisão sem navegador)
+        if: matrix.parte == 'video' && always()
+        run: |
+          set -o pipefail
+          avconvert --preset PresetLowQuality --source build/video-bruto.mp4 --output build/percurso.mp4 --replace
+          ls -l build/percurso.mp4
+          echo "::group::video"
+          echo "@@VIDEO percurso"
+          base64 -b 2000 -i build/percurso.mp4 | sed 's/^/@@B64 /'
+          echo "@@END"
+          echo "::endgroup::"
       - name: Passos lentos dos testes
         if: always()
         run: python3 tools/ci/passos_lentos.py testes-simulador.log vigia || true
