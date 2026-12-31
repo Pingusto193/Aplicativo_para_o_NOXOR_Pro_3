@@ -94,6 +94,22 @@ public struct MetricSample: Hashable, Sendable {
     }
 }
 
+/// Versão enxuta de uma medição, para cálculos sobre períodos longos.
+public struct MetricPoint: Hashable, Sendable {
+    public let day: LocalDay
+    /// Minutos desde a meia-noite local.
+    public let minuteOfDay: Int
+    public let start: Date
+    public let value: Double
+
+    public init(day: LocalDay, minuteOfDay: Int, start: Date, value: Double) {
+        self.day = day
+        self.minuteOfDay = minuteOfDay
+        self.start = start
+        self.value = value
+    }
+}
+
 /// Movimento acumulado em um intervalo curto (15 min ou 1 h, conforme a pulseira).
 public struct ActivityInterval: Hashable, Sendable {
     public var start: Date

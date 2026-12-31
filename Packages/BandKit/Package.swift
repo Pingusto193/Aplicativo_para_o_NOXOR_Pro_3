@@ -28,6 +28,9 @@ var targets: [Target] = [
     // Estatística local, tendências, regularidade e arquitetura do indicador de recuperação.
     .target(name: "BandAnalytics", dependencies: ["BandCore"]),
 
+    // Monta, a partir do banco e das análises, exatamente o que cada tela mostra.
+    .target(name: "BandDashboard", dependencies: ["BandCore", "BandPersistence", "BandAnalytics"]),
+
     // Sincronização incremental pulseira → banco e fontes de dados do app.
     .target(
         name: "BandSync",
@@ -45,6 +48,7 @@ var targets: [Target] = [
     .testTarget(name: "BandBluetoothTests", dependencies: ["BandBluetooth", "BandDemo"]),
     .testTarget(name: "BandPersistenceTests", dependencies: ["BandPersistence"]),
     .testTarget(name: "BandAnalyticsTests", dependencies: ["BandAnalytics"]),
+    .testTarget(name: "BandDashboardTests", dependencies: ["BandDashboard", "BandDemo"]),
     .testTarget(name: "BandSyncTests", dependencies: ["BandSync", "BandDemo"]),
     .testTarget(name: "BandDemoTests", dependencies: ["BandDemo", "BandAnalytics"]),
 ]
@@ -68,7 +72,7 @@ let package = Package(
             name: "BandKit",
             targets: [
                 "BandCore", "BandProtocol", "BandBluetooth", "BandPersistence",
-                "BandAnalytics", "BandSync", "BandDemo",
+                "BandAnalytics", "BandDashboard", "BandSync", "BandDemo",
             ]
         )
     ],
