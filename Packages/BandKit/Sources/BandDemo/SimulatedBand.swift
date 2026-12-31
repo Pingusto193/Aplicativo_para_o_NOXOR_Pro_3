@@ -461,6 +461,8 @@ public final class SimulatedCentral: BluetoothCentral {
     public var entries: [Entry]
     /// Fora de alcance: `connect` fica esperando, como o Core Bluetooth.
     public var isInRange = true
+    /// De quanto em quanto tempo a espera confere se a pulseira voltou.
+    public var rangeCheckInterval: Duration = .milliseconds(10)
 
     private let continuation: AsyncStream<CentralEvent>.Continuation
     private let initialState: RadioState
@@ -503,7 +505,7 @@ public final class SimulatedCentral: BluetoothCentral {
             throw TransportError.peripheralNotFound
         }
         while !isInRange {
-            try await Task.sleep(for: .milliseconds(10))
+            try await Task.sleep(for: rangeCheckInterval)
         }
         let link = entry.makeLink()
         links[id] = link

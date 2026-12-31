@@ -105,6 +105,14 @@ public final class BandController {
         state = .disconnected(machine.restingReason)
     }
 
+    /// Resumo para as telas que só precisam mostrar a pulseira.
+    public var status: BandStatus {
+        BandStatus(
+            state: state, name: identity?.advertisedName ?? rememberedBand?.name, battery: battery,
+            lastSync: lastSync, hardwareRevision: identity?.hardwareRevision,
+            firmwareRevision: identity?.firmwareRevision)
+    }
+
     /// Última situação conhecida, lida do banco. Funciona sem Bluetooth.
     public func loadLastKnownStatus() async {
         let storedIdentity = try? await store.latestBand()
@@ -629,14 +637,7 @@ public final class BluetoothDataProvider: HealthDataProvider {
 
     public var dataRevision: Int { controller.dataRevision }
 
-    public var status: BandStatus {
-        BandStatus(
-            state: controller.state,
-            name: controller.identity?.advertisedName ?? controller.rememberedBand?.name,
-            battery: controller.battery, lastSync: controller.lastSync,
-            hardwareRevision: controller.identity?.hardwareRevision,
-            firmwareRevision: controller.identity?.firmwareRevision)
-    }
+    public var status: BandStatus { controller.status }
 
     public func refresh() async { await controller.sync(trigger: .manual) }
 }

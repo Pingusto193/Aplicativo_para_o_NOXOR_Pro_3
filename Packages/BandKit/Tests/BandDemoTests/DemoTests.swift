@@ -83,9 +83,22 @@ struct DemoGeneratorTests {
 @MainActor
 @Suite("Fonte de dados demonstrativa")
 struct MockDataProviderTests {
+    func provider(_ scenario: DemoScenario) throws -> MockDataProvider {
+        try MockDataProvider(scenario: scenario, clock: .fixed(now, zone), replyDelay: .zero)
+    }
+
+    func wait(for condition: () -> Bool) async -> Bool {
+        for _ in 0..<1_000 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return condition()
+    }
+
     @Test("Usa banco próprio, só na memória, e o marca como demonstração")
     func separateStore() async throws {
-        let provider = try MockDataProvider(scenario: .typicalDay, clock: .fixed(now, zone))
+        let provider = try provider(.typicalDay)
+        defer { provider.controller.shutdown() }
         #expect(provider.isDemo)
         #expect(provider.store.kind == .demo)
         try await provider.prepare()
@@ -93,16 +106,61 @@ struct MockDataProviderTests {
         let statistics = try await provider.store.statistics()
         #expect(statistics.nightCount == 45)
         #expect(statistics.lastDay == today)
-        #expect(provider.dataRevision == 1)
+        #expect(provider.dataRevision >= 1)
         #expect(provider.status.battery?.origin == .demo)
     }
 
-    @Test("Sem dados e desconectada refletem isso no estado")
-    func states() throws {
-        let empty = try MockDataProvider(scenario: .noData, clock: .fixed(now, zone))
-        #expect(empty.status.state == .disconnected(.neverPaired))
-        let away = try MockDataProvider(scenario: .bandDisconnected, clock: .fixed(now, zone))
-        #expect(away.status.state == .disconnected(.waitingForBand))
-        #expect(away.status.battery?.level == 23)
+    @Test("A pulseira simulada conecta e sincroniza sem duplicar o histórico")
+    func syncsWithSimulatedBand() async throws {
+        let provider = try provider(.typicalDay)
+        defer { provider.controller.shutdown() }
+        try await provider.prepare()
+        let before = try await provider.store.statistics()
+        #expect(await wait { provider.status.state == .syncCompleted(now) })
+        let after = try await provider.store.statistics()
+        #expect(after.nightCount == before.nightCount)
+        #expect(after.sampleCount == before.sampleCount)
+        #expect(after.activityCount == before.activityCount)
+        #expect(provider.status.battery?.level == 76)
+        #expect(provider.controller.compatibility?.verdict == .compatible)
+    }
+
+    @Test("Sem dados: começa vazio e se enche ao conectar a pulseira simulada")
+    func emptyThenConnected() async throws {
+        let provider = try provider(.noData)
+        defer { provider.controller.shutdown() }
+        try await provider.prepare()
+        #expect(provider.status.state == .disconnected(.neverPaired))
+        #expect(try await provider.store.statistics().sampleCount == 0)
+
+        provider.controller.startScan()
+        #expect(await wait { provider.controller.discovered.count == 2 })
+        let band = try #require(provider.controller.discovered.first)
+        #expect(band.hint == .likely)
+        provider.controller.connect(to: band)
+        #expect(await wait { provider.status.state == .syncCompleted(now) })
+        #expect(try await provider.store.statistics().nightCount == 7)
+    }
+
+    @Test("O outro aparelho simulado é recusado pelo exame de compatibilidade")
+    func unrelatedDevice() async throws {
+        let provider = try provider(.noData)
+        defer { provider.controller.shutdown() }
+        try await provider.prepare()
+        provider.controller.startScan()
+        #expect(await wait { provider.controller.discovered.count == 2 })
+        provider.controller.connect(to: try #require(provider.controller.discovered.last))
+        #expect(await wait { if case .incompatible = provider.status.state { true } else { false } })
+        #expect(provider.controller.rememberedBand == nil)
+    }
+
+    @Test("Desconectada: espera a pulseira e mostra a última situação conhecida")
+    func disconnected() async throws {
+        let provider = try provider(.bandDisconnected)
+        defer { provider.controller.shutdown() }
+        try await provider.prepare()
+        #expect(await wait { provider.status.state == .disconnected(.waitingForBand) })
+        #expect(provider.status.battery?.level == 23)
+        #expect(provider.status.lastSync.map { LocalDay($0, in: zone) } == today.adding(days: -1))
     }
 }

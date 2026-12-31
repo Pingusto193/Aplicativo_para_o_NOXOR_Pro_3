@@ -76,6 +76,7 @@ jobs:
             -project BandApp.xcodeproj -scheme BandApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO | tee build-simulador.log | xcbeautify --renderer github-actions
       - name: Testes e capturas de tela
         run: |
@@ -150,6 +151,7 @@ jobs:
             -configuration Release -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath build/DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | tee build-iphone.log | xcbeautify --renderer github-actions
       - name: Montar o IPA
