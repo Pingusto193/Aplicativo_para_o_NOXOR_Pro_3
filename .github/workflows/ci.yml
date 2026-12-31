@@ -88,6 +88,9 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
+      - name: Achados da auditoria de acessibilidade
+        if: success() || failure()
+        run: grep -h "^AUDITORIA" testes-simulador.log | sort | uniq -c || true
       - name: Telas principais em um iPhone pequeno
         # O iPhone SE é a menor tela que o app aceita: é onde o texto corta primeiro.
         if: success() || failure()

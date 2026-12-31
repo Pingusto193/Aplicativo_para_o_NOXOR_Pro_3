@@ -96,6 +96,7 @@ pulseira por perto prova a comunicação.
 | "Não foi possível verificar o app" | refaça o item 1 do passo 4, com internet ligada |
 | O app abre e fecha na hora | a validade venceu: reinstale por cima |
 | "Maximum number of apps" | a conta gratuita permite 3 apps por aparelho; remova outro instalado assim |
+| O Sideloadly não funciona de jeito nenhum | o [AltStore](https://faq.altstore.io) faz o mesmo papel, com o mesmo arquivo |
 | O Sideloadly não vê o iPhone | reinstale o iTunes pelo site da Apple e troque de cabo |
 | O app não pede o Bluetooth | ele só pede quando você toca em **Buscar pulseira** |
 | A pulseira não aparece na busca | feche o QWatch Pro; ligue e desligue o Bluetooth do iPhone |

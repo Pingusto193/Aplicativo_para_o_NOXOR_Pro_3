@@ -215,4 +215,21 @@ final class ScreenshotTests: XCTestCase {
         if year.waitForExistence(timeout: 5), year.isHittable { year.tap() }
         capture("92-sono-1-ano", settle: 1.4)
     }
+
+    /// Auditoria automática da Apple (contraste, texto cortado, área de toque, descrição) em cada
+    /// aba. Os achados vão para o log do CI, para revisão: parte deles é falso positivo.
+    func testAuditoriaDeAcessibilidade() throws {
+        for tab in ["hoje", "sono", "saude", "atividade", "perfil"] {
+            demo(tab: tab)
+            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            var count = 0
+            try app.performAccessibilityAudit { issue in
+                count += 1
+                let element = issue.element.map { "\($0.elementType.rawValue) \"\($0.label)\" \($0.frame)" } ?? "?"
+                print("AUDITORIA \(tab): \(issue.compactDescription) | \(element)")
+                return true
+            }
+            print("AUDITORIA \(tab): \(count) achados")
+        }
+    }
 }

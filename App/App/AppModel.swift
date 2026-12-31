@@ -134,6 +134,9 @@ final class AppModel {
     // MARK: Ciclo de vida
 
     func becameActive() {
+        // Se o iOS abriu o app em segundo plano antes do primeiro desbloqueio, o banco ainda estava
+        // cifrado. Agora dá para abrir.
+        if case .failed = phase { start() }
         refreshToday()
         guard let controller = real?.controller else { return }
         Task { await controller.resume(syncingAfter: Self.staleAfter) }
