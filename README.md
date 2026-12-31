@@ -7,6 +7,12 @@ aos poucos o QWatch Pro. Uso pessoal, sem conta, sem servidor e sem mensalidade.
 > demonstrativos. **A comunicação com uma NOXOR Pro 3 de verdade ainda não foi testada.** O próximo passo é
 > o [teste guiado](docs/DEVICE_COMPATIBILITY.md#como-testar-a-sua-pulseira) no seu iPhone.
 
+| Hoje | Sono | Coração | Atividade |
+| --- | --- | --- | --- |
+| ![Mostrador de 24 horas com sono, passos e batimentos](docs/imagens/hoje.jpg) | ![Hipnograma da noite](docs/imagens/sono.jpg) | ![Frequência cardíaca em 30 dias](docs/imagens/coracao.jpg) | ![Passos por dia na semana](docs/imagens/atividade.jpg) |
+
+*Fotos do simulador, com dados demonstrativos.*
+
 ## O que já existe
 
 - **Hoje**: o dia em um mostrador de 24 horas, recuperação sem nota inventada e destaques com método visível.

@@ -49,7 +49,7 @@ pulseira carregada.
 5. Toque na pulseira na lista. Se ela não estiver no alto, procure em "Outros aparelhos por perto". Se o
    iPhone perguntar se quer emparelhar, aceite.
 6. Espere a primeira sincronização e feche essa tela. Com a pulseira no pulso, toque em **Começar teste** e
-   deixe a tela ligada até o fim (cerca de 1 minuto).
+   deixe a tela ligada até o fim (1 a 2 minutos).
 7. Compare os valores mostrados com os que você anotou.
 8. Toque em **Resumo técnico, sem medições** e envie o arquivo para quem estiver desenvolvendo.
 

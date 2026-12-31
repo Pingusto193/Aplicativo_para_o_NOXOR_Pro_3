@@ -250,6 +250,7 @@ extension RadioTests {
                     ("desconectar", { controller.disconnect() }),
                     ("reconectar", { controller.reconnect() }),
                     ("buscar", { controller.startScan() }),
+                    ("escolher", { if let found = controller.discovered.first { controller.connect(to: found) } }),
                 ]
                 let (name, action) = events.randomElement(using: &random)!
                 story.append("\(name) [\(controller.state.title)]")
