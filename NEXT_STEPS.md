@@ -24,7 +24,7 @@ Em ordem. Execute o primeiro que estiver desbloqueado e atualize este arquivo ao
 
 ## Pode ser feito a qualquer momento
 
-6. Revisar as fotos do CI depois de cada mudança de tela, inclusive as do iPhone pequeno (`se-…`).
+6. Revisar as fotos do CI depois de cada mudança de tela, inclusive as do iPhone pequeno (`se-…`). No commit `ee5d41f` a parte do iPhone pequeno ainda não rodou: o GitHub não conseguiu um Mac em quatro tentativas. Repetir essa parte quando houver Mac disponível e revisar as fotos.
 7. Escolher o nome definitivo (`Config/App.xcconfig`).
 8. Se a pessoa assinar o Apple Developer Program, configurar assinatura e TestFlight no CI com segredos do
    repositório. Só com autorização expressa.

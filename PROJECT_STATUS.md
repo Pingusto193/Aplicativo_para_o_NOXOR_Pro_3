@@ -31,8 +31,8 @@ Atualizado em 31/12/2026 · versão 0.1.0
 | --- | --- |
 | Pacote em Linux, Swift 6.3 | 219 testes, todos passaram |
 | Código do rádio contra a imitação do Core Bluetooth | 22 testes e 160 sequências de imprevistos sorteados, todos passaram |
-| App no simulador, iPhone 17 Pro | 25 testes, todos passaram; 56 fotos das telas revisadas |
-| App no simulador, iPhone SE | 5 testes, todos passaram; 21 fotos revisadas |
+| App no simulador, iPhone 17 Pro | 25 testes, todos passaram no commit `ee5d41f`; 56 fotos geradas e comparadas com as da versão anterior |
+| App no simulador, iPhone SE | 5 testes, todos passaram no commit `e8a5721`; no commit `ee5d41f` a parte não rodou (o GitHub não conseguiu um Mac em quatro tentativas) |
 | Memória e corridas de dados (AddressSanitizer e ThreadSanitizer) | os 219 testes do pacote e os 22 do rádio, sem nenhum aviso |
 | Compilação para iPhone (Xcode 26.6) | passou |
 | Conteúdo do IPA | arm64, iOS 17, permissão de Bluetooth e segundo plano presentes; nenhuma função de rede |
