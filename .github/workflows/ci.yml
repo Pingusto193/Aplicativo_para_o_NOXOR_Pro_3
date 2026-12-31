@@ -1,0 +1,158 @@
+name: CI
+
+# Repositório público: os executores padrão do GitHub, inclusive macOS, são gratuitos.
+# Nenhum segredo, certificado ou dado pessoal é usado aqui. O IPA sai SEM assinatura.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  XCODE_APP: /Applications/Xcode_26.6.app
+
+jobs:
+  pacote-linux:
+    name: Pacote Swift (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.3-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Dependências do sistema
+        run: apt-get update -q && apt-get install -yq libsqlite3-dev
+      - name: Testes
+        working-directory: Packages/BandKit
+        run: swift test
+
+  app-simulador:
+    name: App no simulador (testes e telas)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Selecionar Xcode
+        run: |
+          [ -d "$XCODE_APP" ] && sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i iphone || true
+      - name: Escolher simulador
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          def version(key):
+              tail = key.split("iOS-")[-1].split("-")
+              return tuple(int(p) for p in tail if p.isdigit())
+          best = None
+          for runtime in sorted((k for k in data if "iOS-" in k), key=version, reverse=True):
+              names = {d["name"]: d["udid"] for d in data[runtime]}
+              for wanted in ("iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16"):
+                  if wanted in names:
+                      best = names[wanted]
+                      break
+              if best is None and names:
+                  phones = [u for n, u in names.items() if n.startswith("iPhone")]
+                  best = phones[0] if phones else None
+              if best:
+                  break
+          print(best)
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+      - name: Compilar para testes
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project BandApp.xcodeproj -scheme BandApp \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO | tee build-simulador.log | xcbeautify --renderer github-actions
+      - name: Testes e capturas de tela
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project BandApp.xcodeproj -scheme BandApp \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Testes.xcresult | tee testes-simulador.log | xcbeautify --renderer github-actions
+      - name: Extrair capturas
+        if: always()
+        run: |
+          mkdir -p capturas
+          xcrun xcresulttool export attachments --path build/Testes.xcresult --output-path capturas || true
+          python3 - <<'PY'
+          import json, os, re
+          base = "capturas"
+          manifest = os.path.join(base, "manifest.json")
+          if os.path.exists(manifest):
+              for test in json.load(open(manifest)):
+                  for item in test.get("attachments", []):
+                      source = os.path.join(base, item["exportedFileName"])
+                      name = item.get("suggestedHumanReadableName", item["exportedFileName"])
+                      name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", name)
+                      if os.path.exists(source):
+                          os.replace(source, os.path.join(base, name))
+          PY
+          ls -la capturas
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: capturas-simulador
+          path: capturas
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: logs-simulador
+          path: "*.log"
+          retention-days: 7
+
+  ipa-sem-assinatura:
+    name: IPA sem assinatura (iPhone)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Selecionar Xcode
+        run: |
+          [ -d "$XCODE_APP" ] && sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Compilar para iPhone, sem assinar
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project BandApp.xcodeproj -scheme BandApp \
+            -configuration Release -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build-iphone.log | xcbeautify --renderer github-actions
+      - name: Montar o IPA
+        run: |
+          APP=build/DerivedData/Build/Products/Release-iphoneos/BandApp.app
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../BandApp-sem-assinatura.ipa Payload)
+          ls -la BandApp-sem-assinatura.ipa
+          plutil -p "$APP/Info.plist" | grep -E "DisplayName|ShortVersion|BundleIdentifier|MinimumOS"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ipa-sem-assinatura
+          path: BandApp-sem-assinatura.ipa
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: logs-iphone
+          path: "*.log"
+          retention-days: 7

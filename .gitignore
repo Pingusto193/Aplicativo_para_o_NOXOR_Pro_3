@@ -1,0 +1,44 @@
+# macOS / editores
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcarchive
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Python (ferramentas de bancada)
+__pycache__/
+*.pyc
+.venv/
+
+# NUNCA versionar dados pessoais, medições ou credenciais
+.env
+.env.*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.btsnoop
+btsnoop_hci*.log
+captures/
+exports/
+relatorios-privados/
+*.mobileprovision
+*.p12
+*.cer
+*.p8
+Config/Local.xcconfig

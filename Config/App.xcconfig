@@ -1,0 +1,15 @@
+// Identidade do aplicativo: ESTE é o único lugar onde o nome é definido.
+// Para renomear o app, altere APP_DISPLAY_NAME. Nada no código usa o nome fixo:
+// as telas leem o nome a partir do Info.plist (ver App/App/AppIdentity.swift).
+
+APP_DISPLAY_NAME = Vitality
+APP_BUNDLE_IDENTIFIER = dev.vitality.band
+
+// Versão exibida em Perfil › Sobre.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Assinatura pessoal: crie Config/Local.xcconfig (ignorado pelo Git) com, por exemplo:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// Assim o identificador da sua conta Apple nunca vai para o repositório.
+#include? "Local.xcconfig"

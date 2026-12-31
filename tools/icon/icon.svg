@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Relógio de 24 horas: o arco azul é a noite, o âmbar é o movimento, o ponto é o agora. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#22262B"/>
+      <stop offset="1" stop-color="#0C0D0E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="none" stroke-linecap="round" stroke-width="62">
+    <circle cx="512" cy="512" r="286" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <!-- noite: 22h50 → 6h40 (0h no topo) -->
+    <path d="M 426.4 239.1 A 286 286 0 0 1 793.7 561.7" stroke="#9AA8F5"/>
+    <!-- movimento: 9h30 → 13h20 -->
+    <path d="M 686.1 738.9 A 286 286 0 0 1 414.2 780.7" stroke="#F0B36A"/>
+    <!-- movimento: 17h → 19h -->
+    <path d="M 235.7 586.0 A 286 286 0 0 1 226.0 512.0" stroke="#F0B36A"/>
+  </g>
+  <circle cx="512" cy="512" r="58" fill="#F3F1EC"/>
+</svg>

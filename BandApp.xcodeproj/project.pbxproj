@@ -1,0 +1,525 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0A000000000000000000052 /* BandKit in Frameworks */ = {isa = PBXBuildFile; productRef = B0A000000000000000000051 /* BandKit */; };
+		B0A000000000000000000054 /* BandKit in Frameworks */ = {isa = PBXBuildFile; productRef = B0A000000000000000000053 /* BandKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B0A000000000000000000060 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B0A000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B0A000000000000000000010;
+			remoteInfo = BandApp;
+		};
+		B0A000000000000000000061 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B0A000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B0A000000000000000000010;
+			remoteInfo = BandApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B0A000000000000000000005 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		B0A000000000000000000020 /* BandApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BandApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0A000000000000000000021 /* BandAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BandAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0A000000000000000000022 /* BandAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BandAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B0A000000000000000000033 /* Exceptions for "App" folder in "BandApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Info.plist,
+			);
+			target = B0A000000000000000000010 /* BandApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B0A000000000000000000030 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B0A000000000000000000033 /* Exceptions for "App" folder in "BandApp" target */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B0A000000000000000000031 /* AppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		B0A000000000000000000032 /* AppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AppUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B0A000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0A000000000000000000052 /* BandKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000044 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0A000000000000000000054 /* BandKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000047 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B0A000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				B0A000000000000000000030 /* App */,
+				B0A000000000000000000031 /* AppTests */,
+				B0A000000000000000000032 /* AppUITests */,
+				B0A000000000000000000004 /* Config */,
+				B0A000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B0A000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B0A000000000000000000020 /* BandApp.app */,
+				B0A000000000000000000021 /* BandAppTests.xctest */,
+				B0A000000000000000000022 /* BandAppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B0A000000000000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B0A000000000000000000005 /* App.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B0A000000000000000000010 /* BandApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0A000000000000000000071 /* Build configuration list for PBXNativeTarget "BandApp" */;
+			buildPhases = (
+				B0A000000000000000000040 /* Sources */,
+				B0A000000000000000000041 /* Frameworks */,
+				B0A000000000000000000042 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B0A000000000000000000030 /* App */,
+			);
+			name = BandApp;
+			packageProductDependencies = (
+				B0A000000000000000000051 /* BandKit */,
+			);
+			productName = BandApp;
+			productReference = B0A000000000000000000020 /* BandApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B0A000000000000000000011 /* BandAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0A000000000000000000072 /* Build configuration list for PBXNativeTarget "BandAppTests" */;
+			buildPhases = (
+				B0A000000000000000000043 /* Sources */,
+				B0A000000000000000000044 /* Frameworks */,
+				B0A000000000000000000045 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B0A000000000000000000062 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B0A000000000000000000031 /* AppTests */,
+			);
+			name = BandAppTests;
+			packageProductDependencies = (
+				B0A000000000000000000053 /* BandKit */,
+			);
+			productName = BandAppTests;
+			productReference = B0A000000000000000000021 /* BandAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B0A000000000000000000012 /* BandAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0A000000000000000000073 /* Build configuration list for PBXNativeTarget "BandAppUITests" */;
+			buildPhases = (
+				B0A000000000000000000046 /* Sources */,
+				B0A000000000000000000047 /* Frameworks */,
+				B0A000000000000000000048 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B0A000000000000000000063 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B0A000000000000000000032 /* AppUITests */,
+			);
+			name = BandAppUITests;
+			packageProductDependencies = (
+			);
+			productName = BandAppUITests;
+			productReference = B0A000000000000000000022 /* BandAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B0A000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					B0A000000000000000000010 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					B0A000000000000000000011 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = B0A000000000000000000010;
+					};
+					B0A000000000000000000012 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = B0A000000000000000000010;
+					};
+				};
+			};
+			buildConfigurationList = B0A000000000000000000070 /* Build configuration list for PBXProject "BandApp" */;
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"pt-BR",
+				Base,
+			);
+			mainGroup = B0A000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B0A000000000000000000050 /* XCLocalSwiftPackageReference "Packages/BandKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B0A000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B0A000000000000000000010 /* BandApp */,
+				B0A000000000000000000011 /* BandAppTests */,
+				B0A000000000000000000012 /* BandAppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B0A000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000045 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000048 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B0A000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000043 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0A000000000000000000046 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B0A000000000000000000062 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B0A000000000000000000010 /* BandApp */;
+			targetProxy = B0A000000000000000000060 /* PBXContainerItemProxy */;
+		};
+		B0A000000000000000000063 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B0A000000000000000000010 /* BandApp */;
+			targetProxy = B0A000000000000000000061 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B0A000000000000000000080 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B0A000000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		B0A000000000000000000081 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B0A000000000000000000005 /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B0A000000000000000000082 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B0A000000000000000000083 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B0A000000000000000000084 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BandApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BandApp";
+			};
+			name = Debug;
+		};
+		B0A000000000000000000085 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BandApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BandApp";
+			};
+			name = Release;
+		};
+		B0A000000000000000000086 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = BandApp;
+			};
+			name = Debug;
+		};
+		B0A000000000000000000087 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = BandApp;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B0A000000000000000000070 /* Build configuration list for PBXProject "BandApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0A000000000000000000080 /* Debug */,
+				B0A000000000000000000081 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0A000000000000000000071 /* Build configuration list for PBXNativeTarget "BandApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0A000000000000000000082 /* Debug */,
+				B0A000000000000000000083 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0A000000000000000000072 /* Build configuration list for PBXNativeTarget "BandAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0A000000000000000000084 /* Debug */,
+				B0A000000000000000000085 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0A000000000000000000073 /* Build configuration list for PBXNativeTarget "BandAppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0A000000000000000000086 /* Debug */,
+				B0A000000000000000000087 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B0A000000000000000000050 /* XCLocalSwiftPackageReference "Packages/BandKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/BandKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B0A000000000000000000051 /* BandKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BandKit;
+		};
+		B0A000000000000000000053 /* BandKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BandKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B0A000000000000000000001 /* Project object */;
+}
