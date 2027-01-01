@@ -42,7 +42,8 @@ Atualizado em 01/01/2027 · versão 0.1.0
 | Prévia no navegador | 16 conferências: cenários, cores, toques, teclado, movimento e janelas; todas passaram |
 
 O iPhone da pessoa tem o IPA do commit `ee5d41f`. O IPA com as animações foi entregue em 01/01/2027: é o do commit
-`999b10d`, em que o app é idêntico ao de `a0beefb`.
+`999b10d`, em que o app é idêntico ao de `a0beefb`. Depois dele só mudou o brilho do alto, que agora também aparece
+em Perfil e nas outras telas em lista.
 
 ## O que não foi testado
 

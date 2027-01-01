@@ -344,7 +344,15 @@ struct Page<Content: View>: View {
                 .padding(.bottom, Spacing.extraLarge)
         }
         .environment(\.revealQueue, queue)
-        .background {
+        .pageBackground()
+        .scrollIndicators(.hidden)
+    }
+}
+
+extension View {
+    /// Fundo das telas, com o brilho do alto. As telas em lista usam o mesmo.
+    func pageBackground() -> some View {
+        background {
             ZStack {
                 Palette.background
                 PageGlow()
@@ -352,7 +360,6 @@ struct Page<Content: View>: View {
             // Sem isto o fundo para na borda da rolagem, e a área do título e a das abas ficam em outra cor.
             .ignoresSafeArea()
         }
-        .scrollIndicators(.hidden)
     }
 }
 

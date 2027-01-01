@@ -113,7 +113,7 @@ struct SettingsList<Content: View>: View {
         List { content.listRowBackground(Palette.surface) }
             .environment(\.revealQueue, queue)
             .scrollContentBackground(.hidden)
-            .background(Palette.background)
+            .pageBackground()
     }
 }
 
