@@ -30,6 +30,7 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ### Corrigido
 
 - As fotos automáticas das telas não saem mais repetidas quando o dedo começa em cima de um gráfico.
+- Perfil, Qualidade das medições e Modo demonstração ganharam o brilho do alto que as outras telas já tinham.
 
 ### Pendente
 
