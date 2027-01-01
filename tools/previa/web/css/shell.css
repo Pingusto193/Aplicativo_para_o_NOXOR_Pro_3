@@ -1,0 +1,334 @@
+/* A página em volta: o iPhone, a barra de estado dele e o painel da prévia. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  /* A letra do iPhone ocupa 1,19 vez o tamanho dela quando está em uma linha só. */
+  font: 400 17px/1.193 var(--text-font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Lido em voz alta, sem aparecer. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+
+/* ---- Bancada ---- */
+
+.bench {
+  min-height: 100%;
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 20px;
+}
+
+.slot {
+  --frame: 12px;
+  width: calc((var(--phone-width) + 2 * var(--frame)) * var(--scale, 1));
+  height: calc((var(--phone-height) + 2 * var(--frame)) * var(--scale, 1));
+  margin: 0 auto;
+}
+
+.slot,
+.phone {
+  --phone-width: 402px;
+  --phone-height: 874px;
+  --status: 62px;
+  /* A faixa do gesto de voltar ao início, no pé da tela. */
+  --home: 34px;
+}
+
+.slot[data-device='small'],
+.slot[data-device='small'] .phone {
+  --phone-width: 375px;
+  --phone-height: 667px;
+  --status: 20px;
+  --home: 0px;
+}
+
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: content-box;
+  width: var(--phone-width);
+  height: var(--phone-height);
+  overflow: hidden;
+  border: var(--frame) solid #08090a;
+  border-radius: 66px;
+  background: var(--background);
+  color: var(--text);
+  box-shadow: 0 0 0 1px #3c3f42, 0 24px 60px rgb(0 0 0 / 0.28);
+  transform: scale(var(--scale, 1));
+  transform-origin: 0 0;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-device='small'] .phone {
+  border-radius: 26px;
+}
+
+/* ---- Barra de estado ---- */
+
+.status-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: var(--status);
+  pointer-events: none;
+  font-weight: 600;
+}
+
+.status-bar .time {
+  position: absolute;
+  left: 74px;
+  top: 33px;
+  transform: translate(-50%, -50%);
+}
+
+.status-bar .radios {
+  position: absolute;
+  right: 36px;
+  top: 33px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+
+.status-bar .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.island {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 124px;
+  height: 36px;
+  border-radius: 18px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+[data-device='small'] .island {
+  display: none;
+}
+
+[data-device='small'] .status-bar {
+  font-size: 12px;
+}
+
+[data-device='small'] .status-bar .time {
+  left: 50%;
+  top: 10px;
+}
+
+[data-device='small'] .status-bar .radios {
+  right: 8px;
+  top: 10px;
+  gap: 4px;
+}
+
+[data-device='small'] .status-bar .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---- Painel ---- */
+
+.panel {
+  display: grid;
+  gap: 18px;
+  font-size: 15px;
+}
+
+aside.panel {
+  width: 300px;
+  justify-self: center;
+}
+
+.panel h2 {
+  font: 600 20px/1.2 var(--title-font);
+  font-stretch: 125%;
+}
+
+.panel .lead,
+.panel .hint {
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field > span {
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.select .icon {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  margin-top: -9px;
+  width: 18px;
+  height: 18px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+.panel .action {
+  padding-block: 12px;
+  font-size: 15px;
+}
+
+.notice {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--inner-radius);
+  background: var(--demo);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notice button {
+  justify-self: start;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 680px) {
+  .bench {
+    grid-template-columns: auto 300px;
+    gap: 44px;
+  }
+}
+
+/* No próprio celular, a prévia ocupa a tela inteira, sem moldura em volta. */
+@media (max-width: 479px) {
+  .bench {
+    display: block;
+    height: 100%;
+    padding: 0;
+  }
+
+  .slot,
+  .phone,
+  .slot[data-device='small'],
+  .slot[data-device='small'] .phone {
+    --phone-width: 100%;
+    --phone-height: 100%;
+    --status: env(safe-area-inset-top, 0px);
+    --home: env(safe-area-inset-bottom, 0px);
+    --frame: 0px;
+  }
+
+  .slot,
+  .phone {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .status-bar,
+  aside.panel {
+    display: none;
+  }
+}
+
+@media (min-width: 480px) {
+  .only-narrow {
+    display: none;
+  }
+}

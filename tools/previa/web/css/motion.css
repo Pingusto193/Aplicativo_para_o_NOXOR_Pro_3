@@ -1,0 +1,299 @@
+/* Entradas, esperas e respostas ao dedo. As curvas e os tempos vêm de js/motion.js. */
+
+/* ---- Entrada dos blocos ---- */
+
+/* Nunca zero: o que some de vez deixa de existir para o leitor de tela. */
+.reveal {
+  opacity: 0.01;
+  transition: opacity var(--gentle-time) ease, transform var(--entrance-time) var(--entrance);
+}
+
+.reveal.rise {
+  transform: translateY(30px) scale(0.95);
+}
+
+.reveal.slide {
+  transform: translateX(22px);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.queued {
+  transition:
+    opacity var(--gentle-time) ease calc(120ms + var(--order) * 55ms),
+    transform var(--entrance-time) var(--entrance) calc(120ms + var(--order) * 55ms);
+}
+
+.reveal:not(.is-in) .queued {
+  opacity: 0.01;
+  transform: translateY(16px);
+}
+
+/* O símbolo dá um pulo quando o bloco entra. */
+.reveal.is-in .bounces {
+  animation: bounce 620ms var(--press) 90ms backwards;
+}
+
+@keyframes bounce {
+  0% { transform: scale(0.7); }
+  45% { transform: scale(1.22); }
+  100% { transform: none; }
+}
+
+/* ---- Números que giram ---- */
+
+.wheels {
+  transition: opacity var(--gentle-time) ease;
+}
+
+.wheel {
+  position: relative;
+  display: inline-block;
+  /* A folga dos lados evita cortar a ponta dos algarismos. */
+  margin: 0 -0.06em;
+  padding: 0 0.06em;
+  font-variant-numeric: tabular-nums;
+  /* Os algarismos entram e saem esmaecendo. A máscara não muda a linha de base do número. */
+  mask-image: linear-gradient(transparent 2%, #000 17%, #000 83%, transparent 98%);
+}
+
+.wheel::before {
+  content: '0';
+  visibility: hidden;
+}
+
+.reel {
+  position: absolute;
+  inset: 0 auto auto 0.06em;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform var(--draw-time) var(--draw);
+}
+
+.is-live .reel {
+  transition: transform var(--standard-time) var(--standard);
+}
+
+.reel span {
+  display: block;
+}
+
+.reveal:not(.is-in) .reel {
+  transform: none;
+}
+
+.reveal:not(.is-in) .wheels {
+  opacity: 0.01;
+}
+
+/* ---- Resposta ao dedo ---- */
+
+.press {
+  transition: transform var(--press-time) var(--press), opacity var(--gentle-time) ease;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.965);
+  opacity: 0.85;
+}
+
+/* ---- Espera ---- */
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  color: var(--accent);
+}
+
+.spinner line {
+  stroke: currentColor;
+  stroke-linecap: round;
+  animation: comet 1.2s linear infinite;
+  animation-delay: calc(var(--place) * 1.2s - 1.2s);
+}
+
+@keyframes comet {
+  0% { opacity: 1; }
+  15% { opacity: 0.72; }
+  35% { opacity: 0.45; }
+  60% { opacity: 0.24; }
+  100% { opacity: 0.14; }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 10%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: glint 1.5s linear infinite;
+}
+
+@keyframes glint {
+  to { transform: translateX(130%); }
+}
+
+.skeleton-comet {
+  transform-origin: center;
+  animation: turn 1.4s linear infinite;
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+.works {
+  animation: work 1.1s ease-in-out infinite;
+}
+
+@keyframes work {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.icon.turns {
+  animation: turn 1.3s linear infinite;
+}
+
+/* ---- Ondas de quando algo chega ---- */
+
+.ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ripple.is-out {
+  animation: ripple 1s cubic-bezier(0.2, 0.6, 0.35, 1) var(--ripple-delay, 0ms) 2;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* ---- Radar da busca ---- */
+
+.radar {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.radar .wave {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  opacity: 0;
+  animation: radar 2.6s linear infinite;
+  animation-delay: calc(var(--wave) * -0.867s);
+}
+
+@keyframes radar {
+  0% { transform: scale(0.33); opacity: 0; }
+  16% { opacity: 0.6; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+.radar .core {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.radar .core .icon {
+  animation: work 1.6s ease-in-out infinite;
+}
+
+/* ---- Dados andando entre a pulseira e o iPhone ---- */
+
+.flow .dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: travel 1.5s linear infinite;
+  animation-delay: calc(var(--dot) * -0.3s);
+}
+
+.flow.receives .dot {
+  animation-direction: reverse;
+}
+
+@keyframes travel {
+  0% { left: 0; transform: scale(0.35); opacity: 0.25; }
+  50% { left: 50%; transform: scale(1); opacity: 1; }
+  100% { left: 100%; transform: scale(0.35); opacity: 0.25; }
+}
+
+.flow .closed {
+  transform: scaleX(0.02);
+  transition: transform var(--grow-time) var(--grow);
+}
+
+.flow.is-closed .closed {
+  transform: none;
+}
+
+.pops {
+  animation: pop var(--grow-time) var(--grow) backwards;
+}
+
+@keyframes pop {
+  from { transform: scale(0.2); opacity: 0; }
+}
+
+.fades {
+  animation: fade 300ms ease backwards;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+/* ---- Menos movimento ---- */
+
+/* Sem deslocar nem crescer: só um aparecer curto. Os indicadores de espera continuam girando, como os do
+   próprio sistema. */
+[data-motion='reduced'] .reveal,
+[data-motion='reduced'] .queued {
+  transform: none !important;
+  transition: opacity 250ms ease;
+}
+
+[data-motion='reduced'] :is(.reel, .press, .segments::before, .tab-bar::before, .strip-mark, .night i, .flow .closed, .level span) {
+  transition: none !important;
+}
+
+[data-motion='reduced'] :is(.bounces, .pops, .ripple, .radar .wave, .radar .icon, .flow .dot, .shimmer::after, .works, .skeleton-comet) {
+  animation: none !important;
+}
+
+[data-motion='reduced'] .radar .wave {
+  opacity: 0.25;
+  transform: scale(calc(0.5 + var(--wave) * 0.2));
+}
+
+.is-resetting,
+.is-resetting * {
+  transition: none !important;
+  animation: none !important;
+}

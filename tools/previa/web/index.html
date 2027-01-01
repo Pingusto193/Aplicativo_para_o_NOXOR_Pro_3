@@ -2,20 +2,29 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prévia do app no navegador</title>
-<link rel="stylesheet" href="estilo.css">
+<title>Prévia do app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/pieces.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/motion.css">
+<script type="module" src="js/main.js"></script>
 </head>
-<body data-tema="escuro">
-<div class="moldura">
-  <div class="telefone" id="telefone">
-    <div class="ilha" aria-hidden="true"></div>
-    <div class="faixa-demo" id="faixa"></div>
-    <main class="tela" id="tela" aria-live="polite"></main>
-    <nav class="abas" id="abas" aria-label="Abas do app"></nav>
+<body class="app-colors">
+<main class="bench">
+  <div class="slot" id="vaga" data-device="large">
+    <div class="phone app-colors" id="telefone" data-appearance="dark">
+      <div class="banner-host" id="faixa"></div>
+      <div class="stage" id="palco"></div>
+      <div id="folhas"></div>
+      <div class="status-bar" id="estado" aria-hidden="true"></div>
+    </div>
   </div>
-  <p class="legenda">Prévia no navegador · tela de iPhone 390 × 844 · dados fictícios</p>
-</div>
-<script src="app.js"></script>
+  <aside class="panel" id="painel" aria-label="Ajustes da prévia"></aside>
+</main>
+<noscript>A prévia precisa de JavaScript ligado no navegador.</noscript>
 </body>
 </html>

@@ -1,0 +1,106 @@
+/* As mesmas cores, medidas e letras de App/DesignSystem. Nenhuma tela define cor própria. */
+
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('../fontes/mona-sans.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fontes/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* A letra do iPhone só existe em aparelhos da Apple. Nos outros, a Inter é a mais parecida. */
+  --text-font: -apple-system, 'Inter', 'Segoe UI', sans-serif;
+  /* Títulos na largura expandida, a voz de instrumento do app. */
+  --title-font: 'Mona Sans', -apple-system, 'Segoe UI', sans-serif;
+
+  --tiny: 4px;
+  --small: 8px;
+  --medium: 12px;
+  --regular: 16px;
+  --large: 20px;
+  --extra-large: 28px;
+  --page: 18px;
+
+  --card-radius: 22px;
+  --inner-radius: 14px;
+}
+
+.app-colors {
+  --background: #f3f1ec;
+  --surface: #ffffff;
+  --raised: #eceae4;
+  --hairline: rgb(22 24 26 / 0.09);
+  --demo: #e4d9c2;
+
+  --text: #16181a;
+  --secondary: #5b5c59;
+  --tertiary: #686964;
+
+  --accent: #1f6b5c;
+  --on-accent: #ffffff;
+
+  --sleep: #5167c4;
+  --heart: #c4312a;
+  --variability: #04785c;
+  --activity: #c78328;
+  --stress: #7f398a;
+  --oxygen: #3691ba;
+
+  --stage-rem: #9aa6e7;
+  --stage-light: #5e69cb;
+  --stage-deep: #303482;
+  --stage-awake: #8d8676;
+
+  --positive: #1b7f4d;
+  --caution: #9a5b00;
+  --critical: #b3261e;
+
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-edge: rgb(22 24 26 / 0.1);
+  --glass-selected: rgb(22 24 26 / 0.09);
+  color-scheme: light;
+}
+
+.app-colors[data-appearance='dark'] {
+  --background: #0c0d0e;
+  --surface: #17191b;
+  --raised: #24282b;
+  --hairline: rgb(243 241 236 / 0.09);
+  --demo: #3a2f1c;
+
+  --text: #f3f1ec;
+  --secondary: #a8a69f;
+  --tertiary: #8b8a83;
+
+  --accent: #8fd6c2;
+  --on-accent: #0c1512;
+
+  --sleep: #9292f1;
+  --heart: #df576c;
+  --variability: #2cb4a3;
+  --activity: #cb9142;
+  --stress: #a562b0;
+  --oxygen: #43aad9;
+
+  --stage-rem: #bcbff4;
+  --stage-light: #8a8fe4;
+  --stage-deep: #5b5bc8;
+  --stage-awake: #bdb6a6;
+
+  --positive: #5cc48f;
+  --caution: #e5a13a;
+  --critical: #ef6a5f;
+
+  --glass: rgb(32 35 37 / 0.72);
+  --glass-edge: rgb(243 241 236 / 0.12);
+  --glass-selected: rgb(243 241 236 / 0.16);
+  color-scheme: dark;
+}

@@ -4,4 +4,6 @@
 # os arquivos já vão junto com o projeto.
 set -euo pipefail
 cd "$(dirname "$0")"
-swift run -c release previa-dados web/dados
+config=../../Config/App.xcconfig
+ler() { sed -n "s/^$1 *= *//p" "$config"; }
+swift run -c release previa-dados web/dados "$(ler APP_DISPLAY_NAME)" "$(ler MARKETING_VERSION)"

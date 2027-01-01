@@ -1,0 +1,315 @@
+/* Gráficos: as formas são desenhadas em js/charts; aqui ficam os traços e as letras. */
+
+.plot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.axis {
+  fill: var(--secondary);
+  font: 400 11px var(--text-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-line {
+  stroke: var(--hairline);
+}
+
+.guide {
+  stroke: var(--tertiary);
+  opacity: 0.6;
+}
+
+.dashed {
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.trace {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.link {
+  stroke: color-mix(in srgb, var(--tertiary) 35%, transparent);
+  stroke-width: 1.5;
+}
+
+.mark {
+  transition: opacity 180ms ease;
+}
+
+.mark.is-dimmed {
+  opacity: 0.35;
+}
+
+.mark .band {
+  opacity: 0.32;
+}
+
+.touchable {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.chart-with-legend {
+  display: grid;
+  gap: var(--medium);
+}
+
+.legend-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+/* ---- Marcas de legenda ---- */
+
+.key {
+  flex: none;
+  display: inline-block;
+  background: currentColor;
+}
+
+.key.line { width: 14px; height: 2.5px; border-radius: 2px; }
+.key.bar { width: 5px; height: 13px; border-radius: 3px; }
+.key.arc { width: 14px; height: 7px; border-radius: 4px; }
+.key.dot { width: 9px; height: 9px; border-radius: 50%; }
+
+.key.dashes {
+  width: 15px;
+  height: 1.5px;
+  background: linear-gradient(90deg, currentColor 6px, transparent 6px 9px, currentColor 9px);
+}
+
+/* ---- Mostrador ---- */
+
+.dial-section {
+  padding: var(--small) 0;
+}
+
+/* Ao sair pelo alto da tela, o mostrador recua e escurece, como no app. */
+@supports (animation-timeline: view()) {
+  .sinks {
+    animation: sink linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+
+  @keyframes sink {
+    to { transform: scale(0.88) translateY(40px); opacity: 0.35; }
+  }
+
+  [data-motion='reduced'] .sinks {
+    animation: none;
+  }
+}
+
+.dial-holder {
+  position: relative;
+  max-width: 380px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 0 2px;
+  border-radius: 50%;
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dial .track {
+  stroke: var(--raised);
+}
+
+.hour {
+  fill: var(--secondary);
+  font: 500 11px var(--text-font);
+}
+
+.hour-tick {
+  stroke: color-mix(in srgb, var(--tertiary) 55%, transparent);
+}
+
+.hour-base {
+  fill: var(--tertiary);
+}
+
+.hand rect {
+  fill: var(--text);
+}
+
+.hand-wave {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hand-wave.is-out {
+  animation: ripple 1s cubic-bezier(0.2, 0.6, 0.35, 1) 1.2s 2;
+}
+
+[data-motion='reduced'] .hand-wave {
+  animation: none;
+}
+
+.pointer {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.pointer.is-shown {
+  opacity: 1;
+}
+
+.pointer line {
+  stroke: color-mix(in srgb, var(--text) 85%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.pointer circle {
+  fill: var(--text);
+}
+
+.dial-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.dial-center .caption:first-child {
+  font-weight: 500;
+}
+
+.dial-center .line {
+  gap: 3px;
+}
+
+.dial-center .rolling {
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.dial-center .unit {
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.dial-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--small);
+  margin-top: var(--regular);
+}
+
+.legend-item {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: 15px;
+}
+
+.legend-item .caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Medidores ---- */
+
+.goal-ring {
+  display: block;
+  flex: none;
+}
+
+.level-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.level-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.stage-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.stage-bar span {
+  flex-basis: 0;
+}
+
+/* ---- Hipnograma ---- */
+
+.hypnogram {
+  display: grid;
+  gap: var(--medium);
+}
+
+.block-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--small);
+  min-height: 18px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.block-reading b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.block-reading .hint {
+  color: var(--tertiary);
+}
+
+.lanes {
+  display: flex;
+}
+
+.lanes .names {
+  flex: none;
+  width: 70px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.lanes .names span {
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+.lanes .plot {
+  flex: 1;
+  min-width: 0;
+}
