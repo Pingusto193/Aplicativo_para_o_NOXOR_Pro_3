@@ -45,7 +45,9 @@ struct DiagnosticsView: View {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 Text("Conexão").font(Typography.section)
                 VStack(alignment: .leading, spacing: 3) {
-                    StatusLabel(text: presentation.title, symbol: presentation.symbol, tone: presentation.tone)
+                    StatusLabel(
+                        text: presentation.title, symbol: presentation.symbol, tone: presentation.tone,
+                        isWorking: presentation.isWorking)
                     Text(presentation.detail).font(.footnote).foregroundStyle(Palette.secondaryText)
                 }
                 if let identity = band.identity {

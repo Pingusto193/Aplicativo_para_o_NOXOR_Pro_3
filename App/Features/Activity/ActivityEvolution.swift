@@ -34,6 +34,8 @@ struct ActivityEvolution: View {
                 } else {
                     card(history)
                 }
+            } else {
+                SkeletonCards(190)
             }
         }
         .task(
@@ -43,8 +45,10 @@ struct ActivityEvolution: View {
             let loaded = try? await source.builder.activity(
                 period: period, endingAt: model.today, goals: settings.goals)
             guard !Task.isCancelled else { return }
-            selection = nil
-            withAnimation(Motion.gentle) { history = loaded }
+            withAnimation(Motion.standard) {
+                selection = nil
+                history = loaded
+            }
         }
     }
 

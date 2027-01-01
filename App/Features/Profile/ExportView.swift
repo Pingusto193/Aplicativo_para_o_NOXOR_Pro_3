@@ -72,10 +72,11 @@ struct ExportView: View {
 
     private func formatRow(_ option: HealthExporter.Format) -> some View {
         Button {
-            format = option
+            withAnimation(Motion.standard) { format = option }
         } label: {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: format == option ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
                     .foregroundStyle(format == option ? Palette.accent : Palette.tertiaryText)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option == .csv ? "Planilha (CSV)" : "Dados completos (JSON)")
@@ -99,22 +100,27 @@ struct ExportView: View {
     @ViewBuilder private var action: some View {
         switch phase {
         case .ready(let url):
+            FileReady(name: url.lastPathComponent)
             ShareLink(item: url) { Text("Compartilhar arquivo") }
                 .buttonStyle(.primaryAction)
                 .accessibilityIdentifier("compartilhar-arquivo")
-            Text(url.lastPathComponent)
-                .font(.footnote.monospaced())
-                .foregroundStyle(Palette.secondaryText)
+                .transition(.opacity)
         case .idle, .exporting, .failed:
             if phase == .failed {
                 StatusLabel(
                     text: "Não foi possível criar o arquivo. Verifique o espaço livre e tente de novo.",
                     symbol: "exclamationmark.triangle.fill", tone: .caution)
             }
-            Button(phase == .exporting ? "Gerando…" : "Gerar arquivo") { Task { await export() } }
-                .buttonStyle(.primaryAction)
-                .disabled(phase == .exporting || range == nil)
-                .accessibilityIdentifier("gerar-arquivo")
+            Button {
+                Task { await export() }
+            } label: {
+                BusyLabel(
+                    title: phase == .exporting ? "Gerando…" : "Gerar arquivo", isBusy: phase == .exporting)
+            }
+            .buttonStyle(.primaryAction)
+            .disabled(phase == .exporting || range == nil)
+            .accessibilityIdentifier("gerar-arquivo")
+            .transition(.opacity)
             if statistics != nil, range == nil {
                 Text("Ainda não há medições para exportar.")
                     .font(.footnote)
@@ -132,17 +138,43 @@ struct ExportView: View {
     private func export() async {
         guard let range else { return }
         phase = .exporting
+        let result: Phase
         do {
             let url = try await HealthExporter(store: source.provider.store).export(
                 format, in: range, to: Self.folder, now: source.clock.now(), timeZone: source.clock.timeZone())
-            phase = .ready(url)
+            result = .ready(url)
         } catch {
-            phase = .failed
+            result = .failed
         }
+        withAnimation(Motion.standard) { phase = result }
     }
 
     private func reset() {
         try? FileManager.default.removeItem(at: Self.folder)
         if phase != .exporting { phase = .idle }
+    }
+}
+
+/// Aviso de que o arquivo saiu, com o nome dele.
+private struct FileReady: View {
+    let name: String
+    @State private var hasAppeared = false
+
+    var body: some View {
+        HStack(spacing: Spacing.medium) {
+            Image(systemName: "checkmark.circle.fill")
+                .symbolEffect(.bounce, value: hasAppeared)
+                .font(.title2)
+                .foregroundStyle(Palette.positive)
+                .background { Ripple(isActive: hasAppeared, color: Palette.positive) }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Arquivo pronto").font(.subheadline.weight(.semibold))
+                Text(name).font(.footnote.monospaced()).foregroundStyle(Palette.secondaryText)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .transition(.scale(scale: 0.9).combined(with: .opacity))
+        .onAppear { hasAppeared = true }
     }
 }

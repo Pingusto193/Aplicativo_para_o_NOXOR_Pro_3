@@ -5,12 +5,15 @@ import SwiftUI
 struct DemoView: View {
     @Environment(AppModel.self) private var model
     @Environment(DataSource.self) private var source
+    /// O cenário que está sendo montado.
+    @State private var chosen: DemoScenario?
 
     var body: some View {
         SettingsList {
             Section {
                 ForEach(DemoScenario.allCases) { scenario in
                     Button {
+                        chosen = scenario
                         Task { await model.startDemo(scenario) }
                     } label: {
                         row(scenario)
@@ -39,6 +42,7 @@ struct DemoView: View {
     private func row(_ scenario: DemoScenario) -> some View {
         HStack(spacing: Spacing.medium) {
             Image(systemName: scenario.symbolName)
+                .bouncesOnReveal()
                 .foregroundStyle(Palette.secondaryText)
                 .frame(width: 26)
                 .accessibilityHidden(true)
@@ -47,7 +51,9 @@ struct DemoView: View {
                 Text(scenario.summary).font(.footnote).foregroundStyle(Palette.secondaryText)
             }
             Spacer(minLength: Spacing.small)
-            if source.scenario == scenario {
+            if model.isPreparingDemo, chosen == scenario {
+                DaySpinner(size: 20)
+            } else if source.scenario == scenario {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.accent)
@@ -56,5 +62,6 @@ struct DemoView: View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+        .reveal(.slide)
     }
 }

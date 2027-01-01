@@ -7,9 +7,13 @@ struct LiveHeartRateView: View {
     @Environment(BandController.self) private var band
     @Environment(DataSource.self) private var source
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isConnected: Bool { band.session != nil }
+
+    /// Ritmo das batidas na tela. Fora do pulso, o último valor continua escrito, mas nada bate.
+    private var measuredRate: Int? {
+        band.live?.phase == .measuring ? band.live?.value : nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -17,17 +21,19 @@ struct LiveHeartRateView: View {
                 if source.isDemo {
                     StatusLabel(text: "Valores simulados", symbol: "theatermasks.fill", tone: .caution)
                 }
-                Spacer(minLength: 0)
-                pulse
+                // Os espaços cedem primeiro e o coração depois: em telas pequenas ele encolhe e nada sai da tela.
+                Spacer(minLength: 0).layoutPriority(-1)
+                BeatingHeart(isActive: band.live?.isActive == true) { measuredRate }
                 reading
-                trail
-                Spacer(minLength: 0)
+                LiveTrail(values: band.live?.trail ?? []).frame(height: 64)
+                Spacer(minLength: 0).layoutPriority(-1)
                 message
                 action
             }
             .frame(maxWidth: .infinity)
             .padding(Spacing.large)
             .background(Palette.background)
+            .animation(Motion.standard, value: band.live?.phase)
             .navigationTitle("Frequência cardíaca")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -39,22 +45,12 @@ struct LiveHeartRateView: View {
         .onDisappear { band.stopLiveHeartRate() }
     }
 
-    private var isMeasuring: Bool { band.live?.phase == .measuring }
-
-    private var pulse: some View {
-        Image(systemName: "heart.fill")
-            .font(.system(size: 54))
-            .foregroundStyle(Palette.heart)
-            .symbolEffect(.pulse, options: .repeating, isActive: isMeasuring && !reduceMotion)
-            .accessibilityHidden(true)
-    }
-
     private var reading: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(band.live?.value.map(String.init) ?? "–")
                 .font(.system(size: 84, weight: .semibold))
                 .contentTransition(.numericText())
-                .animation(Motion.gentle, value: band.live?.value)
+                .animation(Motion.standard, value: band.live?.value)
             Text("bpm").font(.title3).foregroundStyle(Palette.secondaryText)
         }
         .accessibilityElement(children: .combine)
@@ -62,32 +58,12 @@ struct LiveHeartRateView: View {
         .accessibilityIdentifier("fc-ao-vivo")
     }
 
-    private var trail: some View {
-        Canvas { context, size in
-            let values = band.live?.trail ?? []
-            guard values.count > 1, let low = values.min(), let high = values.max() else { return }
-            let span = CGFloat(max(12, high - low))
-            let base = CGFloat(low + high) / 2 - span / 2
-            var line = Path()
-            line.addLines(
-                values.enumerated().map { index, value in
-                    CGPoint(
-                        x: size.width * CGFloat(index) / CGFloat(max(1, values.count - 1)),
-                        y: 3 + (size.height - 6) * (1 - (CGFloat(value) - base) / span))
-                })
-            context.stroke(
-                line, with: .color(Palette.heart),
-                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-        }
-        .frame(height: 64)
-        .accessibilityHidden(true)
-    }
-
     private var message: some View {
         Text(messageText)
             .font(.subheadline)
             .foregroundStyle(Palette.secondaryText)
             .multilineTextAlignment(.center)
+            .contentTransition(.opacity)
             .frame(minHeight: 44)
     }
 

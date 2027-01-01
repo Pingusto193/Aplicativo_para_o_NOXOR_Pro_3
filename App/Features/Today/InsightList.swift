@@ -8,9 +8,9 @@ struct InsightList: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
-                ForEach(insights) { insight in
-                    if insight.id != insights.first?.id { Divided() }
-                    row(insight)
+                ForEach(Array(insights.enumerated()), id: \.element.id) { index, insight in
+                    if index > 0 { Divided() }
+                    row(insight).cascade(index)
                 }
             }
         }
@@ -19,6 +19,7 @@ struct InsightList: View {
     private func row(_ insight: Insight) -> some View {
         HStack(alignment: .top, spacing: Spacing.medium) {
             Image(systemName: insight.topic.symbol)
+                .bouncesOnReveal()
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(insight.topic.color)
                 .frame(width: 20)

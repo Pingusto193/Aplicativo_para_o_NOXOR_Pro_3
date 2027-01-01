@@ -3,7 +3,8 @@ import BandCore
 import BandDashboard
 import SwiftUI
 
-/// Minigráfico de linha dos cartões, sem eixos: mostra a forma, não os valores.
+/// Minigráfico de linha dos cartões, sem eixos: mostra a forma, não os valores. A linha se traça quando o
+/// cartão entra na tela.
 struct Sparkline: View {
     /// Trechos contínuos em coordenadas de 0 a 1 (y cresce para cima).
     private let segments: [[CGPoint]]
@@ -47,36 +48,17 @@ struct Sparkline: View {
     }
 
     var body: some View {
-        Canvas { context, size in
-            let inset: CGFloat = 4
-            let width = size.width - inset * 2
-            let height = size.height - inset * 2
-            func place(_ point: CGPoint) -> CGPoint {
-                CGPoint(x: inset + point.x * width, y: inset + (1 - point.y) * height)
-            }
-            for segment in segments {
-                var line = Path()
-                line.addLines(segment.map(place))
-                context.stroke(
-                    line, with: .color(color),
-                    style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            }
-            if let last = segments.last?.last.map(place) {
-                context.fill(
-                    Path(ellipseIn: CGRect(x: last.x - 6, y: last.y - 6, width: 12, height: 12)),
-                    with: .color(Palette.surface))
-                context.fill(
-                    Path(ellipseIn: CGRect(x: last.x - 4, y: last.y - 4, width: 8, height: 8)),
-                    with: .color(color))
-            }
+        Drawing { progress in
+            TracedLine(segments: segments, color: color, progress: progress)
         }
         .accessibilityHidden(true)
     }
 }
 
-/// Barras de mínima a máxima por hora (SpO₂) ou de zero ao valor (estresse).
+/// Barras de mínima a máxima por hora (SpO₂) ou de zero ao valor (estresse). Crescem uma depois da outra.
 struct MiniBars: View {
-    struct Bar: Hashable {
+    nonisolated struct Bar: Sendable {
+        /// De 0 a 1 na horizontal.
         let position: Double
         let low: Double
         let high: Double
@@ -102,26 +84,50 @@ struct MiniBars: View {
             bars: hours.map { hour, items -> Bar in
                 let total = items.reduce(0.0) { $0 + $1.value }
                 return Bar(position: (Double(hour) + 0.5) / 24, low: 0, high: total / Double(items.count))
-            }, domain: 0...100, width: 4, color: Palette.stress)
+            }.sorted { $0.position < $1.position }, domain: 0...100, width: 4, color: Palette.stress)
     }
 
     var body: some View {
-        Canvas { context, size in
-            func y(_ value: Double) -> CGFloat {
-                let clamped = min(domain.upperBound, max(domain.lowerBound, value))
-                let fraction = (clamped - domain.lowerBound) / (domain.upperBound - domain.lowerBound)
-                return size.height * CGFloat(1 - fraction)
-            }
-            for bar in bars {
-                let top = y(bar.high)
-                let height = max(width, y(bar.low) - top)
-                let rect = CGRect(
-                    x: CGFloat(bar.position) * size.width - width / 2, y: min(top, size.height - height),
-                    width: width, height: height)
-                context.fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(color))
-            }
+        Drawing(animation: Motion.queue) { progress in
+            GrowingBars(bars: bars, domain: domain, width: width, progress: progress).fill(color)
         }
         .accessibilityHidden(true)
+    }
+}
+
+private nonisolated struct GrowingBars: Shape {
+    let bars: [MiniBars.Bar]
+    let domain: ClosedRange<Double>
+    let width: CGFloat
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for (index, bar) in bars.enumerated() {
+            let growth = CGFloat(Motion.cascade(progress, item: index, of: bars.count))
+            guard growth > 0 else { continue }
+            let top = y(bar.high, in: rect)
+            let full = max(width, y(bar.low, in: rect) - top)
+            // A barra cresce a partir da sua base, que pode não ser o zero.
+            let base = min(top, rect.maxY - full) + full
+            let height = full * growth
+            let column = CGRect(
+                x: rect.minX + CGFloat(bar.position) * rect.width - width / 2, y: base - height, width: width,
+                height: height)
+            path.addRoundedRect(in: column, cornerSize: CGSize(width: width / 2, height: min(width, height) / 2))
+        }
+        return path
+    }
+
+    private func y(_ value: Double, in rect: CGRect) -> CGFloat {
+        let clamped = min(domain.upperBound, max(domain.lowerBound, value))
+        let fraction = (clamped - domain.lowerBound) / (domain.upperBound - domain.lowerBound)
+        return rect.minY + rect.height * CGFloat(1 - fraction)
     }
 }
 
@@ -131,58 +137,90 @@ struct GoalRing: View {
     let color: Color
     var lineWidth: CGFloat = 8
 
-    @State private var shown = 0.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var turn: CGFloat { CGFloat(min(1, max(0, fraction))) }
 
     var body: some View {
         ZStack {
             Circle().stroke(color.opacity(0.2), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: min(1, shown))
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            Drawing { progress in
+                Circle()
+                    .trim(from: 0, to: turn * CGFloat(progress))
+                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    // Sem passos, a ponta redonda deixaria um ponto no alto do anel.
+                    .opacity(turn > 0 && progress > 0 ? 1 : 0)
+            }
+            .animation(Motion.grow, value: fraction)
         }
         .padding(lineWidth / 2)
-        .onChange(of: fraction, initial: true) { _, value in
-            if reduceMotion { shown = value } else { withAnimation(.easeOut(duration: 0.8)) { shown = value } }
-        }
         .accessibilityHidden(true)
     }
 }
 
-/// Um sinal contra a faixa habitual da própria pessoa.
+/// Quanto já foi reunido de um total. Não é uma espera: enche uma vez e para.
+struct LevelBar: View {
+    let fraction: Double
+    let color: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.raised)
+                Drawing(animation: Motion.grow) { progress in
+                    Capsule()
+                        .fill(color)
+                        .frame(width: max(0, proxy.size.width * CGFloat(min(1, max(0, fraction)) * progress)))
+                }
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Um sinal contra a faixa habitual da própria pessoa. O marcador parte do centro da faixa e corre até o valor.
 struct BaselineGauge: View {
     let standing: SignalStanding
     let color: Color
 
     var body: some View {
-        Canvas { context, size in
+        GeometryReader { proxy in
             let range = standing.baseline.typicalRange
-            let half = (range.upperBound - range.lowerBound) / 2
-            // Metade da largura mostra a faixa habitual; valores extremos encostam na borda.
-            let domain = (standing.baseline.center - half * 2.4)...(standing.baseline.center + half * 2.4)
-            func x(_ value: Double) -> CGFloat {
-                let clamped = min(domain.upperBound, max(domain.lowerBound, value))
-                let fraction = (clamped - domain.lowerBound) / (domain.upperBound - domain.lowerBound)
-                return 7 + (size.width - 14) * CGFloat(fraction)
+            let low = position(range.lowerBound, in: proxy.size.width)
+            let high = position(range.upperBound, in: proxy.size.width)
+            let value = position(standing.value, in: proxy.size.width)
+            let middle = (low + high) / 2
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.raised).frame(height: 6)
+                Drawing(animation: Motion.grow) { progress in
+                    let band = (high - low) * CGFloat(progress)
+                    let marker = middle + (value - middle) * CGFloat(progress)
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(color.opacity(0.4))
+                            .frame(width: max(0, band), height: 6)
+                            .offset(x: middle - band / 2)
+                        Circle()
+                            .fill(color)
+                            .frame(width: 10, height: 10)
+                            .padding(2)
+                            .background(Palette.surface, in: .circle)
+                            .offset(x: marker - 7)
+                    }
+                }
             }
-            let middle = size.height / 2
-            context.fill(
-                Path(roundedRect: CGRect(x: 0, y: middle - 3, width: size.width, height: 6), cornerRadius: 3),
-                with: .color(Palette.raised))
-            let band = CGRect(
-                x: x(range.lowerBound), y: middle - 3, width: x(range.upperBound) - x(range.lowerBound), height: 6)
-            context.fill(Path(roundedRect: band, cornerRadius: 3), with: .color(color.opacity(0.4)))
-            let marker = CGPoint(x: x(standing.value), y: middle)
-            context.fill(
-                Path(ellipseIn: CGRect(x: marker.x - 7, y: marker.y - 7, width: 14, height: 14)),
-                with: .color(Palette.surface))
-            context.fill(
-                Path(ellipseIn: CGRect(x: marker.x - 5, y: marker.y - 5, width: 10, height: 10)),
-                with: .color(color))
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
         }
         .frame(height: 16)
         .accessibilityHidden(true)
+    }
+
+    /// Metade da largura mostra a faixa habitual; valores extremos encostam na borda.
+    private func position(_ value: Double, in width: CGFloat) -> CGFloat {
+        let range = standing.baseline.typicalRange
+        let reach = (range.upperBound - range.lowerBound) * 1.2
+        let fraction = (value - standing.baseline.center + reach) / (reach * 2)
+        return 7 + (width - 14) * CGFloat(min(1, max(0, fraction)))
     }
 }
 
@@ -212,6 +250,7 @@ struct StageBar: View {
             .clipShape(.capsule)
         }
         .frame(height: 8)
+        .drawnFromLeading(id: session.id)
         .accessibilityHidden(true)
     }
 }

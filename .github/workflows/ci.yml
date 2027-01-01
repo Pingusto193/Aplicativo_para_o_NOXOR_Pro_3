@@ -6,8 +6,9 @@ name: CI
 on:
   push:
     branches: [main, "claude/**"]
-    # Só documentos: não há o que compilar, e a execução em andamento não é cancelada.
-    paths-ignore: ["**.md", "docs/**"]
+    # Só documentos ou a prévia do navegador: não há o que compilar aqui, e a execução em andamento não é
+    # cancelada.
+    paths-ignore: ["**.md", "docs/**", "tools/previa/**"]
   pull_request:
   workflow_dispatch:
 
@@ -147,6 +148,8 @@ jobs:
         if: matrix.parte == 'video'
         run: |
           set -o pipefail
+          # Antes da gravação, para a instalação não disputar o processador com as animações.
+          command -v ffmpeg >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet ffmpeg
           xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b | tail -1
           python3 tools/ci/vigiar.py --ate-acalmar
           mkdir -p build
@@ -166,10 +169,13 @@ jobs:
           ls -l build/video-bruto.mp4
           exit $TESTE
       - name: Vídeo em texto (revisão sem navegador)
+        # Metade do tamanho da tela e até uns 15 MB: nítido o bastante para julgar o movimento e pequeno o
+        # bastante para caber no registro. Decodificar: tools/ci/extrair_video.py
         if: matrix.parte == 'video' && always()
         run: |
           set -o pipefail
-          avconvert --preset PresetLowQuality --source build/video-bruto.mp4 --output build/percurso.mp4 --replace
+          ffmpeg -v error -y -i build/video-bruto.mp4 -vf "fps=30,scale=604:-2" -c:v libx264 -preset slow \
+            -crf 27 -maxrate 1M -bufsize 2M -pix_fmt yuv420p -movflags +faststart -an build/percurso.mp4
           ls -l build/percurso.mp4
           echo "::group::video"
           echo "@@VIDEO percurso"

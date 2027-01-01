@@ -97,9 +97,19 @@ struct GuidedTestView: View {
     private var stepList: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
-                ForEach(steps) { StepRow(step: $0) }
+                if isRunning { ProgressLine(value: doneShare).transition(.opacity) }
+                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                    StepRow(step: step).cascade(index)
+                }
             }
+            .animation(Motion.standard, value: isRunning)
         }
+    }
+
+    /// Fração das etapas que já terminaram.
+    private var doneShare: Double {
+        let done = steps.filter { $0.status != .pending && $0.status != .running }.count
+        return Double(done) / Double(max(1, steps.count))
     }
 
     @ViewBuilder private var action: some View {
@@ -119,8 +129,10 @@ struct GuidedTestView: View {
     }
 
     private func start() {
-        result = nil
-        steps = DiagnosticStep.Kind.allCases.map { DiagnosticStep($0) }
+        withAnimation(Motion.standard) {
+            result = nil
+            steps = DiagnosticStep.Kind.allCases.map { DiagnosticStep($0) }
+        }
         runTask = Task {
             await run()
             runTask = nil
@@ -137,7 +149,7 @@ struct GuidedTestView: View {
         let listener = Task {
             for await step in updates {
                 guard let index = steps.firstIndex(where: { $0.kind == step.kind }) else { continue }
-                withAnimation(Motion.gentle) { steps[index] = step }
+                withAnimation(Motion.standard) { steps[index] = step }
             }
         }
         let context = DiagnosticReport.Context(
@@ -150,7 +162,7 @@ struct GuidedTestView: View {
         guard let report else { return }
         let prefix = source.isDemo ? "SIMULADO-" : ""
         let day = LocalDay(report.startedAt, in: source.clock.timeZone()).isoString
-        withAnimation(Motion.gentle) {
+        withAnimation(Motion.standard) {
             result = Outcome(
                 report: report,
                 summary: TextFile(
@@ -207,14 +219,8 @@ private struct StepRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.medium) {
-            Group {
-                if step.status == .running {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: step.status.symbol).foregroundStyle(step.status.tone.color)
-                }
-            }
-            .frame(width: 22, height: 22)
+            StepMark(
+                symbol: step.status == .running ? nil : step.status.symbol, color: step.status.tone.color)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(step.kind.title).font(.subheadline.weight(.semibold))

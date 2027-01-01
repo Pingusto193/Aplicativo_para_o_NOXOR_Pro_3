@@ -14,7 +14,10 @@ struct RecoveryCard: View {
                 switch snapshot.recovery {
                 case .learning(let collected, let required): learning(collected, required)
                 case .missingLastNight: missing
-                case .standings(let standings): ForEach(standings) { SignalRow(standing: $0) }
+                case .standings(let standings):
+                    ForEach(Array(standings.enumerated()), id: \.element.id) { index, standing in
+                        SignalRow(standing: standing).cascade(index)
+                    }
                 }
                 Divided()
                 Button {
@@ -40,8 +43,7 @@ struct RecoveryCard: View {
             )
             .font(.subheadline)
             .foregroundStyle(Palette.secondaryText)
-            ProgressView(value: Double(min(collected, required)), total: Double(required))
-                .tint(Palette.accent)
+            LevelBar(fraction: Double(collected) / Double(max(1, required)), color: Palette.accent)
             Text("\(collected) de \(required) noites")
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
@@ -93,7 +95,7 @@ private struct SignalRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
                 Spacer()
-                Text(text(standing.value)).font(.body.weight(.semibold))
+                RollingText(text(standing.value)).font(.body.weight(.semibold))
             }
             BaselineGauge(standing: standing, color: color)
             comparison
@@ -170,5 +172,6 @@ private struct RecoveryExplanation: View {
             Text(title).font(.headline)
             Text(text).font(.body).foregroundStyle(Palette.secondaryText)
         }
+        .reveal()
     }
 }

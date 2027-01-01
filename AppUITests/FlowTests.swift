@@ -4,10 +4,21 @@ import XCTest
 final class FlowTests: DemoAppTestCase {
     // MARK: Primeiro uso
 
+    /// A abertura animada sai sozinha e deixa a tela de baixo pronta para o toque.
+    func testAbertura() {
+        launch("--abertura")
+        XCTAssertTrue(app.buttons["comecar"].waitForExistence(timeout: 30), "A abertura não terminou")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["abertura"].firstMatch.waitForNonExistence(timeout: 10),
+            "A abertura continuou na frente da tela")
+        app.buttons["comecar"].tap()
+        XCTAssertTrue(app.buttons["conectar-pulseira"].waitForExistence(timeout: 10))
+    }
+
     func testBoasVindas() {
         launch()
         XCTAssertTrue(app.buttons["comecar"].waitForExistence(timeout: 15))
-        capture("00-boas-vindas", settle: 2.2)
+        capture("00-boas-vindas", settle: 3)
         app.buttons["comecar"].tap()
         XCTAssertTrue(app.buttons["conectar-pulseira"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["sair-demonstracao"].exists, "Dados reais não podem mostrar a faixa")
@@ -32,7 +43,7 @@ final class FlowTests: DemoAppTestCase {
         tap("acertar-relogio")
         tap("concluir-conexao")
         XCTAssertTrue(app.descendants(matching: .any)["mostrador"].firstMatch.waitForExistence(timeout: 15))
-        capture("06-depois-de-sincronizar", settle: 2)
+        capture("06-depois-de-sincronizar", settle: 4)
     }
 
     // MARK: Uso
@@ -43,7 +54,7 @@ final class FlowTests: DemoAppTestCase {
             demo(tab: tab)
             let element = app.descendants(matching: .any)[chart].firstMatch
             XCTAssertTrue(element.waitForExistence(timeout: 15), "Não encontrei \(chart)")
-            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            wait(4)
 
             let top = element.frame.minY
             element.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.2)).press(
@@ -53,7 +64,7 @@ final class FlowTests: DemoAppTestCase {
             XCTAssertEqual(element.frame.minY, top, accuracy: 2, "Segurar e arrastar rolou a página em \(tab)")
 
             element.swipeUp()
-            RunLoop.current.run(until: Date().addingTimeInterval(1))
+            wait(1)
             XCTAssertLessThan(element.frame.minY, top - 30, "A página não rolou a partir de \(chart)")
         }
     }
@@ -71,7 +82,7 @@ final class FlowTests: DemoAppTestCase {
 
     func testPerfil() {
         demo(tab: "perfil")
-        capture("50-perfil", settle: 1.5)
+        capture("50-perfil", settle: 2)
         for (identifier, name) in [
             ("pulseira", "51-pulseira"), ("qualidade", "52-qualidade"), ("exportar", "53-exportar"),
             ("privacidade", "54-privacidade"), ("demonstracao", "55-demonstracao"), ("sobre", "56-sobre"),
@@ -97,7 +108,7 @@ final class FlowTests: DemoAppTestCase {
         capture("61-servicos")
         app.navigationBars.buttons.firstMatch.tap()
         tap("registro")
-        capture("62-registro", settle: 1.2)
+        capture("62-registro")
         app.navigationBars.buttons.firstMatch.tap()
         app.swipeDown(velocity: .fast)
         tap("abrir-teste")

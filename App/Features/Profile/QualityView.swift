@@ -30,6 +30,7 @@ struct QualityView: View {
                                     .foregroundStyle(Palette.tertiaryText)
                             }
                             .accessibilityElement(children: .combine)
+                            .reveal(.slide)
                         }
                     }
                 }

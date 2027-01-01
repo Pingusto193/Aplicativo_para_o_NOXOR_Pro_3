@@ -30,12 +30,17 @@ struct AboutView: View {
         Page {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.medium) {
-                    Text(AppIdentity.name).font(Typography.display)
+                    Drawing(animation: Motion.sweep) { DayMark(progress: $0) }
+                        .frame(width: 150, height: 150)
+                        .frame(maxWidth: .infinity)
+                    Text(AppIdentity.name).font(Typography.display).cascade(1)
                     Text("Versão \(AppIdentity.version) (\(AppIdentity.build))")
                         .font(.subheadline)
                         .foregroundStyle(Palette.secondaryText)
+                        .cascade(2)
                     Text("Aplicativo pessoal para ler a sua pulseira diretamente, sem conta e sem servidor.")
                         .font(.subheadline)
+                        .cascade(3)
                 }
             }
             paragraph(

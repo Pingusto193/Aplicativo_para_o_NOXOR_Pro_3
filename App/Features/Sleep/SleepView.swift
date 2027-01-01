@@ -39,6 +39,9 @@ struct SleepView: View {
                     } else {
                         content(strip)
                     }
+                } else {
+                    SkeletonStrip()
+                    SkeletonCards(230, 120)
                 }
             }
             .refreshable { await source.provider.refresh() }
@@ -57,21 +60,25 @@ struct SleepView: View {
         if let night {
             NightSummary(night: night, today: model.today)
         } else {
-            Color.clear.frame(height: 360)
+            SkeletonCards(230, 120)
         }
         SleepEvolution()
     }
 
     private func loadStrip() async {
+        let start = ContinuousClock.now
         do {
             let range = DayRange(endingAt: model.today, count: Self.stripDays)
             let points = try await source.builder.sleepMinutes(in: range)
+            if strip == nil { await Motion.finishWait(since: start) }
             guard !Task.isCancelled else { return }
-            hasFailed = false
-            strip = points
-            // Mantém a noite escolhida; sem escolha (ou se ela saiu da faixa), vai para a mais recente.
-            if selectedDay.map({ day in points.contains { $0.day == day } }) != true {
-                selectedDay = points.last?.day
+            withAnimation(Motion.standard) {
+                hasFailed = false
+                strip = points
+                // Mantém a noite escolhida; sem escolha (ou se ela saiu da faixa), vai para a mais recente.
+                if selectedDay.map({ day in points.contains { $0.day == day } }) != true {
+                    selectedDay = points.last?.day
+                }
             }
         } catch {
             if !Task.isCancelled { hasFailed = strip == nil }
@@ -82,7 +89,7 @@ struct SleepView: View {
         guard let selectedDay else { return }
         let detail = try? await source.builder.night(on: selectedDay)
         guard !Task.isCancelled else { return }
-        withAnimation(Motion.gentle) { night = detail }
+        withAnimation(Motion.standard) { night = detail }
     }
 }
 
@@ -103,13 +110,12 @@ private struct NoNights: View {
 
 // MARK: - Faixa de noites
 
-/// Uma barra por noite. Tocar escolhe a noite detalhada abaixo.
+/// Uma barra por noite. Tocar escolhe a noite detalhada abaixo; o destaque desliza até ela.
 private struct NightStrip: View {
     let points: [DayPoint]
     let range: DayRange
     @Binding var selection: LocalDay?
-
-    private static let barHeight: CGFloat = 46
+    @Namespace private var highlight
 
     var body: some View {
         let minutes = Dictionary(points.map { ($0.day, $0.average) }, uniquingKeysWith: { first, _ in first })
@@ -126,26 +132,17 @@ private struct NightStrip: View {
         .chartTextSize()
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityIdentifier("faixa-noites")
+        .reveal()
     }
 
     private func cell(_ day: LocalDay, minutes: Double?) -> some View {
         let isSelected = day == selection
         return Button {
-            selection = day
+            withAnimation(Motion.standard) { selection = day }
         } label: {
             VStack(spacing: 5) {
-                ZStack(alignment: .bottom) {
-                    Color.clear.frame(width: 14, height: Self.barHeight)
-                    if let minutes {
-                        // 10 horas ocupam a altura toda.
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(Palette.sleep.opacity(isSelected ? 1 : 0.42))
-                            .frame(
-                                width: 14, height: max(6, Self.barHeight * CGFloat(min(1, minutes / 600))))
-                    } else {
-                        Circle().fill(Palette.raised).frame(width: 5, height: 5)
-                    }
-                }
+                // A faixa abre na noite mais recente: as barras crescem de lá para trás.
+                NightBar(minutes: minutes, isSelected: isSelected, order: day.days(until: range.last))
                 Text(DateText.weekdayInitial(day))
                     .font(.caption2)
                     .foregroundStyle(Palette.tertiaryText)
@@ -157,7 +154,9 @@ private struct NightStrip: View {
             .padding(.vertical, Spacing.small)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: Radius.inner, style: .continuous).fill(Palette.surface)
+                    RoundedRectangle(cornerRadius: Radius.inner, style: .continuous)
+                        .fill(Palette.surface)
+                        .matchedGeometryEffect(id: "noite", in: highlight)
                 }
             }
             .contentShape(.rect)
@@ -167,6 +166,38 @@ private struct NightStrip: View {
         .accessibilityLabel(DateText.full(day))
         .accessibilityValue(minutes.map { DurationText.minutes($0) } ?? "sem registro")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Barra de uma noite, que cresce quando a faixa entra na tela.
+private struct NightBar: View {
+    let minutes: Double?
+    let isSelected: Bool
+    /// Lugar na fila de entrada.
+    let order: Int
+    @Environment(\.isRevealed) private var isRevealed
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let size = CGSize(width: 14, height: 46)
+
+    /// 10 horas ocupam a altura toda.
+    private func height(_ minutes: Double) -> CGFloat {
+        guard isRevealed || reduceMotion else { return 6 }
+        return max(6, Self.size.height * CGFloat(min(1, minutes / 600)))
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color.clear.frame(width: Self.size.width, height: Self.size.height)
+            if let minutes {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Palette.sleep.opacity(isSelected ? 1 : 0.42))
+                    .frame(width: Self.size.width, height: height(minutes))
+                    .animation(Motion.grow.delay(Double(min(order, 10)) * 0.04), value: isRevealed)
+            } else {
+                Circle().fill(Palette.raised).frame(width: 5, height: 5)
+            }
+        }
     }
 }
 
@@ -194,13 +225,12 @@ private struct NightSummary: View {
             Text(DateText.relative(session.day, today: today))
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText)
-            Text(DurationText.minutes(Double(session.asleepMinutes)))
+            RollingText(DurationText.minutes(Double(session.asleepMinutes)))
                 .font(.system(.largeTitle, weight: .semibold))
-                .contentTransition(.numericText())
             HStack(spacing: Spacing.regular) {
-                Label(DateText.clock(session.startMinute), systemImage: "bed.double.fill")
+                time(session.startMinute, symbol: "bed.double.fill")
                     .accessibilityLabel("Dormiu às \(DateText.clock(session.startMinute))")
-                Label(DateText.clock(session.endMinute), systemImage: "sunrise.fill")
+                time(session.endMinute, symbol: "sunrise.fill")
                     .accessibilityLabel("Acordou às \(DateText.clock(session.endMinute))")
             }
             .font(.subheadline.weight(.medium))
@@ -212,6 +242,15 @@ private struct NightSummary: View {
                     .padding(.top, 2)
             }
         }
+    }
+
+    private func time(_ minute: Int, symbol: String) -> some View {
+        Label {
+            RollingText(DateText.clock(minute))
+        } icon: {
+            Image(systemName: symbol).bouncesOnReveal()
+        }
+        .accessibilityElement(children: .ignore)
     }
 
     private func comparison(_ usual: Double) -> String {
@@ -266,7 +305,9 @@ private struct StageBreakdown: View {
                 Text("Estágios").font(Typography.section)
                 StageBar(session: session)
                 VStack(spacing: Spacing.medium) {
-                    ForEach(SleepStage.displayOrder, id: \.self) { stage in row(stage) }
+                    ForEach(Array(SleepStage.displayOrder.enumerated()), id: \.element) { index, stage in
+                        row(stage).cascade(index)
+                    }
                 }
                 Text("A pulseira estima os estágios por movimento e pulso. Não equivale a um exame do sono.")
                     .font(.caption)
@@ -281,11 +322,11 @@ private struct StageBreakdown: View {
             Text(stage.title).foregroundStyle(Palette.text)
             Spacer()
             if let share = session.share(of: stage) {
-                Text("\(Int((share * 100).rounded()))%")
+                RollingText("\(Int((share * 100).rounded()))%")
                     .monospacedDigit()
                     .foregroundStyle(Palette.secondaryText)
             }
-            Text(DurationText.minutes(Double(session.minutes(in: stage))))
+            RollingText(DurationText.minutes(Double(session.minutes(in: stage))))
                 .monospacedDigit()
                 .fontWeight(.semibold)
                 .frame(minWidth: 84, alignment: .trailing)

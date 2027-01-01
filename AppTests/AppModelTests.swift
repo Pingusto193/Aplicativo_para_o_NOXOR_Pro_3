@@ -85,6 +85,33 @@ struct LaunchOptionsTests {
         #expect(options.tab == nil)
         #expect(!options.isTesting)
     }
+
+    @Test("A abertura animada aparece no uso normal e só por pedido nos testes")
+    func opening() {
+        #expect(LaunchOptions().showsOpening)
+        #expect(LaunchOptions(arguments: ["app"]).showsOpening)
+        #expect(!LaunchOptions(arguments: ["app", "--teste"]).showsOpening)
+        #expect(LaunchOptions(arguments: ["app", "--teste", "--abertura"]).showsOpening)
+    }
+}
+
+@Suite("Movimento")
+struct MotionTests {
+    @Test("Uma fila começa vazia e termina com todos os itens inteiros", arguments: [1, 2, 7, 24])
+    func cascadeEnds(count: Int) {
+        for item in 0..<count {
+            #expect(abs(Motion.cascade(0, item: item, of: count)) < 0.000_001)
+            #expect(abs(Motion.cascade(1, item: item, of: count) - 1) < 0.000_001)
+        }
+    }
+
+    @Test("Cada item espera o anterior")
+    func cascadeOrder() {
+        let early = (0..<8).map { Motion.cascade(0.3, item: $0, of: 8) }
+        #expect(early[0] > 0.9)
+        #expect(abs(early[7]) < 0.000_001)
+        #expect(zip(early, early.dropFirst()).allSatisfy { $0 > $1 - 0.000_001 })
+    }
 }
 
 @MainActor

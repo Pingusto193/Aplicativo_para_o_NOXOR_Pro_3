@@ -12,6 +12,8 @@ struct TodayView: View {
 
     @State private var state: LoadState<TodaySnapshot> = .loading
     @State private var attempt = 0
+    /// Liga cada cartão à tela que cresce a partir dele.
+    @Namespace private var cards
 
     private struct LoadKey: Hashable {
         let day: LocalDay
@@ -23,21 +25,24 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             Page(spacing: Spacing.regular) {
-                TodayHeader()
+                TodayHeader(cards: cards)
                 switch state {
                 case .loading:
-                    Color.clear.frame(height: 400)
+                    SkeletonDial()
+                    SkeletonCards(120)
                 case .failed:
                     LoadFailure { attempt += 1 }
                 case .loaded(let snapshot) where snapshot.isEmpty:
                     NoDataYet()
                 case .loaded(let snapshot):
-                    TodayContent(snapshot: snapshot)
+                    TodayContent(snapshot: snapshot, cards: cards)
                 }
             }
             .refreshable { await source.provider.refresh() }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: MetricKind.self) { MetricDetailView(metric: $0) }
+            .navigationDestination(for: MetricKind.self) { metric in
+                MetricDetailView(metric: metric).zoomDestination(metric, in: cards)
+            }
         }
         .task(
             id: LoadKey(
@@ -47,10 +52,12 @@ struct TodayView: View {
     }
 
     private func load() async {
+        let start = ContinuousClock.now
         do {
             let snapshot = try await source.builder.today(model.today, goals: settings.goals)
+            if state.value == nil { await Motion.finishWait(since: start) }
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.gentle) { state = .loaded(snapshot) }
+            withAnimation(Motion.standard) { state = .loaded(snapshot) }
         } catch {
             if !Task.isCancelled, state.value == nil { state = .failed }
         }
@@ -63,6 +70,7 @@ private struct TodayHeader: View {
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
     @Environment(DataSource.self) private var source
+    let cards: Namespace.ID
 
     private var greeting: String {
         let text = DateText.greeting(at: source.clock.now(), in: source.clock.timeZone())
@@ -82,9 +90,11 @@ private struct TodayHeader: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
             }
-            BandStatusPill()
+            BandStatusPill(cards: cards)
+                .cascade(1)
         }
         .padding(.top, Spacing.small)
+        .reveal()
     }
 }
 
@@ -94,6 +104,7 @@ private struct TodayContent: View {
     @Environment(AppModel.self) private var model
     @Environment(DataSource.self) private var source
     let snapshot: TodaySnapshot
+    let cards: Namespace.ID
 
     var body: some View {
         DialSection(snapshot: snapshot, nowMinute: source.clock.currentMinute(of: model.today))
@@ -103,11 +114,15 @@ private struct TodayContent: View {
 
         SectionTitle("Seu dia")
         sleepCard
-        LazyVGrid(columns: columns, spacing: Spacing.medium) {
-            heartCard
-            variabilityCard
-            activityCard
-            stressCard
+        Grid(horizontalSpacing: Spacing.medium, verticalSpacing: Spacing.medium) {
+            GridRow {
+                heartCard
+                variabilityCard
+            }
+            GridRow {
+                activityCard
+                stressCard
+            }
         }
         oxygenCard
 
@@ -115,10 +130,6 @@ private struct TodayContent: View {
             SectionTitle("Destaques")
             InsightList(insights: snapshot.insights)
         }
-    }
-
-    private var columns: [GridItem] {
-        [GridItem(.flexible(), spacing: Spacing.medium), GridItem(.flexible())]
     }
 
     // MARK: Cartões
@@ -220,6 +231,7 @@ private struct TodayContent: View {
                         .frame(height: 52)
                 }
             }
+            .zoomSource(MetricKind.oxygenSaturation, in: cards)
         }
         .buttonStyle(.cardPress)
         .accessibilityElement(children: .combine)
@@ -241,6 +253,7 @@ private struct TodayContent: View {
     ) -> some View {
         NavigationLink(value: metric) {
             MetricMiniCard(metric: metric, value: value, caption: caption, chart: chart())
+                .zoomSource(metric, in: cards)
         }
         .buttonStyle(.cardPress)
         .accessibilityElement(children: .combine)
@@ -279,7 +292,7 @@ private struct MetricMiniCard<Chart: View>: View {
                 Spacer(minLength: 0)
                 chart.frame(height: 38)
             }
-            .frame(minHeight: 128)
+            .frame(minHeight: 128, maxHeight: .infinity)
         }
     }
 }
@@ -304,7 +317,7 @@ private struct ActivityMiniCard: View {
                 Spacer(minLength: 0)
                 progress.frame(height: 38)
             }
-            .frame(minHeight: 128)
+            .frame(minHeight: 128, maxHeight: .infinity)
         }
     }
 

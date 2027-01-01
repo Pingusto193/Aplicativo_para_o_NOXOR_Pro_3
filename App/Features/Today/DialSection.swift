@@ -29,6 +29,8 @@ struct DialSection: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.small)
+        .sinksOnScroll()
+        .reveal()
     }
 
     private var averageHeartRate: String? {
@@ -44,10 +46,9 @@ struct DialSection: View {
                     .font(.caption)
                     .foregroundStyle(Palette.secondaryText)
             }
-            Text(value ?? "–")
+            RollingText(value ?? "–")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Palette.text)
-                .contentTransition(.numericText())
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)

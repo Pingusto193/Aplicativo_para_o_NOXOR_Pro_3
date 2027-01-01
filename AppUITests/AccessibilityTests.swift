@@ -6,7 +6,7 @@ final class AccessibilityTests: DemoAppTestCase {
     func testAuditoriaDeAcessibilidade() throws {
         for tab in ["hoje", "sono", "saude", "atividade", "perfil"] {
             demo(tab: tab)
-            RunLoop.current.run(until: Date().addingTimeInterval(1.5))
+            wait(tab == "atividade" ? 6 : 4)
             var findings: [String] = []
             try app.performAccessibilityAudit { issue in
                 let element = issue.element.map { "\"\($0.label)\" \($0.frame)" } ?? "elemento desconhecido"

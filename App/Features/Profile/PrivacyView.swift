@@ -37,16 +37,20 @@ struct PrivacyView: View {
                 promise(
                     "iphone", "Tudo fica neste iPhone",
                     "O app não tem conta, servidor, anúncio nem rastreamento. Ele não acessa a internet.")
+                    .cascade(0)
                 promise(
                     "lock.fill", "Protegido pelo iOS",
                     "Com o código do iPhone ativado, o banco de dados é cifrado pelo sistema, e os arquivos exportados só abrem com o aparelho desbloqueado."
                 )
+                .cascade(1)
                 promise(
                     "text.alignleft", "Registro técnico temporário",
                     "A conversa com a pulseira fica só na memória e some quando o app fecha.")
+                    .cascade(2)
                 promise(
                     "hand.tap.fill", "Você decide o que sai",
                     "Relatórios e exportações só são enviados quando você toca em compartilhar.")
+                    .cascade(3)
             }
         }
     }
@@ -54,6 +58,7 @@ struct PrivacyView: View {
     private func promise(_ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.medium) {
             Image(systemName: symbol)
+                .bouncesOnReveal()
                 .foregroundStyle(Palette.accent)
                 .frame(width: 24)
                 .padding(.top, 2)
@@ -137,16 +142,19 @@ struct PrivacyView: View {
     }
 
     private func delete() async {
+        let result: (text: String, tone: StatusLabel.Tone)
         do {
             try await model.deleteAllHealthData()
-            outcome = ("Dados apagados", .positive)
+            result = ("Dados apagados", .positive)
         } catch {
-            outcome = ("Não foi possível apagar. Tente de novo.", .caution)
+            result = ("Não foi possível apagar. Tente de novo.", .caution)
         }
+        withAnimation(Motion.standard) { outcome = result }
         await loadStatistics()
     }
 
     private func loadStatistics() async {
-        statistics = try? await source.provider.store.statistics()
+        let loaded = try? await source.provider.store.statistics()
+        withAnimation(Motion.standard) { statistics = loaded }
     }
 }

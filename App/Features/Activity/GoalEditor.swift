@@ -38,7 +38,10 @@ struct GoalEditor: View {
     private func goal(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.subheadline).foregroundStyle(Palette.secondaryText)
-            Text(value).font(.title3.weight(.semibold)).contentTransition(.numericText())
+            Text(value)
+                .font(.title3.weight(.semibold))
+                .contentTransition(.numericText())
+                .animation(Motion.standard, value: value)
         }
     }
 }

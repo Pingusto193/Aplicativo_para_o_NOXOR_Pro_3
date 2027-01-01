@@ -5,7 +5,8 @@ import SwiftUI
 /// Mostrador de 24 horas, a assinatura visual do app: meia-noite no alto, meio-dia embaixo.
 ///
 /// De fora para dentro: sono, passos por hora e frequência cardíaca, no mesmo relógio. Tocar, ou
-/// segurar e arrastar, mostra no centro o que havia naquele horário.
+/// segurar e arrastar, mostra no centro o que havia naquele horário. Ao entrar na tela, o ponteiro percorre o
+/// dia desde o começo da noite e desenha cada coisa quando passa por ela.
 struct DayDial: View {
     let timeline: DayTimeline
     /// Minuto atual do dia; o que vem depois aparece apagado.
@@ -13,8 +14,12 @@ struct DayDial: View {
     let latestHeartRate: MetricSample?
 
     @State private var selectedMinute: Int?
-    @State private var reveal = 0.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Onde o ponteiro começa a percorrer o dia: na primeira hora de sono, que costuma cair antes da
+    /// meia-noite. A folga cobre a ponta redonda do arco.
+    private var firstMinute: Double {
+        min(0, Double(timeline.sleepArcs.first?.start ?? 0) - 12)
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -23,17 +28,20 @@ struct DayDial: View {
                 DialFace(dial: dial, nowMinute: nowMinute)
                     // Os números das horas têm um lugar fixo, entre o anel e a borda.
                     .dynamicTypeSize(...DynamicTypeSize.large)
-                DialMarks(dial: dial, timeline: timeline)
-                    .mask {
-                        // Revela no sentido do relógio, a partir da meia-noite.
-                        Circle()
-                            .trim(from: 0, to: reveal)
-                            .stroke(style: StrokeStyle(lineWidth: dial.radius, lineCap: .butt))
-                            .rotationEffect(.degrees(-90))
-                            .padding(dial.radius / 2)
+                Drawing(animation: Motion.sweep) { progress in
+                    let hand = firstMinute + (Double(nowMinute) - firstMinute) * progress
+                    ZStack {
+                        DialMarks(dial: dial, timeline: timeline)
+                            .mask {
+                                // A barra da hora atual fica adiante do ponteiro: o recorte termina depois dela.
+                                DialSweep(dial: dial, from: firstMinute, to: hand + 60 * progress)
+                            }
+                        DialHand(dial: dial, minute: hand, hasLeft: progress > 0)
                     }
+                }
                 if let selectedMinute {
                     DialPointer(dial: dial, minute: selectedMinute)
+                        .transition(.opacity)
                 }
                 centerReadout
                     .frame(width: dial.centerRadius * 1.72)
@@ -48,7 +56,6 @@ struct DayDial: View {
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: 380)
         .inspectionFeedback(selectedMinute.map { $0 / 30 })
-        .onAppear(perform: animateIn)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mostrador das 24 horas do dia")
         .accessibilityValue(accessibilityText)
@@ -58,15 +65,6 @@ struct DayDial: View {
             select(min(1_439, max(0, current + (direction == .increment ? 60 : -60))))
         }
         .accessibilityIdentifier("mostrador")
-    }
-
-    private func animateIn() {
-        guard reveal == 0 else { return }
-        if reduceMotion {
-            reveal = 1
-        } else {
-            withAnimation(.easeOut(duration: 1.1).delay(0.1)) { reveal = 1 }
-        }
     }
 
     private func select(_ minute: Int?) {
@@ -96,10 +94,9 @@ struct DayDial: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Palette.secondaryText)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(heartRate.map(String.init) ?? "–")
+                RollingText(heartRate.map(String.init) ?? "–")
                     .font(.system(size: 46, weight: .semibold))
                     .foregroundStyle(Palette.text)
-                    .contentTransition(.numericText())
                 if heartRate != nil {
                     Text("bpm")
                         .font(.caption)
@@ -184,7 +181,7 @@ nonisolated struct DialGeometry: Equatable {
 
 // MARK: - Camadas
 
-/// Trilhos, marcas de hora e o ponteiro de agora. Não depende dos dados.
+/// Trilhos e marcas de hora. Não depende dos dados.
 private struct DialFace: View {
     let dial: DialGeometry
     let nowMinute: Int
@@ -219,12 +216,6 @@ private struct DialFace: View {
                     Path(ellipseIn: CGRect(x: base.x - 1.2, y: base.y - 1.2, width: 2.4, height: 2.4)),
                     with: .color(Palette.tertiaryText.opacity(isPast ? 0.6 : 0.25)))
             }
-
-            var pointer = Path()
-            pointer.move(to: dial.point(now, radius: dial.sleepRadius - 9))
-            pointer.addLine(to: dial.point(now, radius: dial.sleepRadius + 9))
-            context.stroke(
-                pointer, with: .color(Palette.text), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         .accessibilityHidden(true)
     }

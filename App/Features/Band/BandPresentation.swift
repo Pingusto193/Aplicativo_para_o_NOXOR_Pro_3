@@ -12,6 +12,8 @@ struct BandPresentation {
     let detail: String
     /// Fração concluída, durante uma sincronização.
     var progress: Double?
+    /// O rádio está trabalhando agora.
+    var isWorking = false
 
     init(_ status: BandStatus, clock: BandClock) {
         let updated = status.lastSync.map {
@@ -28,14 +30,17 @@ struct BandPresentation {
             symbol = "arrow.triangle.2.circlepath"
             tone = .neutral
             progress = sync.fraction
+            isWorking = true
             summary = "Sincronizando"
         case .scanning:
             symbol = "dot.radiowaves.left.and.right"
             tone = .neutral
+            isWorking = true
             summary = "Buscando"
         case .connecting, .identifyingProtocol:
             symbol = "dot.radiowaves.left.and.right"
             tone = .neutral
+            isWorking = true
             summary = "Conectando"
         case .disconnected(.neverPaired):
             symbol = "plus.circle.fill"
@@ -96,27 +101,40 @@ extension BatteryReading {
 /// Situação da pulseira na tela Hoje. Tocar abre a tela da pulseira.
 struct BandStatusPill: View {
     @Environment(DataSource.self) private var source
+    /// A tela da pulseira cresce a partir daqui.
+    let cards: Namespace.ID
+    private static let zoom = "pulseira"
 
     var body: some View {
         let status = source.provider.status
         let presentation = BandPresentation(status, clock: source.clock)
         NavigationLink {
-            BandView()
+            BandView().zoomDestination(Self.zoom, in: cards)
         } label: {
             HStack(spacing: Spacing.small) {
-                if presentation.progress != nil {
-                    ProgressView().controlSize(.mini)
-                } else {
-                    Image(systemName: presentation.symbol).foregroundStyle(presentation.tone.color)
+                ZStack {
+                    if let progress = presentation.progress {
+                        ProgressRing(value: progress)
+                            .transition(.scale.combined(with: .opacity))
+                    } else {
+                        Image(systemName: presentation.symbol)
+                            .contentTransition(.symbolEffect(.replace))
+                            .worksWhile(presentation.isWorking)
+                            .foregroundStyle(presentation.tone.color)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                 }
                 Text(presentation.summary)
                     .foregroundStyle(Palette.text)
+                    .contentTransition(.opacity)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 if let battery = status.battery {
                     Palette.hairline.frame(width: 1, height: 14)
-                    Image(systemName: battery.symbol).foregroundStyle(Palette.secondaryText)
-                    Text("\(battery.level)%").monospacedDigit().foregroundStyle(Palette.secondaryText)
+                    Image(systemName: battery.symbol)
+                        .contentTransition(.symbolEffect(.replace))
+                        .foregroundStyle(Palette.secondaryText)
+                    RollingText("\(battery.level)%").monospacedDigit().foregroundStyle(Palette.secondaryText)
                 }
             }
             .font(.footnote.weight(.medium))
@@ -125,8 +143,10 @@ struct BandStatusPill: View {
             .background(Palette.surface, in: .capsule)
             .overlay { Capsule().strokeBorder(Palette.hairline, lineWidth: 1) }
             .contentShape(.capsule)
+            .zoomSource(Self.zoom, in: cards)
+            .animation(Motion.standard, value: presentation.summary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardPress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Pulseira")
         .accessibilityValue(

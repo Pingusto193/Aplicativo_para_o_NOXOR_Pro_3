@@ -84,8 +84,9 @@ struct LogView: View {
     private func follow() async {
         while !Task.isCancelled {
             if band.log.revision != revision {
+                // A primeira leitura pode ter centenas de linhas; só as novas chegam deslizando.
+                withAnimation(revision < 0 ? nil : Motion.standard) { entries = band.log.entries }
                 revision = band.log.revision
-                entries = band.log.entries
             }
             try? await Task.sleep(for: .milliseconds(500))
         }

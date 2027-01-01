@@ -23,6 +23,7 @@ struct ProfileView: View {
                             .submitLabel(.done)
                             .foregroundStyle(Palette.secondaryText)
                     }
+                    .reveal(.slide)
                     Button {
                         editsGoals = true
                     } label: {
@@ -103,12 +104,14 @@ struct ProfileView: View {
     }
 }
 
-/// Lista nativa de ajustes nas cores do app.
+/// Lista nativa de ajustes nas cores do app. As linhas entram em fila, de cima para baixo.
 struct SettingsList<Content: View>: View {
     @ViewBuilder var content: Content
+    @State private var queue = RevealQueue()
 
     var body: some View {
         List { content.listRowBackground(Palette.surface) }
+            .environment(\.revealQueue, queue)
             .scrollContentBackground(.hidden)
             .background(Palette.background)
     }
@@ -122,6 +125,7 @@ struct SettingsRow: View {
     var body: some View {
         HStack(spacing: Spacing.medium) {
             Image(systemName: symbol)
+                .bouncesOnReveal()
                 .foregroundStyle(Palette.secondaryText)
                 .frame(width: 24)
                 .accessibilityHidden(true)
@@ -135,6 +139,7 @@ struct SettingsRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .reveal(.slide)
     }
 }
 
@@ -146,19 +151,23 @@ private struct BandRow: View {
         let presentation = BandPresentation(status, clock: source.clock)
         HStack(spacing: Spacing.medium) {
             Image(systemName: "applewatch.side.right")
+                .bouncesOnReveal()
                 .foregroundStyle(Palette.secondaryText)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(status.name ?? "Nenhuma pulseira").foregroundStyle(Palette.text)
-                StatusLabel(text: presentation.summary, symbol: presentation.symbol, tone: presentation.tone)
+                StatusLabel(
+                    text: presentation.summary, symbol: presentation.symbol, tone: presentation.tone,
+                    isWorking: presentation.isWorking)
             }
             Spacer(minLength: Spacing.small)
             if let battery = status.battery {
-                Text("\(battery.level)%").monospacedDigit().foregroundStyle(Palette.secondaryText)
+                RollingText("\(battery.level)%").monospacedDigit().foregroundStyle(Palette.secondaryText)
             }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+        .reveal(.slide)
     }
 }

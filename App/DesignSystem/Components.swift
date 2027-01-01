@@ -4,6 +4,7 @@ import SwiftUI
 
 // MARK: - Cartões
 
+/// Entra na tela com um movimento curto e, a partir daí, os gráficos e números de dentro se desenham.
 struct Card<Content: View>: View {
     var padding: CGFloat = Spacing.page
     @ViewBuilder var content: Content
@@ -11,12 +12,50 @@ struct Card<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
+            .reveal()
+    }
+}
+
+extension View {
+    /// Fundo, borda e largura de um cartão, sem a entrada animada.
+    func cardSurface() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.surface, in: .rect(cornerRadius: Radius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
                     .strokeBorder(Palette.hairline, lineWidth: 1)
             }
+    }
+
+    /// O símbolo dá um pulo quando o bloco em volta entra na tela.
+    func bouncesOnReveal() -> some View { modifier(BounceOnReveal()) }
+
+    /// O símbolo se mexe enquanto algo está em andamento.
+    func worksWhile(_ isWorking: Bool) -> some View { modifier(WorkingSymbol(isWorking: isWorking)) }
+}
+
+/// Nos símbolos de rádio as ondas correm; nos outros, o símbolo pulsa.
+private struct WorkingSymbol: ViewModifier {
+    let isWorking: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isWorking)
+            .symbolEffect(.pulse, options: .repeating, isActive: isWorking && !reduceMotion)
+    }
+}
+
+private struct BounceOnReveal: ViewModifier {
+    @State private var count = 0
+    @Environment(\.isRevealed) private var isRevealed
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .symbolEffect(.bounce, value: count)
+            .onChange(of: isRevealed) { if isRevealed, !reduceMotion { count += 1 } }
     }
 }
 
@@ -29,6 +68,7 @@ struct CardHeader: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: style.symbol)
+                .bouncesOnReveal()
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(style.color)
                 .frame(minWidth: 18)
@@ -60,6 +100,7 @@ struct SectionTitle: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, Spacing.small)
             .accessibilityAddTraits(.isHeader)
+            .reveal()
     }
 }
 
@@ -71,10 +112,9 @@ struct Figure: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(value)
+            RollingText(value)
                 .font(font)
                 .foregroundStyle(Palette.text)
-                .contentTransition(.numericText())
             if let unit {
                 Text(unit)
                     .font(.footnote)
@@ -129,7 +169,7 @@ struct InfoRow: View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).foregroundStyle(Palette.secondaryText)
             Spacer(minLength: Spacing.regular)
-            Text(value)
+            RollingText(value)
                 .foregroundStyle(Palette.text)
                 .multilineTextAlignment(.trailing)
                 .textSelection(.enabled)
@@ -149,14 +189,21 @@ struct StatusLabel: View {
     let text: String
     let symbol: String
     let tone: Tone
+    /// Algo está em andamento agora.
+    var isWorking = false
 
     var body: some View {
         // Um Label dentro de uma lista ganha a largura de ícone da lista; aqui o símbolo fica junto.
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: symbol).foregroundStyle(tone.color).accessibilityHidden(true)
-            Text(text).foregroundStyle(Palette.text)
+            Image(systemName: symbol)
+                .contentTransition(.symbolEffect(.replace))
+                .worksWhile(isWorking)
+                .foregroundStyle(tone.color)
+                .accessibilityHidden(true)
+            Text(text).foregroundStyle(Palette.text).contentTransition(.opacity)
         }
         .font(.footnote.weight(.medium))
+        .animation(Motion.gentle, value: symbol)
         .accessibilityElement(children: .combine)
     }
 }
@@ -204,6 +251,19 @@ extension PeriodComparison {
 
 // MARK: - Botões
 
+/// O controle encolhe sob o dedo e volta com uma mola.
+private struct PressFeedback: ViewModifier {
+    let isPressed: Bool
+    var scale: CGFloat = 0.96
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? scale : 1)
+            .animation(Motion.press, value: isPressed)
+    }
+}
+
 struct PrimaryActionStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -218,6 +278,11 @@ struct PrimaryActionStyle: ButtonStyle {
             .background(Palette.accent, in: .rect(cornerRadius: Radius.inner, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(.rect)
+            .modifier(PressFeedback(isPressed: configuration.isPressed))
+            .animation(Motion.gentle, value: isEnabled)
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: configuration.isPressed) { _, isPressed in
+                isPressed
+            }
     }
 }
 
@@ -235,19 +300,18 @@ struct SecondaryActionStyle: ButtonStyle {
             .background(Palette.raised, in: .rect(cornerRadius: Radius.inner, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
             .contentShape(.rect)
+            .modifier(PressFeedback(isPressed: configuration.isPressed))
+            .animation(Motion.gentle, value: isEnabled)
     }
 }
 
-/// Cartão tocável: recua levemente sob o dedo.
+/// Cartão tocável: recua sob o dedo.
 struct CardPressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(.rect(cornerRadius: Radius.card))
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(Motion.gentle, value: configuration.isPressed)
+            .modifier(PressFeedback(isPressed: configuration.isPressed, scale: 0.965))
     }
 }
 
@@ -270,6 +334,8 @@ struct Page<Content: View>: View {
     var spacing: CGFloat = Spacing.regular
     @ViewBuilder var content: Content
 
+    @State private var queue = RevealQueue()
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: spacing) { content }
@@ -277,16 +343,29 @@ struct Page<Content: View>: View {
                 .padding(.top, Spacing.small)
                 .padding(.bottom, Spacing.extraLarge)
         }
+        .environment(\.revealQueue, queue)
         .background {
-            // Um brilho discreto da cor de destaque no alto da tela, que some antes do meio.
             ZStack {
                 Palette.background
-                LinearGradient(
-                    colors: [Palette.accent.opacity(0.08), Palette.accent.opacity(0)],
-                    startPoint: .top, endPoint: .center)
+                PageGlow()
             }
         }
         .scrollIndicators(.hidden)
+    }
+}
+
+/// Um brilho discreto da cor de destaque no alto da tela, que some antes do meio. Acende devagar quando a
+/// tela abre.
+private struct PageGlow: View {
+    @State private var isLit = false
+
+    var body: some View {
+        LinearGradient(
+            colors: [Palette.accent.opacity(0.08), Palette.accent.opacity(0)],
+            startPoint: .top, endPoint: .center
+        )
+        .opacity(isLit ? 1 : 0)
+        .onAppear { withAnimation(.easeOut(duration: 1.2)) { isLit = true } }
     }
 }
 
@@ -300,18 +379,33 @@ struct EmptyMessage<Actions: View>: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityHidden(true)
-                Text(title).font(Typography.section)
+                EmptySymbol(name: symbol)
+                Text(title).font(Typography.section).cascade(1)
                 Text(detail)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .cascade(2)
                 actions
             }
         }
+    }
+}
+
+/// Símbolo das mensagens: pula ao aparecer e solta duas ondas, que param.
+private struct EmptySymbol: View {
+    let name: String
+    @Environment(\.isRevealed) private var isRevealed
+
+    var body: some View {
+        Image(systemName: name)
+            .bouncesOnReveal()
+            .font(.title2)
+            .foregroundStyle(Palette.secondaryText)
+            .frame(width: 34, height: 34)
+            .background { Ripple(isActive: isRevealed, color: Palette.tertiaryText) }
+            .padding(.leading, -4)
+            .accessibilityHidden(true)
     }
 }
 

@@ -20,6 +20,7 @@ struct ConnectView: View {
                 }
                 content
             }
+            .animation(Motion.standard, value: band.state)
             .navigationTitle("Conectar pulseira")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -65,8 +66,13 @@ private struct SearchStep: View {
         } else {
             results
         }
-        Button(isScanning ? "Buscando…" : band.discovered.isEmpty ? "Buscar pulseira" : "Buscar de novo") {
+        Button {
             band.startScan()
+        } label: {
+            BusyLabel(
+                title: isScanning
+                    ? "Buscando…" : band.discovered.isEmpty ? "Buscar pulseira" : "Buscar de novo",
+                isBusy: isScanning)
         }
         .buttonStyle(.primaryAction)
         .disabled(isScanning)
@@ -84,9 +90,9 @@ private struct SearchStep: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
                 Text("Antes de buscar").font(Typography.section)
-                step("1", "Feche o QWatch Pro. A pulseira conversa com um app por vez.")
-                step("2", "Deixe a pulseira no pulso ou ao lado do iPhone, com bateria.")
-                step("3", "Se o iOS perguntar, permita o uso do Bluetooth.")
+                step("1", "Feche o QWatch Pro. A pulseira conversa com um app por vez.").cascade(0)
+                step("2", "Deixe a pulseira no pulso ou ao lado do iPhone, com bateria.").cascade(1)
+                step("3", "Se o iOS perguntar, permita o uso do Bluetooth.").cascade(2)
             }
         }
         Text("O app só lê medições. Não atualiza o firmware, não apaga nada e não restaura a pulseira.")
@@ -107,10 +113,12 @@ private struct SearchStep: View {
 
     @ViewBuilder private var results: some View {
         if isScanning {
-            HStack(spacing: Spacing.medium) {
-                ProgressView()
+            VStack(spacing: Spacing.small) {
+                Radar().frame(height: 190)
                 Text("Procurando aparelhos por perto").font(.subheadline).foregroundStyle(Palette.secondaryText)
             }
+            .frame(maxWidth: .infinity)
+            .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
         if !candidates.isEmpty {
             deviceCard(candidates)
@@ -134,10 +142,15 @@ private struct SearchStep: View {
         Card(padding: 0) {
             VStack(spacing: 0) {
                 ForEach(devices) { device in
-                    if device.id != devices.first?.id { Divided().padding(.leading, Spacing.page) }
-                    DeviceRow(device: device) { band.connect(to: device) }
+                    VStack(spacing: 0) {
+                        if device.id != devices.first?.id { Divided().padding(.leading, Spacing.page) }
+                        DeviceRow(device: device) { band.connect(to: device) }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
+            .animation(Motion.standard, value: devices.map(\.id))
+            .clipShape(.rect(cornerRadius: Radius.card, style: .continuous))
         }
     }
 }
@@ -200,6 +213,7 @@ private struct SignalBars: View {
                     .frame(width: 3, height: CGFloat(4 + bar * 3))
             }
         }
+        .animation(Motion.gentle, value: level)
         .accessibilityElement()
         .accessibilityLabel("Sinal \(level) de 4")
     }
@@ -211,7 +225,26 @@ private struct ConnectionProgress: View {
     @Environment(BandController.self) private var band
     let finish: () -> Void
 
-    private enum Mark { case done, current, waiting }
+    private enum Mark {
+        case done, current, waiting
+
+        /// Nulo enquanto a etapa está em andamento.
+        var symbol: String? {
+            switch self {
+            case .done: "checkmark.circle.fill"
+            case .current: nil
+            case .waiting: "circle"
+            }
+        }
+    }
+
+    private var flow: DataFlow.Mode {
+        switch stage {
+        case 0, 1: .calling
+        case 2: .receiving
+        default: .done
+        }
+    }
 
     private var isIdentified: Bool { band.compatibility?.result(.battery) == .passed }
 
@@ -228,17 +261,22 @@ private struct ConnectionProgress: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.regular) {
+                DataFlow(mode: flow)
+                Divided()
                 row(0, "Conectar", "Ligação Bluetooth com a pulseira")
                 row(1, "Identificar", "Conferir serviços e uma resposta válida de bateria")
                 row(2, "Sincronizar", syncDetail)
                 if case .syncing(let progress) = band.state {
-                    ProgressView(value: progress.fraction).tint(Palette.accent)
+                    ProgressLine(value: progress.fraction).transition(.opacity)
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: stage) { _, new in new == 3 }
         if stage == 3 {
             if let report = band.compatibility { CompatibilityCard(report: report) }
-            if band.allowsClockAdjustment == nil { ClockConsentCard() }
+            if band.allowsClockAdjustment == nil {
+                ClockConsentCard().transition(.opacity.combined(with: .scale(scale: 0.94)))
+            }
             Button("Concluir", action: finish)
                 .buttonStyle(.primaryAction)
                 .accessibilityIdentifier("concluir-conexao")
@@ -258,22 +296,15 @@ private struct ConnectionProgress: View {
     private func row(_ index: Int, _ title: String, _ detail: String) -> some View {
         let mark: Mark = index < stage ? .done : index == stage ? .current : .waiting
         return HStack(spacing: Spacing.medium) {
-            Group {
-                switch mark {
-                case .done:
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.positive)
-                case .current:
-                    ProgressView().controlSize(.small)
-                case .waiting:
-                    Image(systemName: "circle").foregroundStyle(Palette.tertiaryText)
-                }
-            }
-            .frame(width: 24)
+            StepMark(symbol: mark.symbol, color: mark == .done ? Palette.positive : Palette.tertiaryText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(mark == .waiting ? Palette.secondaryText : Palette.text)
-                Text(detail).font(.footnote).foregroundStyle(Palette.secondaryText)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
+                    .contentTransition(.opacity)
             }
         }
         .accessibilityElement(children: .combine)
@@ -296,14 +327,18 @@ struct ClockConsentCard: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText)
                 HStack(spacing: Spacing.small) {
-                    Button("Agora não") { band.setClockAdjustmentAllowed(false) }
+                    Button("Agora não") { answer(false) }
                         .buttonStyle(.secondaryAction)
-                    Button("Acertar") { band.setClockAdjustmentAllowed(true) }
+                    Button("Acertar") { answer(true) }
                         .buttonStyle(.primaryAction)
                         .accessibilityIdentifier("acertar-relogio")
                 }
             }
         }
+    }
+
+    private func answer(_ isAllowed: Bool) {
+        withAnimation(Motion.standard) { band.setClockAdjustmentAllowed(isAllowed) }
     }
 }
 
@@ -331,7 +366,7 @@ private struct RadioHelp: View {
     var body: some View {
         if issue == .starting {
             HStack(spacing: Spacing.medium) {
-                ProgressView()
+                DaySpinner(size: 22)
                 Text("Aguardando o Bluetooth do iPhone").foregroundStyle(Palette.secondaryText)
             }
         } else {
@@ -393,9 +428,9 @@ struct CompatibilityCard: View {
                 Label {
                     Text(report.verdict.label).font(Typography.section)
                 } icon: {
-                    Image(systemName: verdict.symbol).foregroundStyle(verdict.tone.color)
+                    VerdictSymbol(name: verdict.symbol, color: verdict.tone.color)
                 }
-                ForEach(report.checks) { check in
+                ForEach(Array(report.checks.enumerated()), id: \.element.id) { index, check in
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
                         Image(systemName: check.result.symbol)
                             .font(.footnote.weight(.semibold))
@@ -408,9 +443,24 @@ struct CompatibilityCard: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
+                    .cascade(index + 1)
                 }
             }
         }
+    }
+}
+
+/// O selo do veredito pula e solta duas ondas ao aparecer.
+private struct VerdictSymbol: View {
+    let name: String
+    let color: Color
+    @Environment(\.isRevealed) private var isRevealed
+
+    var body: some View {
+        Image(systemName: name)
+            .bouncesOnReveal()
+            .foregroundStyle(color)
+            .background { Ripple(isActive: isRevealed, color: color) }
     }
 }
 

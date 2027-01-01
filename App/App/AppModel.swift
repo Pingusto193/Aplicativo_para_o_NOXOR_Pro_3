@@ -18,6 +18,7 @@ final class AppModel {
 
     let settings: AppSettings
     let clock: BandClock
+    let showsOpening: Bool
     private(set) var phase: Phase = .starting
     /// Dia civil mostrado pelo app. Muda à meia-noite e quando o fuso do iPhone muda.
     private(set) var today: LocalDay
@@ -36,6 +37,7 @@ final class AppModel {
 
     init(options: LaunchOptions) {
         self.options = options
+        showsOpening = options.showsOpening
         if options.isTesting, let defaults = UserDefaults(suiteName: "testes-de-interface") {
             defaults.removePersistentDomain(forName: "testes-de-interface")
             settings = AppSettings(defaults: defaults)

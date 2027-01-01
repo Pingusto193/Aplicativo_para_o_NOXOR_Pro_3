@@ -18,8 +18,12 @@ struct NoDataYet: View {
             .buttonStyle(.primaryAction)
             .accessibilityIdentifier("conectar-pulseira")
             if !source.isDemo {
-                Button("Explorar com dados demonstrativos") {
+                Button {
                     Task { await model.startDemo(.typicalDay) }
+                } label: {
+                    BusyLabel(
+                        title: "Explorar com dados demonstrativos", isBusy: model.isPreparingDemo,
+                        color: Palette.accent)
                 }
                 .buttonStyle(.secondaryAction)
                 .disabled(model.isPreparingDemo)

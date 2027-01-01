@@ -21,6 +21,26 @@ private func valueAxis(
     }
 }
 
+/// Crescimento das colunas em fila: cada uma sai da base na sua vez, da esquerda para a direita.
+private struct ColumnQueue {
+    /// Posição, no eixo, da última coluna que já pode crescer.
+    let limit: Double
+
+    init(_ positions: [Double], progress: Double) {
+        let count = Int((progress * Double(positions.count)).rounded(.up))
+        if progress >= 1 {
+            // No fim aparece tudo, sem depender da ordem nem da quantidade.
+            limit = .infinity
+        } else {
+            limit = count > 0 ? positions[min(count, positions.count) - 1] : -.infinity
+        }
+    }
+
+    func hasGrown(_ position: Double) -> Bool { position <= limit }
+
+    static func steps(for count: Int) -> Int { min(12, max(1, count)) }
+}
+
 /// Evolução por dia, semana ou mês, com leitura por toque.
 ///
 /// - `bars`: totais que partem do zero (sono, passos), com linha de meta.
@@ -58,7 +78,13 @@ struct HistoryChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
             GeometryReader { proxy in
-                chart(barWidth: barWidth(in: proxy.size.width - Self.axisWidth))
+                let width = barWidth(in: proxy.size.width - Self.axisWidth)
+                Drawing(
+                    id: range, animation: Motion.grow, steps: ColumnQueue.steps(for: buckets.count)
+                ) { progress in
+                    chart(
+                        barWidth: width, queue: ColumnQueue(buckets.map(\.position), progress: progress))
+                }
             }
             .frame(height: Self.height)
             if let goal { DashedLineLegend(goal.label) }
@@ -95,7 +121,7 @@ struct HistoryChart: View {
         }
     }
 
-    private func chart(barWidth: CGFloat) -> some View {
+    private func chart(barWidth: CGFloat, queue: ColumnQueue) -> some View {
         Chart {
             if let selection {
                 RuleMark(x: .value("Selecionado", selection.position))
@@ -104,8 +130,8 @@ struct HistoryChart: View {
             }
             ForEach(buckets) { bucket in
                 switch style {
-                case .bars: bar(bucket, width: barWidth)
-                case .ranges: rangeMarks(bucket, width: barWidth)
+                case .bars: bar(bucket, width: barWidth, hasGrown: queue.hasGrown(bucket.position))
+                case .ranges: rangeMarks(bucket, width: barWidth, hasGrown: queue.hasGrown(bucket.position))
                 }
             }
             if let goal {
@@ -130,10 +156,10 @@ struct HistoryChart: View {
         selection != nil && selection?.id != bucket.id
     }
 
-    private func bar(_ bucket: SeriesBucket, width: CGFloat) -> some ChartContent {
+    private func bar(_ bucket: SeriesBucket, width: CGFloat, hasGrown: Bool) -> some ChartContent {
         BarMark(
             x: .value("Período", bucket.position), yStart: .value(name, 0.0),
-            yEnd: .value(name, bucket.average), width: .fixed(width)
+            yEnd: .value(name, hasGrown ? bucket.average : 0), width: .fixed(width)
         )
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
         .foregroundStyle(color.opacity(isDimmed(bucket) ? 0.35 : 1))
@@ -142,19 +168,21 @@ struct HistoryChart: View {
     }
 
     @ChartContentBuilder
-    private func rangeMarks(_ bucket: SeriesBucket, width: CGFloat) -> some ChartContent {
+    private func rangeMarks(_ bucket: SeriesBucket, width: CGFloat, hasGrown: Bool) -> some ChartContent {
+        // A faixa se abre a partir da média, para os dois lados.
         BarMark(
-            x: .value("Período", bucket.position), yStart: .value("Mínima", bucket.minimum),
-            yEnd: .value("Máxima", bucket.maximum), width: .fixed(min(width, 12))
+            x: .value("Período", bucket.position),
+            yStart: .value("Mínima", hasGrown ? bucket.minimum : bucket.average),
+            yEnd: .value("Máxima", hasGrown ? bucket.maximum : bucket.average), width: .fixed(min(width, 12))
         )
         .clipShape(.capsule)
-        .foregroundStyle(color.opacity(isDimmed(bucket) ? 0.14 : 0.32))
+        .foregroundStyle(color.opacity(!hasGrown ? 0 : isDimmed(bucket) ? 0.14 : 0.32))
         .accessibilityLabel(DateText.range(bucket.range))
         .accessibilityValue(
             "média \(format(bucket.average)), de \(format(bucket.minimum)) a \(format(bucket.maximum))")
         PointMark(x: .value("Período", bucket.position), y: .value("Média", bucket.average))
-            .symbolSize(min(width, 9) * min(width, 9))
-            .foregroundStyle(color.opacity(isDimmed(bucket) ? 0.45 : 1))
+            .symbolSize(hasGrown ? min(width, 9) * min(width, 9) : 0)
+            .foregroundStyle(color.opacity(!hasGrown ? 0 : isDimmed(bucket) ? 0.45 : 1))
             .accessibilityHidden(true)
     }
 
@@ -179,7 +207,7 @@ struct HistoryChart: View {
     }
 }
 
-/// Curva das medições de um único dia.
+/// Medições de um único dia: a curva se traça do começo ao fim e as barras crescem em fila.
 struct DayCurveChart: View {
     let metric: MetricKind
     let samples: [MetricSample]
@@ -210,7 +238,22 @@ struct DayCurveChart: View {
         }
     }
 
+    private var isLine: Bool { metric == .heartRate || metric == .heartRateVariability }
+
     var body: some View {
+        Drawing(
+            id: samples.first?.day, animation: isLine ? Motion.draw : Motion.grow,
+            steps: isLine ? 1 : ColumnQueue.steps(for: samples.count)
+        ) { progress in
+            chart(ColumnQueue(samples.map(position(of:)), progress: progress))
+                .wiped(isLine ? progress : 1)
+        }
+        .frame(height: 190)
+        .inspectionFeedback(selection?.start)
+        .chartTextSize()
+    }
+
+    private func chart(_ queue: ColumnQueue) -> some View {
         Chart {
             if let selection {
                 RuleMark(x: .value("Selecionado", position(of: selection)))
@@ -219,8 +262,8 @@ struct DayCurveChart: View {
             }
             switch metric {
             case .heartRate, .heartRateVariability: lines
-            case .oxygenSaturation: hourlyRanges
-            case .stress: halfHourBars
+            case .oxygenSaturation: hourlyRanges(queue)
+            case .stress: halfHourBars(queue)
             }
         }
         .chartXScale(domain: 0.0...1_440.0)
@@ -241,9 +284,6 @@ struct DayCurveChart: View {
         .chartYAxis {
             valueAxis(ValueAxis.number.ticks(in: yDomain), labelWidth: 30) { metric.text($0) }
         }
-        .frame(height: 190)
-        .inspectionFeedback(selection?.start)
-        .chartTextSize()
     }
 
     /// Centro do intervalo medido, em minutos do dia.
@@ -276,12 +316,14 @@ struct DayCurveChart: View {
         }
     }
 
-    private var hourlyRanges: some ChartContent {
+    private func hourlyRanges(_ queue: ColumnQueue) -> some ChartContent {
         ForEach(samples, id: \.start) { sample in
+            let hasGrown = queue.hasGrown(position(of: sample))
+            let low = (sample.minimum ?? sample.value) - 0.2
+            let high = (sample.maximum ?? sample.value) + 0.2
             BarMark(
-                x: .value("Horário", position(of: sample)),
-                yStart: .value("Mínima", (sample.minimum ?? sample.value) - 0.2),
-                yEnd: .value("Máxima", (sample.maximum ?? sample.value) + 0.2), width: .fixed(7)
+                x: .value("Horário", position(of: sample)), yStart: .value("Mínima", low),
+                yEnd: .value("Máxima", hasGrown ? high : low), width: .fixed(7)
             )
             .clipShape(.capsule)
             .foregroundStyle(metric.style.color)
@@ -291,11 +333,12 @@ struct DayCurveChart: View {
         }
     }
 
-    private var halfHourBars: some ChartContent {
+    private func halfHourBars(_ queue: ColumnQueue) -> some ChartContent {
         ForEach(samples, id: \.start) { sample in
+            let hasGrown = queue.hasGrown(position(of: sample))
             BarMark(
                 x: .value("Horário", position(of: sample)), yStart: .value("Estresse", 0.0),
-                yEnd: .value("Estresse", sample.value), width: .fixed(4)
+                yEnd: .value("Estresse", hasGrown ? sample.value : 0), width: .fixed(4)
             )
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2))
             .foregroundStyle(metric.style.color)
@@ -322,11 +365,24 @@ struct HourlyStepsChart: View {
     private var yDomain: ClosedRange<Double> { 0...Double(max(500, hourly.max() ?? 0)) }
 
     var body: some View {
+        Drawing(animation: Motion.grow, steps: ColumnQueue.steps(for: lastHour + 1)) { progress in
+            chart(ColumnQueue((0...max(0, lastHour)).map(Double.init), progress: progress))
+        }
+        .frame(height: 150)
+        .inspectionFeedback(selection)
+        .chartTextSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Passos por hora")
+        .accessibilityIdentifier("passos-por-hora")
+    }
+
+    private func chart(_ queue: ColumnQueue) -> some View {
         Chart {
             ForEach(hours) { hour in
                 BarMark(
                     x: .value("Hora", Double(hour.id) + 0.5), yStart: .value("Passos", 0.0),
-                    yEnd: .value("Passos", Double(hour.steps)), width: .fixed(8)
+                    yEnd: .value("Passos", queue.hasGrown(Double(hour.id)) ? Double(hour.steps) : 0),
+                    width: .fixed(8)
                 )
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
                 .foregroundStyle(Palette.activity.opacity(selection == nil || selection == hour.id ? 1 : 0.35))
@@ -350,12 +406,6 @@ struct HourlyStepsChart: View {
         .chartYAxis {
             valueAxis(ValueAxis.number.ticks(in: yDomain), labelWidth: 36) { NumberText.grouped(Int($0)) }
         }
-        .frame(height: 150)
-        .inspectionFeedback(selection)
-        .chartTextSize()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Passos por hora")
-        .accessibilityIdentifier("passos-por-hora")
     }
 }
 
@@ -383,7 +433,11 @@ struct SleepScheduleChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
-            chart
+            Drawing(
+                id: range, animation: Motion.grow, steps: ColumnQueue.steps(for: nights.count)
+            ) { progress in
+                chart(ColumnQueue(nights.map { Double($0.day.daysSinceEpoch) }, progress: progress))
+            }
             if let regularity {
                 DashedLineLegend(
                     "Média: \(clock(regularity.averageStartMinute)) às \(clock(regularity.averageEndMinute))")
@@ -392,13 +446,15 @@ struct SleepScheduleChart: View {
         .chartTextSize()
     }
 
-    private var chart: some View {
+    private func chart(_ queue: ColumnQueue) -> some View {
         Chart {
             ForEach(nights) { night in
+                let day = Double(night.day.daysSinceEpoch)
+                // Cada noite se estende da hora de dormir até a de acordar.
+                let end = queue.hasGrown(day) ? night.endMinute : night.startMinute
                 BarMark(
-                    x: .value("Noite", Double(night.day.daysSinceEpoch)),
-                    yStart: .value("Dormiu", -Double(night.startMinute)),
-                    yEnd: .value("Acordou", -Double(night.endMinute)), width: .fixed(10)
+                    x: .value("Noite", day), yStart: .value("Dormiu", -Double(night.startMinute)),
+                    yEnd: .value("Acordou", -Double(end)), width: .fixed(10)
                 )
                 .clipShape(.capsule)
                 .foregroundStyle(Palette.sleep.opacity(night.day == highlighted ? 1 : 0.5))

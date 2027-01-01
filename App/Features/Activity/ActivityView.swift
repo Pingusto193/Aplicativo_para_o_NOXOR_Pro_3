@@ -15,6 +15,9 @@ struct ActivityView: View {
     @State private var attempt = 0
     @State private var selectedHour: Int?
     @State private var editsGoal = false
+    /// Festeja uma vez por abertura do app, não a cada visita à aba.
+    @State private var hasCelebrated = false
+    @State private var isCelebrating = false
     @ScaledMetric(relativeTo: .largeTitle) private var stepsFontSize = 42.0
 
     private struct LoadKey: Hashable {
@@ -33,6 +36,8 @@ struct ActivityView: View {
                     goalCard(today.latest)
                     hourlyCard(today)
                     ActivityEvolution()
+                } else {
+                    SkeletonCards(150, 150)
                 }
             }
             .refreshable { await source.provider.refresh() }
@@ -45,21 +50,38 @@ struct ActivityView: View {
             }
             .sheet(isPresented: $editsGoal) { GoalEditor() }
         }
+        .overlay {
+            if isCelebrating { Confetti { isCelebrating = false } }
+        }
+        .sensoryFeedback(.success, trigger: isCelebrating) { _, new in new }
         .task(
             id: LoadKey(
                 day: model.today, revision: source.provider.dataRevision, goals: settings.goals,
                 attempt: attempt)
-        ) {
-            do {
-                let loaded = try await source.builder.activity(
-                    period: .today, endingAt: model.today, goals: settings.goals)
-                guard !Task.isCancelled else { return }
+        ) { await load() }
+    }
+
+    private func load() async {
+        let start = ContinuousClock.now
+        do {
+            let loaded = try await source.builder.activity(
+                period: .today, endingAt: model.today, goals: settings.goals)
+            if today == nil { await Motion.finishWait(since: start) }
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.standard) {
                 hasFailed = false
-                withAnimation(Motion.gentle) { today = loaded }
-            } catch {
-                if !Task.isCancelled { hasFailed = today == nil }
+                today = loaded
             }
+        } catch {
+            if !Task.isCancelled { hasFailed = today == nil }
         }
+    }
+
+    private func celebrate() {
+        guard !hasCelebrated else { return }
+        hasCelebrated = true
+        // Com Reduzir Movimento fica só a vibração.
+        isCelebrating = true
     }
 
     // MARK: Hoje
@@ -75,20 +97,23 @@ struct ActivityView: View {
                         GoalRing(fraction: fraction, color: Palette.activity, lineWidth: 12)
                         VStack(spacing: 0) {
                             Image(systemName: fraction >= 1 ? "checkmark" : "figure.walk")
+                                .contentTransition(.symbolEffect(.replace))
+                                .bouncesOnReveal()
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(Palette.activity)
-                            Text("\(Int(fraction * 100))%")
+                            RollingText("\(Int(fraction * 100))%")
                                 .font(.footnote.weight(.semibold).monospacedDigit())
                         }
                         // O anel tem tamanho fixo; o número repete o que está ao lado.
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     }
                     .frame(width: 112, height: 112)
+                    .background { Ripple(isActive: isCelebrating, color: Palette.activity) }
+                    .afterReveal(when: fraction >= 1, celebrate)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Passos hoje").font(Typography.cardTitle).foregroundStyle(Palette.secondaryText)
-                        Text(NumberText.grouped(steps))
+                        RollingText(NumberText.grouped(steps))
                             .font(.system(size: stepsFontSize, weight: .semibold))
-                            .contentTransition(.numericText())
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                         Text(goalText(steps, goal))

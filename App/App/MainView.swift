@@ -43,6 +43,7 @@ struct MainView: View {
             TabView(selection: $model.tab) {
                 ForEach(AppTab.allCases) { tab in
                     screen(for: tab)
+                        .countsVisits(isSelected: model.tab == tab)
                         .tabItem { Label(tab.title, systemImage: tab.symbol) }
                         .tag(tab)
                 }
@@ -65,11 +66,14 @@ struct MainView: View {
 /// Faixa permanente do modo demonstração.
 struct DemoBanner: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.isStageOpen) private var isStageOpen
+    @State private var hasAppeared = false
     let scenario: DemoScenario
 
     var body: some View {
         HStack(spacing: Spacing.small) {
             Image(systemName: "theatermasks.fill")
+                .symbolEffect(.bounce, value: hasAppeared && isStageOpen)
                 .accessibilityHidden(true)
             // O nome do cenário sai antes de o aviso quebrar no meio de uma palavra.
             ViewThatFits(in: .horizontal) {
@@ -105,6 +109,7 @@ struct DemoBanner: View {
             Palette.demo.ignoresSafeArea(edges: .top)
         }
         .overlay(alignment: .bottom) { Palette.hairline.frame(height: 1) }
+        .onAppear { hasAppeared = true }
         .accessibilityElement(children: .contain)
     }
 

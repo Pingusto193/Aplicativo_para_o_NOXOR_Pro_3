@@ -67,16 +67,19 @@ struct BandView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(status.name ?? "Nenhuma pulseira")
                             .font(.title3.weight(.semibold))
-                        StatusLabel(text: presentation.title, symbol: presentation.symbol, tone: presentation.tone)
+                        StatusLabel(
+                            text: presentation.title, symbol: presentation.symbol, tone: presentation.tone,
+                            isWorking: presentation.isWorking)
                         Text(presentation.detail)
                             .font(.footnote)
                             .foregroundStyle(Palette.secondaryText)
+                            .contentTransition(.opacity)
                     }
                     Spacer()
                     if let battery = status.battery { batteryView(battery) }
                 }
                 if let progress = presentation.progress {
-                    ProgressView(value: progress).tint(Palette.accent)
+                    ProgressLine(value: progress).transition(.opacity)
                 }
                 if !hasBand {
                     Button("Conectar pulseira") { isConnecting = true }
@@ -84,6 +87,7 @@ struct BandView: View {
                         .accessibilityIdentifier("conectar-pulseira")
                 }
             }
+            .animation(Motion.standard, value: presentation.title)
         }
     }
 
@@ -91,7 +95,8 @@ struct BandView: View {
         VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 5) {
                 Image(systemName: battery.symbol)
-                Text("\(battery.level)%").fontWeight(.semibold).monospacedDigit()
+                    .contentTransition(.symbolEffect(.replace))
+                RollingText("\(battery.level)%").fontWeight(.semibold).monospacedDigit()
             }
             .font(.title3)
             Text(DateText.elapsed(since: battery.date, now: source.clock.now(), in: source.clock.timeZone()))
@@ -114,20 +119,37 @@ struct BandView: View {
                 Button("Desconectar") { band.disconnect() }
                     .buttonStyle(.secondaryAction)
             } else if isConnected {
-                Button("Sincronizar agora") { Task { await source.provider.refresh() } }
-                    .buttonStyle(.primaryAction)
-                    .disabled(band.state.isBusy)
-                    .accessibilityIdentifier("sincronizar")
+                Button {
+                    Task { await source.provider.refresh() }
+                } label: {
+                    BusyLabel(
+                        title: band.state.isBusy ? "Sincronizando…" : "Sincronizar agora",
+                        isBusy: band.state.isBusy)
+                }
+                .buttonStyle(.primaryAction)
+                .disabled(band.state.isBusy)
+                .accessibilityIdentifier("sincronizar")
                 HStack(spacing: Spacing.small) {
                     Button("Medir FC") { showsLiveMeasurement = true }
                         .buttonStyle(.secondaryAction)
-                    Button(isFinding ? "Vibrando…" : "Encontrar") {
+                    Button {
                         isFinding = true
                         Task {
                             await band.findBand()
                             try? await Task.sleep(for: .seconds(2))
                             isFinding = false
                         }
+                    } label: {
+                        HStack(spacing: Spacing.small) {
+                            if isFinding {
+                                Image(systemName: "dot.radiowaves.left.and.right")
+                                    .worksWhile(true)
+                                    .accessibilityHidden(true)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
+                            Text(isFinding ? "Vibrando…" : "Encontrar").contentTransition(.opacity)
+                        }
+                        .animation(Motion.standard, value: isFinding)
                     }
                     .buttonStyle(.secondaryAction)
                     .disabled(isFinding)
@@ -142,6 +164,7 @@ struct BandView: View {
                     .buttonStyle(.primaryAction)
             }
         }
+        .reveal()
     }
 
     // MARK: Autorizações

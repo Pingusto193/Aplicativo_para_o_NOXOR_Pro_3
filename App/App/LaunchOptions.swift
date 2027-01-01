@@ -7,6 +7,8 @@ struct LaunchOptions {
     /// Preferências descartáveis e banco real só na memória.
     var isTesting = false
     var skipsWelcome = false
+    /// A abertura animada atrasaria cada teste; só o que a examina a liga de volta.
+    var showsOpening = true
     var scenario: DemoScenario?
     var tab: AppTab?
     var now: Date?
@@ -31,6 +33,7 @@ struct LaunchOptions {
         }
         isTesting = arguments.contains("--teste")
         skipsWelcome = arguments.contains("--sem-boas-vindas")
+        showsOpening = !isTesting || arguments.contains("--abertura")
         scenario = value(after: "--demonstracao").flatMap(DemoScenario.init(rawValue:))
         tab = value(after: "--aba").flatMap(AppTab.init(rawValue:))
         appearance = value(after: "--aparencia").flatMap(AppSettings.Appearance.init(rawValue:))

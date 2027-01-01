@@ -39,8 +39,3 @@ enum Typography {
         bar.titleTextAttributes = [.font: font(.headline, 16)]
     }
 }
-
-nonisolated enum Motion {
-    static let standard = Animation.spring(duration: 0.42, bounce: 0.12)
-    static let gentle = Animation.easeInOut(duration: 0.25)
-}

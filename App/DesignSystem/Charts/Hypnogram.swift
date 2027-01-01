@@ -4,7 +4,7 @@ import BandDashboard
 import SwiftUI
 
 /// Hipnograma: uma faixa por estágio, com o tempo na horizontal. Tocar, ou segurar e arrastar,
-/// mostra o trecho sob o dedo.
+/// mostra o trecho sob o dedo. Cada noite se desenha do começo ao fim, na ordem em que foi dormida.
 struct Hypnogram: View {
     let session: SleepSession
 
@@ -90,31 +90,12 @@ struct Hypnogram: View {
             let width = proxy.size.width
             let span = Double(max(1, session.inBedMinutes))
             let start = session.startMinute
-            Canvas { context, size in
-                func x(_ minute: Int) -> CGFloat { CGFloat(Double(minute - start) / span) * size.width }
-                func middle(_ stage: SleepStage) -> CGFloat {
-                    (CGFloat(stage.lane) + 0.5) * Self.laneHeight
-                }
-                for lane in 0..<4 {
-                    let y = (CGFloat(lane) + 0.5) * Self.laneHeight
-                    context.fill(
-                        Path(CGRect(x: 0, y: y - 0.5, width: size.width, height: 1)), with: .color(Palette.hairline))
-                }
-                // Ligações entre estágios vizinhos, para o olho seguir a noite.
-                for (current, next) in zip(blocks, blocks.dropFirst()) where current.end >= next.start {
-                    var link = Path()
-                    link.move(to: CGPoint(x: x(next.start), y: middle(current.stage)))
-                    link.addLine(to: CGPoint(x: x(next.start), y: middle(next.stage)))
-                    context.stroke(link, with: .color(Palette.tertiaryText.opacity(0.35)), lineWidth: 1.5)
-                }
-                for block in blocks {
-                    let rect = CGRect(
-                        x: x(block.start), y: middle(block.stage) - 9, width: max(3, x(block.end) - x(block.start)),
-                        height: 18)
-                    let isDimmed = selected != nil && selected != block.id
-                    context.fill(
-                        Path(roundedRect: rect, cornerRadius: min(5, rect.width / 2)),
-                        with: .color(block.stage.color.opacity(isDimmed ? 0.35 : 1)))
+            ZStack {
+                lanes
+                Drawing(id: session.id) { progress in
+                    drawing(of: blocks, from: start, span: span)
+                        .wiped(progress)
+                        .overlay { TraceCursor(progress: progress).fill(Palette.secondaryText) }
                 }
             }
             .overlay {
@@ -129,6 +110,41 @@ struct Hypnogram: View {
         .accessibilityLabel("Hipnograma")
         .accessibilityValue(accessibilityText)
         .accessibilityIdentifier("hipnograma")
+    }
+
+    private var lanes: some View {
+        Canvas { context, size in
+            for lane in 0..<4 {
+                let y = (CGFloat(lane) + 0.5) * Self.laneHeight
+                context.fill(
+                    Path(CGRect(x: 0, y: y - 0.5, width: size.width, height: 1)), with: .color(Palette.hairline))
+            }
+        }
+    }
+
+    private func drawing(of blocks: [Block], from start: Int, span: Double) -> some View {
+        Canvas { context, size in
+            func x(_ minute: Int) -> CGFloat { CGFloat(Double(minute - start) / span) * size.width }
+            func middle(_ stage: SleepStage) -> CGFloat {
+                (CGFloat(stage.lane) + 0.5) * Self.laneHeight
+            }
+            // Ligações entre estágios vizinhos, para o olho seguir a noite.
+            for (current, next) in zip(blocks, blocks.dropFirst()) where current.end >= next.start {
+                var link = Path()
+                link.move(to: CGPoint(x: x(next.start), y: middle(current.stage)))
+                link.addLine(to: CGPoint(x: x(next.start), y: middle(next.stage)))
+                context.stroke(link, with: .color(Palette.tertiaryText.opacity(0.35)), lineWidth: 1.5)
+            }
+            for block in blocks {
+                let rect = CGRect(
+                    x: x(block.start), y: middle(block.stage) - 9, width: max(3, x(block.end) - x(block.start)),
+                    height: 18)
+                let isDimmed = selected != nil && selected != block.id
+                context.fill(
+                    Path(roundedRect: rect, cornerRadius: min(5, rect.width / 2)),
+                    with: .color(block.stage.color.opacity(isDimmed ? 0.35 : 1)))
+            }
+        }
     }
 
     private var accessibilityText: String {
@@ -162,5 +178,22 @@ struct Hypnogram: View {
         .frame(height: 14)
         .padding(.leading, Self.labelWidth)
         .accessibilityHidden(true)
+    }
+}
+
+/// Fio que vai na frente do desenho da noite e encolhe até sumir no fim.
+private nonisolated struct TraceCursor: Shape {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        guard progress > 0, progress < 1 else { return Path() }
+        let height = rect.height * CGFloat(min(1, (1 - progress) * 4))
+        let x = rect.minX + rect.width * CGFloat(progress)
+        return Path(CGRect(x: x - 0.75, y: rect.midY - height / 2, width: 1.5, height: height))
     }
 }

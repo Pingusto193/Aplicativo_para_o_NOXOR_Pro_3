@@ -7,7 +7,7 @@ struct BandApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(showsOpening: delegate.model.showsOpening)
                 .environment(delegate.model)
                 .environment(delegate.model.settings)
         }

@@ -34,13 +34,17 @@ struct SleepEvolution: View {
                     evolutionCard(history)
                 }
                 regularityCard(history)
+            } else {
+                SkeletonCards(190, 200)
             }
         }
         .task(id: LoadKey(day: model.today, revision: source.provider.dataRevision, period: period)) {
             let loaded = try? await source.builder.sleep(period: period, endingAt: model.today)
             guard !Task.isCancelled else { return }
-            selection = nil
-            withAnimation(Motion.gentle) { history = loaded }
+            withAnimation(Motion.standard) {
+                selection = nil
+                history = loaded
+            }
         }
     }
 
@@ -97,7 +101,7 @@ struct SleepEvolution: View {
                         LegendKey(shape: .dot, color: stage.color)
                         Text(stage.title).font(.caption).foregroundStyle(Palette.secondaryText)
                     }
-                    Text(history.averageStageMinutes[stage].map { DurationText.minutes($0) } ?? "–")
+                    RollingText(history.averageStageMinutes[stage].map { DurationText.minutes($0) } ?? "–")
                         .font(.subheadline.weight(.semibold))
                 }
                 .lineLimit(1)
