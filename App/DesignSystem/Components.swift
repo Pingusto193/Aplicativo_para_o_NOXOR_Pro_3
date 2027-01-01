@@ -349,6 +349,8 @@ struct Page<Content: View>: View {
                 Palette.background
                 PageGlow()
             }
+            // Sem isto o fundo para na borda da rolagem, e a área do título e a das abas ficam em outra cor.
+            .ignoresSafeArea()
         }
         .scrollIndicators(.hidden)
     }

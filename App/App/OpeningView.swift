@@ -37,13 +37,11 @@ struct OpeningView: View {
             }
         }
         .contentShape(.rect)
-        .onTapGesture {
-            hasPlayed = true
-            leaveIfReady()
-        }
+        .onTapGesture { hasPlayed = true }
         .allowsHitTesting(curtain == .closed)
         .task { await play() }
-        .onChange(of: isReady) { leaveIfReady() }
+        // A saída é decidida aqui, e não no fim de `play`: aquela tarefa enxerga o `isReady` de quando começou.
+        .onChange(of: isReady && hasPlayed) { _, canLeave in if canLeave { leave() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Abrindo \(AppIdentity.name)")
         .accessibilityIdentifier("abertura")
@@ -77,11 +75,9 @@ struct OpeningView: View {
             try? await Task.sleep(for: .milliseconds(900))
         }
         hasPlayed = true
-        leaveIfReady()
     }
 
-    private func leaveIfReady() {
-        guard isReady, hasPlayed, curtain == .closed else { return }
+    private func leave() {
         curtain = .rising
         withAnimation(.easeIn(duration: 0.42)) {
             isLeaving = true

@@ -15,6 +15,14 @@ final class FlowTests: DemoAppTestCase {
         XCTAssertTrue(app.buttons["conectar-pulseira"].waitForExistence(timeout: 10))
     }
 
+    /// Na demonstração, os dados ficam prontos no meio da abertura: é outro caminho até a saída.
+    func testAberturaComDemonstracao() {
+        demo("typicalDay", tab: "hoje", "--abertura")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["abertura"].firstMatch.waitForNonExistence(timeout: 30),
+            "A abertura continuou na frente da tela")
+    }
+
     func testBoasVindas() {
         launch()
         XCTAssertTrue(app.buttons["comecar"].waitForExistence(timeout: 15))
