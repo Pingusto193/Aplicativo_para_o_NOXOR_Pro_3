@@ -8,6 +8,7 @@
 | Rádio | Linux | o código que usa o Core Bluetooth, contra uma imitação dele: conexão, quedas, restauração | o rádio e a pulseira de verdade |
 | App | simulador do iPhone | inicialização, separação da demonstração, contraste, preferências | rádio |
 | Interface | simulador do iPhone | navegação, conexão simulada, teste guiado; gera as fotos das telas | rádio |
+| Prévia | navegador | a cópia das telas usada para ver o visual no Windows | o app |
 | IPA | macOS | compila para iPhone real | que funciona no aparelho |
 | **Físico** | iPhone + pulseira | comunicação real | – |
 
@@ -36,13 +37,20 @@ tools/radio-falso/testar.sh
 ```
 
 Os testes do pacote de novo, agora à procura de memória lida fora do lugar e de duas tarefas mexendo no mesmo
-dado ao mesmo tempo. Só no Linux; no contêiner, acrescente `--security-opt seccomp=unconfined`:
+dado ao mesmo tempo. Vão suíte por suíte: juntos, ficam tão lentos que os prazos dos próprios testes vencem. Só
+no Linux; no contêiner, acrescente `--security-opt seccomp=unconfined`:
 
 ```bash
 tools/verificar-memoria.sh
 ```
 
 O código do rádio aceita a mesma busca: `tools/radio-falso/testar.sh --sanitize=thread`.
+
+A prévia do navegador, com Python 3, Node e Playwright. Leva cerca de um minuto:
+
+```bash
+node tools/previa/conferir.mjs
+```
 
 No macOS, para o app inteiro (troque o simulador se precisar):
 
@@ -52,15 +60,16 @@ xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platfor
 
 ## CI
 
-`.github/workflows/ci.yml` roda a cada envio que mude mais do que documentos: pacote, memória e rádio no Linux,
-app no simulador e IPA sem assinatura. Usa só executores gratuitos e nenhum segredo. O simulador roda em três
-partes paralelas:
+`.github/workflows/ci.yml` roda a cada envio que mude mais do que documentos e a prévia: pacote, memória e rádio
+no Linux, app no simulador e IPA sem assinatura. Usa só executores gratuitos e nenhum segredo. O simulador roda em
+quatro partes paralelas:
 
 | Parte | Aparelho | Testes |
 | --- | --- | --- |
 | `fluxos` | iPhone 17 Pro | os do app, os caminhos completos e tudo o que não estiver nas outras |
 | `telas` | iPhone 17 Pro | fotos das abas e variações; auditoria de acessibilidade |
 | `tela-pequena` | iPhone SE | as abas na menor tela aceita |
+| `video` | iPhone 17 Pro | um percurso pelo app, gravado em vídeo |
 
 As fotos das telas saem nos artefatos `capturas-…` e também em texto no log, para quem só tem acesso aos
 logs:
@@ -71,6 +80,13 @@ gh api repos/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/actions/jobs/ID_DO_JOB/lo
 
 ```bash
 python3 tools/ci/extrair_capturas.py log.txt capturas
+```
+
+O vídeo sai do log da parte `video`. O simulador do GitHub é lento e pula quadros: ele mostra que a animação
+acontece, mas não se ela é suave.
+
+```bash
+python3 tools/ci/extrair_video.py log.txt percurso.mp4
 ```
 
 O app compilado também sai em texto, no log do job "IPA sem assinatura". Dá para entregá-lo direto à pessoa:
@@ -119,6 +135,7 @@ Existem só na compilação de desenvolvimento (`LaunchOptions.swift`).
 | --- | --- |
 | `--teste` | preferências descartáveis e banco real só na memória |
 | `--sem-boas-vindas` | pula a primeira tela |
+| `--abertura` | mostra a abertura animada, que `--teste` pula |
 | `--demonstracao typicalDay` | abre em um cenário (`poorSleep`, `goodRecovery`, `lowActivity`, `longHistory`, `noData`, `bandDisconnected`) |
 | `--aba sono` | abre em uma aba (`hoje`, `sono`, `saude`, `atividade`, `perfil`) |
 | `--agora 2026-12-30T18:40:00-03:00` | fixa o relógio |

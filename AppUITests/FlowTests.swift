@@ -46,7 +46,7 @@ final class FlowTests: DemoAppTestCase {
         band.tap()
         XCTAssertTrue(app.buttons["concluir-conexao"].waitForExistence(timeout: 60), "A conexão não terminou")
         capture("04-conectada")
-        app.swipeUp(velocity: .slow)
+        scrollOn()
         capture("05-relogio")
         tap("acertar-relogio")
         tap("concluir-conexao")
@@ -126,7 +126,7 @@ final class FlowTests: DemoAppTestCase {
         XCTAssertTrue(
             app.staticTexts["Compartilhar relatório"].waitForExistence(timeout: 90), "O teste guiado não terminou")
         capture("65-teste-resultado")
-        app.swipeUp(velocity: .slow)
+        scrollOn()
         capture("66-teste-etapas")
     }
 }

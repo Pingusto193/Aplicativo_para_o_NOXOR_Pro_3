@@ -38,7 +38,7 @@ aparecem sem símbolo e texto. Todo texto tem contraste de 4,5:1 ou mais, confer
 | --- | --- |
 | Espaços | 4, 8, 12, 16, 20, 28; margem da tela 18 |
 | Raios | cartão 22, elementos internos 14 |
-| Movimento | 0,25 s para trocas; mola de 0,42 s para entradas; nada em repetição |
+| Movimento | sete ritmos, na seção [Movimento](#movimento) |
 
 ## Gráficos
 
@@ -56,12 +56,36 @@ aparecem sem símbolo e texto. Todo texto tem contraste de 4,5:1 ou mais, confer
 - Lacuna é lacuna: nada é interpolado.
 - Texto nunca usa a cor da série.
 
+## Movimento
+
+Tudo sai de `App/DesignSystem/Motion/`. Nenhuma tela define duração ou mola própria.
+
+| Ritmo | Duração | Uso |
+| --- | --- | --- |
+| `gentle` | 0,25 s | trocas de cor, símbolo e seleção |
+| `press` | mola de 0,3 s | resposta ao dedo |
+| `standard` | mola de 0,42 s | o que muda de lugar ou de tamanho |
+| `entrance` | mola de 0,6 s | blocos que entram na tela |
+| `grow` | mola de 0,75 s | barras, pontos e anéis que crescem |
+| `draw` | 1,1 s | linhas que se traçam |
+| `sweep` | 1,4 s | ponteiro do mostrador |
+
+- **Repetição só enquanto algo acontece:** carregar, buscar, sincronizar ou medir. Em repouso a tela fica
+  parada e não gasta bateria.
+- Os blocos entram um depois do outro, de cima para baixo, e de novo a cada visita à aba. Os gráficos se
+  desenham e os números giram quando o bloco chega (`reveal()`, `Drawing`, `RollingText`).
+- **Nenhuma medição depende de uma animação para aparecer.** Se algo falhar, o bloco surge pronto.
+- Durante uma leitura aparece o molde do que vem, sem números nem formas que pareçam medições. Ele fica pelo
+  menos 0,4 s, para não virar uma piscada.
+- Festa só com motivo: o papel picado cai uma vez, quando a meta do dia é cumprida.
+
 ## Acessibilidade
 
 - Texto dinâmico em toda a interface. Rótulos dentro dos gráficos param de crescer em "muito grande", para
   não se cortarem; os mesmos valores estão em **Ver valores**.
 - VoiceOver: cartões lidos como uma frase; o mostrador é ajustável por deslizes de hora em hora.
-- Reduzir Movimento desliga a animação do mostrador, o pulso do coração e o recuo dos cartões.
+- Com Reduzir Movimento, tudo aparece no estado final ou com uma transição curta. Só o sinal de espera
+  continua girando, para não parecer travado.
 - Nada depende só da cor.
 
 ## Escrita

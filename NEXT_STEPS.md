@@ -4,9 +4,10 @@ Em ordem. Execute o primeiro que estiver desbloqueado e atualize este arquivo ao
 
 ## Depende da pessoa
 
-1. **Instalar o app no iPhone** ([guia](docs/INSTALLATION_IOS.md)). Bloqueia todo o resto da validação.
-2. **Rodar o teste guiado** com a NOXOR Pro 3 ([guia](docs/DEVICE_COMPATIBILITY.md#como-testar-a-sua-pulseira))
-   e enviar o **resumo técnico, sem medições**.
+1. **Instalar a versão com animações** por cima da atual ([guia](docs/INSTALLATION_IOS.md#3-instale)) e dizer se o
+   movimento é suave. O simulador do GitHub não mostra isso.
+2. **Quando a pulseira chegar, rodar o teste guiado** com ela
+   ([guia](docs/DEVICE_COMPATIBILITY.md#como-testar-a-sua-pulseira)) e enviar o **resumo técnico, sem medições**.
    - Alternativa sem instalar: o [teste rápido](docs/DEVICE_COMPATIBILITY.md#teste-rápido-sem-o-app-opcional).
 
 ## Quando o resumo técnico chegar
@@ -24,9 +25,11 @@ Em ordem. Execute o primeiro que estiver desbloqueado e atualize este arquivo ao
 
 ## Pode ser feito a qualquer momento
 
-6. Revisar as fotos do CI depois de cada mudança de tela, inclusive as do iPhone pequeno (`se-…`). No commit `ee5d41f` a parte do iPhone pequeno ainda não rodou: o GitHub não conseguiu um Mac em quatro tentativas. Repetir essa parte quando houver Mac disponível e revisar as fotos.
-7. Escolher o nome definitivo (`Config/App.xcconfig`).
-8. Se a pessoa assinar o Apple Developer Program, configurar assinatura e TestFlight no CI com segredos do
+6. Fazer os ajustes visuais que a pessoa pedir: no app, na prévia (`tools/previa/web`) e na página do Claude. A
+   receita está no [HANDOFF.md](HANDOFF.md#mostrar-o-andamento-à-pessoa).
+7. Revisar as fotos do CI depois de cada mudança de tela, inclusive as do iPhone pequeno (`se-…`), e o vídeo.
+8. Escolher o nome definitivo (`Config/App.xcconfig`).
+9. Se a pessoa assinar o Apple Developer Program, configurar assinatura e TestFlight no CI com segredos do
    repositório. Só com autorização expressa.
 
 ## Não fazer antes da versão 1.0

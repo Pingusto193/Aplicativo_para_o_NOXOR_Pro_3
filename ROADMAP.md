@@ -13,6 +13,7 @@ Os rótulos de situação são os do [AGENTS.md](AGENTS.md#rótulos-de-situaçã
 - [x] Sistema de design, temas escuro e claro
 - [x] Cinco abas, mostrador de 24 horas, hipnograma e gráficos interativos
 - [x] Modo demonstração com sete cenários, separado dos dados reais
+- [x] Animações de abertura, entrada, espera, gráficos e conexão
 - [ ] Ajustes finos depois do uso real
 
 ## Etapa 2 · Prova de conceito Bluetooth — Testada com dados sintéticos
@@ -41,9 +42,9 @@ Cada linha só avança depois de comparada com o QWatch Pro na pulseira real.
 - [x] Estados vazios, erros, permissões e pulseira fora de alcance
 - [ ] Revisar com dados reais
 
-## Etapa 6 · Validação física — Bloqueada, depende de você
+## Etapa 6 · Validação física — Bloqueada, espera a pulseira
 
-- [ ] Instalar no iPhone
+- [x] Instalar no iPhone pelo Sideloadly
 - [ ] Teste guiado e comparação com o QWatch Pro
 - [ ] Reconexão, sincronização após uma noite, bateria e estabilidade por 3 dias
 

@@ -27,7 +27,7 @@ final class ScreenshotTests: DemoAppTestCase {
         capture("33-detalhe-fc-30-dias", settle: 2.4)
         app.segmentedControls.buttons["Hoje"].firstMatch.tap()
         capture("34-detalhe-fc-hoje", settle: 2)
-        app.swipeUp(velocity: .slow)
+        scrollOn()
         capture("35-detalhe-fc-ficha")
     }
 
@@ -59,7 +59,7 @@ final class ScreenshotTests: DemoAppTestCase {
         let size = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         demo("typicalDay", tab: "hoje", size[0], size[1])
         capture("80-grande-hoje", settle: 4)
-        app.swipeUp(velocity: .slow)
+        scrollOn()
         capture("81-grande-hoje-2")
         app.tabBars.buttons["Sono"].tap()
         capture("82-grande-sono", settle: 3)
@@ -75,8 +75,8 @@ final class ScreenshotTests: DemoAppTestCase {
         demo("poorSleep", tab: "sono")
         capture("91-sono-ruim", settle: 3)
         demo("longHistory", tab: "sono")
-        app.swipeUp(velocity: .slow)
-        app.swipeUp(velocity: .slow)
+        scrollOn()
+        scrollOn()
         let year = app.segmentedControls.buttons["1 ano"].firstMatch
         if year.waitForExistence(timeout: 5), year.isHittable { year.tap() }
         capture("92-sono-1-ano", settle: 2)

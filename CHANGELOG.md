@@ -6,8 +6,11 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ### Adicionado
 
-- Prévia de desenvolvimento no navegador (`tools/previa`): telas de iPhone com as cinco abas, gráficos e
-  cenários de demonstração, com os números gerados pelo código real do BandKit e recarregamento automático.
+- Animações no app inteiro: abertura, entrada dos blocos, moldes de carregamento, gráficos que se desenham, números
+  que giram, busca e conexão da pulseira, batimento ao vivo e comemoração da meta. Com Reduzir Movimento, tudo
+  aparece no estado final.
+- Prévia de desenvolvimento no navegador (`tools/previa`): cópia das telas em tamanho de iPhone, com as mesmas
+  animações, números gerados pelo código real do BandKit, recarregamento automático e conferência em um comando.
 - Parte do CI que grava um percurso curto do app em vídeo (`AppUITests/VideoTests.swift`).
 - Aplicativo SwiftUI com Hoje, Sono, Saúde, Atividade e Perfil, em temas escuro e claro.
 - Mostrador de 24 horas, hipnograma, evolução de 7 dias a 1 ano, regularidade e tabelas de valores.
@@ -23,6 +26,10 @@ Formato inspirado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 - Verificação de memória e de corridas de dados em todos os testes do pacote, por comando e no CI.
 - Identificador da pulseira na tela Pulseira, que pode ser copiado.
 - Brilho discreto da cor de destaque no alto das telas, conforme o guia de design.
+
+### Corrigido
+
+- As fotos automáticas das telas não saem mais repetidas quando o dedo começa em cima de um gráfico.
 
 ### Pendente
 

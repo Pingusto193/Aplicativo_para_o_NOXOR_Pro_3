@@ -32,10 +32,14 @@ tools/radio-falso/testar.sh
 xcodebuild test -project BandApp.xcodeproj -scheme BandApp -destination "platform=iOS Simulator,name=iPhone 17 Pro"
 ```
 
+```bash
+node tools/previa/conferir.mjs
+```
+
 O segundo roda o código do Core Bluetooth contra uma imitação; use-o sempre que mexer no rádio ou em
 `BandController`. O terceiro precisa de Mac: sem ele, envie para o GitHub e leia o CI. Um novo envio cancela a
 execução em andamento da mesma branch. Ao mexer em atores ou tarefas, rode também
-`tools/verificar-memoria.sh`. Detalhes em `docs/TESTING.md`.
+`tools/verificar-memoria.sh`. O quarto confere a prévia do navegador. Detalhes em `docs/TESTING.md`.
 
 ## Regras que não se negociam
 
@@ -58,6 +62,8 @@ execução em andamento da mesma branch. Ao mexer em atores ou tarefas, rode tam
 - Swift 6; app em `MainActor` por padrão. Marque `nonisolated` só o que o SwiftUI chama fora dele.
 - Cores, espaços e fontes vêm de `App/DesignSystem`. Gráfico novo segue `docs/DESIGN_SYSTEM.md`.
 - O nome do app vem de `AppIdentity`, nunca escrito no código.
+- Animação nova usa `App/DesignSystem/Motion` e segue a seção Movimento de `docs/DESIGN_SYSTEM.md`.
+- Mudança visual entra no app e na prévia (`tools/previa/web`), para a pessoa ver antes de instalar.
 - Migração publicada não se edita: acrescente outra.
 - Comportamento novo no pacote vem com teste. Prefira amostras sintéticas.
 

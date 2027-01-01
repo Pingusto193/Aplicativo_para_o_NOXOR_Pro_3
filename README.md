@@ -3,9 +3,9 @@
 Aplicativo nativo para iPhone que lê a pulseira **NOXOR Pro 3** diretamente por Bluetooth, para substituir
 aos poucos o QWatch Pro. Uso pessoal, sem conta, sem servidor e sem mensalidade.
 
-> **Situação: versão de desenvolvimento.** O app compila para iPhone e funciona no simulador com dados
-> demonstrativos. **A comunicação com uma NOXOR Pro 3 de verdade ainda não foi testada.** O próximo passo é
-> o [teste guiado](docs/DEVICE_COMPATIBILITY.md#como-testar-a-sua-pulseira) no seu iPhone.
+> **Situação: versão de desenvolvimento.** O app instala e abre no iPhone e funciona com dados demonstrativos.
+> **A comunicação com uma NOXOR Pro 3 de verdade ainda não foi testada.** O próximo passo é o
+> [teste guiado](docs/DEVICE_COMPATIBILITY.md#como-testar-a-sua-pulseira) com a pulseira.
 
 | Hoje | Sono | Coração | Atividade |
 | --- | --- | --- | --- |
@@ -28,6 +28,7 @@ aos poucos o QWatch Pro. Uso pessoal, sem conta, sem servidor e sem mensalidade.
 | Quero | Leia |
 | --- | --- |
 | Instalar no iPhone usando Windows | [docs/INSTALLATION_IOS.md](docs/INSTALLATION_IOS.md) |
+| Ver as telas no navegador do Windows | [tools/previa/LEIA-ME.md](tools/previa/LEIA-ME.md) |
 | Testar a minha pulseira | [docs/DEVICE_COMPATIBILITY.md](docs/DEVICE_COMPATIBILITY.md) |
 | Saber o que falta | [PROJECT_STATUS.md](PROJECT_STATUS.md) e [NEXT_STEPS.md](NEXT_STEPS.md) |
 | Continuar o desenvolvimento | [HANDOFF.md](HANDOFF.md) e [AGENTS.md](AGENTS.md) |

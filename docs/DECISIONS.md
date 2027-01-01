@@ -74,6 +74,15 @@ experimentada sem pulseira, e o código testado é o mesmo.
 **D24. Cálculos com regra visível.** Cada destaque mostra o método. Convenções do app, como a escala de
 regularidade, dizem que são convenções.
 
+## Movimento
+
+**D31. Animação com motivo.** Entradas, gráficos que se desenham e números que giram acontecem uma vez, quando
+o conteúdo chega. Repetição sem fim só existe enquanto o app carrega, busca, sincroniza ou mede. Uma tela que se
+mexe parada cansa e gasta bateria.
+
+**D32. Molde de carregamento por pelo menos 0,4 s.** O banco local responde tão rápido que o molde viraria uma
+piscada. É o único lugar em que o app espera de propósito, e a espera não passa disso.
+
 ## Projeto
 
 **D25. Só fatos de projetos sem licença ou AGPL.** OpenH59, bandinha, colmi-docs e Gadgetbridge foram lidos
@@ -99,3 +108,9 @@ uma entrega que falhou é o prazo de resposta de cada pedido.
 Bluetooth, e sem isso esse código rodaria pela primeira vez no aparelho do dono. A imitação reproduz os
 comportamentos que mais causam erro: avisos atrasados, conexão que demora a encerrar, serviços que mudam.
 Ela não prova nada sobre a pulseira.
+
+**D33. Prévia das telas no navegador, sem trocar a tecnologia do app.** O dono do projeto usa Windows, e o
+SwiftUI só abre em um Mac. Refazer o app em uma tecnologia de páginas daria recarregamento automático, mas
+custaria reescrever o Bluetooth em segundo plano e o banco, que já estão testados. A prévia repete o visual em
+HTML e usa os números calculados pelo código real do app. O preço é repetir nela cada mudança de tela. Usa letras
+e ícones livres, porque os da Apple não podem ser distribuídos.

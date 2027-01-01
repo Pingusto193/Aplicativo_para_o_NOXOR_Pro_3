@@ -44,14 +44,23 @@ class DemoAppTestCase: XCTestCase {
             XCTFail("Não encontrei \(identifier)", file: file, line: line)
             return
         }
-        for _ in 0..<6 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<6 where !element.isHittable { scrollOn() }
         element.tap()
+    }
+
+    /// Rola um pouco mais de meia tela. O dedo anda pela margem: em cima de um gráfico, o simulador do GitHub às
+    /// vezes demora tanto que deslizar vira segurar, e a página fica onde estava.
+    func scrollOn() {
+        let margin = 0.02
+        app.coordinate(withNormalizedOffset: CGVector(dx: margin, dy: 0.8)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: margin, dy: 0.21)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
     }
 
     /// A primeira foto espera mais: é a que tem a entrada da tela inteira.
     func pages(_ prefix: String, opening: TimeInterval = 3, _ names: String...) {
         for (index, name) in names.enumerated() {
-            if index > 0 { app.swipeUp(velocity: .slow) }
+            if index > 0 { scrollOn() }
             capture("\(prefix)\(index)-\(name)", settle: index == 0 ? opening : 1.8)
         }
     }

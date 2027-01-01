@@ -42,6 +42,17 @@ Eles não fazem parte do aplicativo instalado.
 > DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 > OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## Letras e ícones da prévia no navegador
+
+Ficam só em `tools/previa/web` e não entram no aplicativo. O texto completo de cada licença está em
+`tools/previa/web/fontes`.
+
+| Material | Licença | Titular |
+| --- | --- | --- |
+| [Inter](https://github.com/rsms/inter) | SIL Open Font License 1.1 | The Inter Project Authors |
+| [Mona Sans](https://github.com/github/mona-sans) | SIL Open Font License 1.1 | The Mona Sans Project Authors |
+| [Phosphor](https://github.com/phosphor-icons/core) | MIT | Phosphor Icons |
+
 ## Fontes consultadas sem reaproveitamento de código
 
 O formato dos pacotes foi estudado nestas fontes. Só foram usados **fatos** sobre o protocolo
