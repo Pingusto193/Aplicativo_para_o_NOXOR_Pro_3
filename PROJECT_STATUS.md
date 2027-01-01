@@ -33,8 +33,8 @@ Atualizado em 01/01/2027 · versão 0.1.0
 | --- | --- |
 | Pacote em Linux, Swift 6.3 | 219 testes, todos passaram |
 | Código do rádio contra a imitação do Core Bluetooth | 22 testes e 160 sequências de imprevistos sorteados, todos passaram |
-| App no simulador, iPhone 17 Pro | 32 testes, todos passaram nos commits `a0beefb` e `999b10d`; 56 fotos e um vídeo do percurso, revisados |
-| App no simulador, iPhone SE | 5 testes, todos passaram nos commits `a0beefb` e `999b10d`; 21 fotos revisadas |
+| App no simulador, iPhone 17 Pro | 32 testes, todos passaram nos commits `a0beefb`, `999b10d` e `7c9e5fc`; 56 fotos e um vídeo do percurso, revisados |
+| App no simulador, iPhone SE | 5 testes, todos passaram nos commits `a0beefb`, `999b10d` e `7c9e5fc`; 21 fotos revisadas |
 | Memória e corridas de dados (AddressSanitizer e ThreadSanitizer) | os 219 testes do pacote e os 22 do rádio, sem nenhum aviso |
 | Compilação para iPhone (Xcode 26.6) | passou |
 | Conteúdo do IPA | arm64, iOS 17, permissão de Bluetooth e segundo plano presentes; nenhuma função de rede |
@@ -43,7 +43,7 @@ Atualizado em 01/01/2027 · versão 0.1.0
 
 O iPhone da pessoa tem o IPA do commit `ee5d41f`. O IPA com as animações foi entregue em 01/01/2027: é o do commit
 `999b10d`, em que o app é idêntico ao de `a0beefb`. Depois dele só mudou o brilho do alto, que agora também aparece
-em Perfil e nas outras telas em lista.
+em Perfil e nas outras telas em lista (`7c9e5fc`, ainda não entregue).
 
 ## O que não foi testado
 
