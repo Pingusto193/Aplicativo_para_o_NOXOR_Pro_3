@@ -23,6 +23,8 @@ export function panel(view, act) {
     choice('Animações', [['auto', 'Automáticas'], ['full', 'Sempre'], ['reduced', 'Reduzidas']], view.motion, act.setMotion),
     choice('Carregamento', [['normal', 'Normal'], ['slow', 'Demorado']], view.loading, act.setLoading),
     button('Repetir a abertura', act.replayOpening, { kind: 'secondary', id: 'repetir-abertura' }),
+    // Espaço para a página acrescentar algo seu, como o caminho para as fotos do app.
+    document.getElementById('extras')?.content.cloneNode(true),
   ].filter(Boolean);
 }
 

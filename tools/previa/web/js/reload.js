@@ -1,9 +1,19 @@
-/** Recarrega a página quando um arquivo da prévia muda, e volta para onde a pessoa estava. Só no servidor local. */
+import { pause } from './dom.js';
+
+/**
+ * Quando a prévia muda, a página se recarrega e volta para onde a pessoa estava. No computador, quem avisa é o
+ * servidor local; na janela do Claude, a própria janela troca a versão e devolve o que foi guardado.
+ */
 
 const key = 'previa';
+const claude = window.claude?.hot;
 
-/** O que foi guardado antes de recarregar, uma vez só. */
-export function savedState() {
+/** O que foi guardado antes de recarregar. */
+export async function savedState() {
+  if (claude) {
+    const given = claude.ready ? new Promise((resolve) => { claude.ready(resolve); }) : claude.data;
+    return (await Promise.race([given, pause(1500)])) ?? {};
+  }
   try {
     const text = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
@@ -13,8 +23,12 @@ export function savedState() {
   }
 }
 
-export function watchFiles(currentState) {
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return;
+export function keepPlace(currentState) {
+  claude?.snapshot?.(currentState);
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) watchFiles(currentState);
+}
+
+function watchFiles(currentState) {
   let version = null;
   const check = async () => {
     try {

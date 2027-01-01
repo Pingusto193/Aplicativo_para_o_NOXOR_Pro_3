@@ -135,6 +135,16 @@ button:disabled {
   border-radius: 26px;
 }
 
+/* Só aparece se nada tiver carregado. */
+.start-note {
+  margin: auto;
+  max-width: 260px;
+  color: var(--secondary);
+  text-align: center;
+  line-height: 1.4;
+  animation: fade 300ms 6s backwards;
+}
+
 /* ---- Barra de estado ---- */
 
 .status-bar {
@@ -322,6 +332,7 @@ aside.panel {
   }
 
   .status-bar,
+  .only-framed,
   aside.panel {
     display: none;
   }

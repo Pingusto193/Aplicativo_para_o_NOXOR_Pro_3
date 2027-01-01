@@ -1,50 +1,70 @@
-# Prévia do app no navegador (Windows)
+# Prévia do app no navegador
 
-Esta prévia mostra as telas do app no navegador, com tamanho de iPhone, botões, gráficos e
-dados fictícios. Quando um arquivo muda, a página recarrega sozinha. Não gera IPA e não
-instala nada no iPhone.
+As telas do app no navegador do Windows, em tamanho de iPhone, com as mesmas animações, botões, gráficos e
+dados inventados. Serve para ver e testar sem gerar nem instalar o app.
 
-**O que ela não faz:** não se conecta à pulseira e não testa o Bluetooth. Isso só acontece no iPhone.
+**O que ela não faz:** não fala com a pulseira e não substitui o iPhone. É uma segunda versão das telas, feita
+para mudar o visual rápido. O app de verdade continua sendo o de `App/`.
 
 ## Uma vez só: instalar o Python
 
 1. Abra https://www.python.org/downloads/ e baixe a versão mais nova.
 2. Na primeira tela do instalador, marque **Add python.exe to PATH** e clique em **Install Now**.
 
-## Toda vez: iniciar a prévia
+## Toda vez: abrir a prévia
 
-1. Baixe o projeto: no GitHub, abra o branch `claude/eloquent-knuth-vh33un`, clique em **Code** e depois em
-   **Download ZIP**. Ou use o link direto:
+1. Baixe o projeto por este endereço e extraia o ZIP em uma pasta fácil, como `Documentos`:
    https://github.com/Pingusto193/Aplicativo_para_o_NOXOR_Pro_3/archive/refs/heads/claude/eloquent-knuth-vh33un.zip
-2. Extraia o ZIP em uma pasta fácil, por exemplo `Documentos`.
-3. Abra a pasta extraída (`Aplicativo_para_o_NOXOR_Pro_3-claude-eloquent-knuth-vh33un`).
-4. Clique na barra de endereço do Explorador de Arquivos, digite `cmd` e aperte Enter.
-5. Na janela preta que abrir, digite e aperte Enter:
+2. Abra a pasta extraída.
+3. Clique na barra de endereço do Explorador de Arquivos, digite `cmd` e aperte Enter.
+4. Na janela preta, digite e aperte Enter:
 
 ```bash
 python tools/previa/servidor.py
 ```
 
-6. No navegador (Chrome ou Edge), abra: **http://localhost:8000**
+5. No Chrome ou no Edge, abra **http://localhost:8000**.
 
-Para parar, feche a janela preta ou aperte Ctrl+C nela.
+Para parar, feche a janela preta.
 
-## Como as mudanças aparecem
+## Os controles ao lado do iPhone
 
-- Ao salvar um arquivo em `tools/previa/web` (no VS Code, por exemplo), a página no navegador recarrega
-  sozinha.
-- As mudanças feitas aqui na nuvem chegam ao seu PC quando você baixa o projeto de novo (ZIP) ou faz
-  `git pull` no branch. Depois disso, a página recarrega sozinha enquanto o servidor estiver aberto.
+| Controle | Para que serve |
+| --- | --- |
+| Cenário | troca os dados inventados: dia normal, sono ruim, sem dados, pulseira desconectada… |
+| Tema | escuro ou claro |
+| Aparelho | iPhone 17 Pro ou iPhone SE, o menor aceito |
+| Animações | Automáticas segue o computador; Sempre e Reduzidas forçam um dos dois |
+| Carregamento | Demorado segura os moldes por 4 segundos, para dar tempo de ver |
+| Repetir a abertura | mostra de novo a entrada do app |
 
-## Onde ficam as partes
+Se as animações não aparecerem, o Windows está com elas desligadas. A prévia avisa e oferece **Ligar só aqui**.
 
-- `web/index.html`, `web/estilo.css`, `web/app.js`: a tela, as cores e as abas.
-- `web/dados/*.json`: os números de cada cenário. Eles vêm do código real do app (`Packages/BandKit`).
-- `gerar_dados.sh`: gera os números de novo. Só precisa rodar se o código de análise mudar, e só no Mac
-  ou no Linux com Swift.
-- `servidor.py`: o servidor local. Não precisa mexer.
+## Ver as mudanças na hora
 
-## Limite importante
+Com o servidor aberto, salvar um arquivo de `tools/previa/web` recarrega a página sozinha, na mesma tela em que
+você estava. Mudanças feitas na nuvem chegam ao computador quando você baixa o projeto de novo ou faz
+`git pull`.
 
-A prévia é uma segunda versão da tela, feita para ver e testar mais rápido. Ela não é o app de verdade.
-Antes de considerar uma tela pronta, ela precisa ser conferida no iPhone.
+## Para quem for mexer no código
+
+| Onde | O que tem |
+| --- | --- |
+| `web/css/tokens.css` | cores, medidas e letras de `App/DesignSystem` |
+| `web/css/motion.css`, `web/js/motion.js` | os ritmos de `App/DesignSystem/Motion` |
+| `web/js/screens` | uma tela por arquivo |
+| `web/js/charts` | os gráficos |
+| `web/dados` | os números de cada cenário, calculados pelo código real do app |
+| `Sources`, `gerar_dados.sh` | o programa que calcula esses números; precisa de Swift |
+
+- **Uma mudança visual só está pronta quando entrou também no app.** A prévia imita o app, e não o contrário.
+- Endereços diretos para testar uma tela: `?opening=no&tab=sono&scenario=poorSleep&theme=light&device=small`.
+- Depois de mexer, rode a conferência. Ela abre tudo em um navegador e procura erros, gráficos sem cor, toques
+  que não respondem e movimento que não para:
+
+```bash
+node tools/previa/conferir.mjs
+```
+
+- As letras são a Inter e a Mona Sans (licença OFL) e os ícones são do Phosphor (licença MIT). As licenças estão
+  em `web/fontes`. A letra e os símbolos da Apple não podem ser distribuídos.

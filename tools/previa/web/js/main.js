@@ -3,7 +3,7 @@ import { dragScroll } from './drag.js';
 import { battery, icon } from './icons.js';
 import { isStill, setLoadingTime, setStill, systemIsStill } from './motion.js';
 import { panel } from './panel.js';
-import { savedState, watchFiles } from './reload.js';
+import { keepPlace, savedState } from './reload.js';
 import { closeStage } from './reveal.js';
 import { move, removeSheets, sheet, tabs } from './stage.js';
 import { loadCatalog, openScenario, store } from './store.js';
@@ -27,7 +27,7 @@ const aside = document.getElementById('painel');
 /** Escolhas do painel. O endereço pode trazer outras, para abrir direto em uma tela. */
 const view = { tab: 'hoje', scenario: 'typicalDay', motion: 'auto', loading: 'normal', device: 'large', opening: 'yes' };
 Object.assign(view, Object.fromEntries(new URLSearchParams(location.search)));
-const saved = savedState();
+const saved = await savedState();
 Object.assign(view, saved.view);
 
 /** As abas abertas, ou nulo nas boas-vindas. */
@@ -216,7 +216,7 @@ ready.then(renderPanel);
 if (view.opening === 'yes') await open(ready);
 else await ready.then(() => (view.tab === 'boas-vindas' ? showWelcome() : showTabs(view.tab)));
 
-watchFiles(() => ({
+keepPlace(() => ({
   view: { ...view, tab: main?.current() ?? 'boas-vindas', scenario: store.scenario.id, opening: 'no' }, settings: store.settings,
 }));
 document.documentElement.dataset.ready = isStill() ? 'still' : 'moving';
